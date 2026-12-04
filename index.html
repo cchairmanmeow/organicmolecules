@@ -2,8 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title> Конструктор молекул</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Акварельный конструктор молекул</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
@@ -16,7 +16,8 @@
   --wobble2:18px 225px 18px 255px / 255px 18px 225px 18px;
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;font-family:var(--font);color:var(--ink);background:var(--paper);overflow:hidden}
+html,body{margin:0;height:100%;font-family:var(--font);color:var(--ink);background:var(--paper);overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+button{touch-action:manipulation}
 button,select,input{font-family:inherit;color:inherit}
 .app{display:grid;grid-template-columns:112px 1fr 330px;grid-template-rows:auto 1fr auto;height:100vh}
 
@@ -58,7 +59,7 @@ header p{margin:0;font-size:13px;color:var(--ink-soft);font-weight:700}
 .bond-grid .tbtn svg{width:18px;height:18px}
 
 /* ---------- stage ---------- */
-.stage{grid-row:2;position:relative;overflow:hidden;border-radius:26px 30px 22px 34px;margin:2px 4px 6px;
+.stage{grid-row:2;position:relative;overflow:hidden;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;border-radius:26px 30px 22px 34px;margin:2px 4px 6px;
   box-shadow:inset 0 0 0 2px #eadfca, inset 0 0 40px #e9dcc255}
 .paper{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #board{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
@@ -140,7 +141,19 @@ footer #hoverInfo{color:#5d6d95;white-space:nowrap}
 .lbl{font-family:var(--font);font-weight:900;font-size:13px;text-anchor:middle}
 .lbl.small{font-size:11px}
 .lbl.tiny{font-size:8.6px;letter-spacing:-.2px}
-.hl{font-family:var(--font);font-weight:800;font-size:9.5px;text-anchor:middle;opacity:.75}
+.hpill{fill:#fbf0d2;stroke:#d6bf8a;stroke-width:1.2}
+.hl{font-family:var(--font);font-weight:900;font-size:12px;text-anchor:middle;fill:#5a4724}
+.hl .hs{font-size:8.8px}
+.loc{font-family:var(--font);font-weight:900;font-size:10px;text-anchor:middle;fill:#7a5cc4;stroke:#fffaf0;stroke-width:3px;paint-order:stroke;stroke-linejoin:round}
+.mark-ok .loc{fill:#2d8a58}
+.mark-bad .loc{fill:#d24848}
+.bond.front .bond-line{stroke-width:4.4}
+.tpl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.tpl{border:none;cursor:pointer;padding:7px 4px;font-weight:800;font-size:12px;line-height:1.2;border-radius:var(--wobble2);background:#fffaf1;box-shadow:inset 0 0 0 1.5px #e3d7c2}
+.tpl:hover{background:#fff}
+.tpl.hw{background:linear-gradient(150deg,#f6e6ef,#fdf3e3);box-shadow:inset 0 0 0 1.5px #e2bfd0}
+.tpl.fi{background:linear-gradient(150deg,#e6eefb,#f4effb);box-shadow:inset 0 0 0 1.5px #bccbe8}
+.sheet-btn,.sheet-close{display:none}
 .atom .ring{fill:none;stroke:#8fb2e6;stroke-width:2;opacity:0;transition:opacity .12s}
 .atom.target .ring,.atom.hover .ring{opacity:.8}
 .mode-erase .atom.hover .ring{stroke:#e48a8a}
@@ -161,18 +174,39 @@ footer #hoverInfo{color:#5d6d95;white-space:nowrap}
 .ghost-line{stroke:#7f9fd6;stroke-width:2.3;stroke-linecap:round;opacity:.6}
 .ghost-atom{opacity:.55}
 
-/* ---------- responsive ---------- */
+/* ---------- responsive: phones & small tablets ---------- */
 @media (max-width: 900px){
-  html,body{overflow:auto}
-  .app{grid-template-columns:1fr;grid-template-rows:auto auto 62vh auto auto;height:auto;min-height:100vh}
-  .toolbar{grid-row:2;flex-direction:row;overflow-x:auto;padding:4px 8px}
-  .tgroup{flex-direction:row;align-items:center}
+  html,body{overflow:hidden;height:100%;position:fixed;inset:0;width:100%}
+  .app{grid-template-columns:1fr;grid-template-rows:auto 1fr auto;height:100vh;height:100dvh}
+  header{padding:6px 12px 2px;gap:8px}
+  header .logo{width:28px;height:28px}
+  header h1{font-size:16px}
+  header p{display:none}
+  .stage{grid-row:2;grid-column:1;margin:2px 6px 4px;border-radius:20px 24px 18px 26px}
+  .toolbar{grid-row:3;grid-column:1;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:4px;overflow:visible;
+    padding:2px 6px calc(6px + env(safe-area-inset-bottom))}
+  .tgroup{flex-direction:row;align-items:center;padding:3px 4px;gap:3px}
   .tgroup h4{display:none}
-  .tbtn{width:auto;min-width:44px;padding:0 6px}
-  .el-grid,.bond-grid{display:flex;gap:5px}
-  .stage{grid-row:3}
-  .side{grid-row:4;padding:6px 10px}
-  footer{grid-row:5;flex-direction:column}
+  .tbtn{width:auto;min-width:38px;min-height:38px;padding:0 3px}
+  .tbtn small{display:none}
+  .tbtn:hover{transform:none}
+  .el-grid,.bond-grid{display:flex;gap:3px}
+  .el-dot{width:25px;height:25px;font-size:12px}
+  .el-dot.wide{width:46px;font-size:10px}
+  footer{display:none}
+  .empty-hint{font-size:14px;max-width:84%;padding:14px 16px}
+  .zoom-ctrl{right:8px;bottom:8px}
+  .zoom-ctrl button{width:40px;height:40px}
+  .sheet-btn{display:block;position:absolute;top:8px;right:8px;z-index:5;border:none;padding:8px 13px;font-weight:900;font-size:13px;
+    border-radius:var(--wobble2);background:linear-gradient(150deg,#d9e6fb,#efdcef);box-shadow:inset 0 0 0 2px #a8bce3, 0 3px 10px #9fb5e044;color:#3f4f78}
+  .side{position:fixed;left:0;right:0;bottom:0;height:74vh;height:74dvh;z-index:30;background:var(--paper);border-radius:22px 22px 0 0;
+    box-shadow:0 -8px 30px #8a7a5a55;padding:0 12px calc(20px + env(safe-area-inset-bottom));transform:translateY(105%);
+    transition:transform .28s ease;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .app.sheet-open .side{transform:none}
+  .sheet-close{display:block;position:sticky;top:0;z-index:3;margin:0 -12px;padding:10px 0 8px;border:none;width:calc(100% + 24px);
+    background:linear-gradient(180deg,var(--paper) 75%,#fbf7ef00);font-weight:900;font-size:14px;color:#5d6d95;border-radius:22px 22px 0 0}
+  .sheet-close::before{content:'';display:block;width:44px;height:5px;border-radius:3px;background:#d8ccb3;margin:0 auto 6px}
+  .toast{top:52px;font-size:13px}
 }
 </style>
 </head>
@@ -377,9 +411,9 @@ footer #hoverInfo{color:#5d6d95;white-space:nowrap}
     </svg>
 
     <div class="empty-hint" id="emptyHint">
-      <b>Клик</b> по листу — атом углерода.<br>
+      <b>Клик</b> (касание) по листу — атом углерода.<br>
       <b>Тяните</b> от атома — новая связь и новый атом.<br>
-      Или загрузите <b>пример</b> справа ✿
+      Или возьмите <b>заготовку</b> или <b>пример</b> в панели ✿
     </div>
     <div class="zoom-ctrl">
       <button id="zoomOut" title="Уменьшить">−</button>
@@ -387,13 +421,32 @@ footer #hoverInfo{color:#5d6d95;white-space:nowrap}
       <button id="zoomIn" title="Увеличить">+</button>
     </div>
     <div class="toast" id="toast"></div>
+    <button class="sheet-btn" id="sheetBtn">Панель ▲</button>
   </main>
 
   <!-- ===== Side panel ===== -->
   <aside class="side">
+    <button class="sheet-close" id="sheetClose">Скрыть панель ▼</button>
     <section class="card">
       <h3>Анализ</h3>
       <div id="analysisBox"></div>
+    </section>
+
+    <section class="card">
+      <h3>Заготовки</h3>
+      <div class="muted">Вставляют скелет без атомов H — водород допишите сами.</div>
+      <div class="tpl-grid">
+        <button class="tpl" data-tpl="c3">цикло­пропан</button>
+        <button class="tpl" data-tpl="c4">цикло­бутан</button>
+        <button class="tpl" data-tpl="c5">цикло­пентан</button>
+        <button class="tpl" data-tpl="c6">цикло­гексан</button>
+        <button class="tpl" data-tpl="benz">бензольное кольцо</button>
+        <button class="tpl fi" data-tpl="f3">Фишер: цепь C₃</button>
+        <button class="tpl hw" data-tpl="hw6">Хеуорс: 6-кольцо (пираноза)</button>
+        <button class="tpl hw" data-tpl="hw5">Хеуорс: 5-кольцо (фураноза)</button>
+        <button class="tpl fi" data-tpl="f6">Фишер: цепь C₆</button>
+      </div>
+      <div class="msg" id="tplMsg"></div>
     </section>
 
     <section class="card">
@@ -436,14 +489,14 @@ footer #hoverInfo{color:#5d6d95;white-space:nowrap}
     <details class="card">
       <summary>Шпаргалка</summary>
       <ol>
-        <li><b>Атомы H</b> ученик дописывает сам: инструмент <b>+H</b> — клик по атому (CH → CH₂ → CH₃), <b>−H</b> или правый клик — убрать. Тянуть с <b>+H</b> — отдельный атом H (развёрнутая формула).</li>
+        <li><b>Атомы H</b> ученик дописывает сам: инструмент <b>+H</b> — клик по атому (CH → CH₂ → CH₃), <b>−H</b> или правый клик — убрать (на телефоне — долгое нажатие на атом). Тянуть с <b>+H</b> — отдельный атом H (развёрнутая формула).</li>
         <li><b>Главная цепь:</b> старшая группа → максимум кратных связей → самая длинная → больше заместителей. Если есть цикл без главной группы в цепи — основа названия цикл.</li>
         <li><b>Старшинство:</b> –COOH &gt; –COOR &gt; –CHO &gt; C=O &gt; –OH &gt; –NH₂ &gt; кратные связи &gt; радикалы, галогены, –OR.</li>
         <li><b>Нумерация:</b> наименьшие номера старшей группе → кратным связям (при равенстве — двойной) → заместителям → по алфавиту.</li>
         <li><b>Структурная изомерия:</b> углеродного скелета, положения кратной связи, положения функциональной группы, межклассовая.</li>
         <li><b>Пространственная:</b> цис-/транс- (у C=C на каждом атоме разные заместители) и оптическая (асимметрический атом C*, 2ⁿ стереоизомеров).</li>
         <li><b>Фишер:</b> цепь вертикально, C1 (–CHO/–COOH) сверху; вертикальные связи уходят за плоскость, горизонтальные — к нам. D/L — по –OH (–NH₂) у нижнего асимметрического атома: справа D, слева L.</li>
-        <li><b>Хеуорс:</b> кольцо плоско, O цикла сзади справа; группы вверх/вниз. CH₂OH вверх — D-ряд; –OH у C1 по ту же сторону, что CH₂OH, — β, по другую — α.</li>
+        <li><b>Хеуорс:</b> возьмите заготовку «Хеуорс: 6-кольцо». O цикла — сзади справа, C1 — справа. Выберите O и тяните от атомов C кольца связи строго вверх или вниз (–OH), второе место — H (+H). CH₂OH вверху — D-ряд; –OH у C1 с той же стороны, что CH₂OH, — β, с другой — α. Нижний (ближний) край кольца рисуется жирным.</li>
       </ol>
       <p class="muted" style="margin:8px 0 0">Главная цепь выбирается по школьному правилу: кратная связь обязательно входит в цепь (в ИЮПАК-2013 длина цепи важнее).</p>
       <ul class="muted">
@@ -1286,14 +1339,14 @@ function pyranoseSpec(c) { // c: {c1,c2,c3,c4:'u'|'d'|null}, D-series (CH2OH up)
   return { atoms, bonds };
 }
 function aldofuranoseSpec(c) { // ribose-type: C1 (4,0), C2 (3,1), C3 (1,1), C4 (0,0), O (2,-2)
-  const atoms = [['C', 4, 0], ['C', 3, 1], ['C', 1, 1], ['C', 0, 0], ['O', 2, -2]];
+  const atoms = [['C', 4, 0], ['C', 3, 1], ['C', 1, 1], ['C', 0, 0], ['O', 2, -1]];
   const bonds = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0]];
   ['c1', 'c2', 'c3'].forEach((k, i) => { if (!c[k]) return; const [, x, y] = atoms[i]; atoms.push(['O', x, y + (c[k] === 'u' ? -1 : 1)]); bonds.push([i, atoms.length - 1]); });
   atoms.push(['C', 0, -1]); bonds.push([3, atoms.length - 1]); atoms.push(['O', -1, -2]); bonds.push([atoms.length - 2, atoms.length - 1]);
   return { atoms, bonds };
 }
 function fructofuranoseSpec(anomOH) { // C2 (4,0), C3 (3,1), C4 (1,1), C5 (0,0), O (2,-2)
-  const atoms = [['C', 4, 0], ['C', 3, 1], ['C', 1, 1], ['C', 0, 0], ['O', 2, -2]];
+  const atoms = [['C', 4, 0], ['C', 3, 1], ['C', 1, 1], ['C', 0, 0], ['O', 2, -1]];
   const bonds = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0]];
   const up = anomOH === 'u';
   atoms.push(['O', 4, up ? -1 : 1]); bonds.push([0, 5]);
@@ -1432,12 +1485,13 @@ function redo() { if (!history.redo.length) return toast('Нечего повт�
 const atomById = id => state.atoms.find(a => a.id === id);
 const bondBetween = (a, b) => state.bonds.find(x => (x.a === a && x.b === b) || (x.a === b && x.b === a));
 const atomAtExact = (x, y) => state.atoms.find(a => a.x === x && a.y === y);
+let hitR = HIT_R;
 function atomAt(x, y, excludeId) {
   let best = null, bd = Infinity;
   for (const a of state.atoms) {
     if (a.id === excludeId) continue;
     const d = a.el === 'COOH' ? Math.hypot((x - a.x) / 1.25, y - a.y) : Math.hypot(x - a.x, y - a.y);
-    if (d < HIT_R && d < bd) { bd = d; best = a; }
+    if (d < hitR && d < bd) { bd = d; best = a; }
   }
   return best;
 }
@@ -1481,14 +1535,14 @@ function computeView() {
 }
 function applyView() { world.setAttribute('transform', `translate(${ui.panX} ${ui.panY}) scale(${ui.zoom})`); }
 function trimFor(a, ux, uy) { return a.el === 'COOH' ? Math.min(17 / Math.max(Math.abs(ux), 1e-6), 10.5 / Math.max(Math.abs(uy), 1e-6)) - 2 : R - 2.5; }
-function bondSVG(b, A, B) {
+function bondSVG(b, A, B, front) {
   const dx = B.x - A.x, dy = B.y - A.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, nx = -uy, ny = ux;
   const tA = trimFor(A, ux, uy), tB = trimFor(B, -ux, -uy);
   const x1 = A.x + ux * tA, y1 = A.y + uy * tA, x2 = B.x - ux * tB, y2 = B.y - uy * tB;
   const offs = b.order === 1 ? [0] : b.order === 2 ? [-3.2, 3.2] : [-4.8, 0, 4.8];
   const lines = offs.map(o => `<line class="bond-line" x1="${x1 + nx * o}" y1="${y1 + ny * o}" x2="${x2 + nx * o}" y2="${y2 + ny * o}"/>`).join('');
   const pad = 10, rx = Math.min(A.x, B.x) - pad, ry = Math.min(A.y, B.y) - pad;
-  return `<g class="bond" data-bid="${b.id}"><g filter="url(#wcLine${b.id % 3})"><rect x="${rx}" y="${ry}" width="${Math.abs(dx) + 2 * pad}" height="${Math.abs(dy) + 2 * pad}" fill="none"/>` +
+  return `<g class="bond${front ? ' front' : ''}" data-bid="${b.id}"><g filter="url(#wcLine${b.id % 3})"><rect x="${rx}" y="${ry}" width="${Math.abs(dx) + 2 * pad}" height="${Math.abs(dy) + 2 * pad}" fill="none"/>` +
     `<line class="bond-wash" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke-width:${4 + b.order * 3}"/>${lines}</g></g>`;
 }
 function atomShape(el, id) {
@@ -1496,6 +1550,7 @@ function atomShape(el, id) {
   if (el === 'COOH') return `<g filter="url(#${f})"><rect x="-21" y="-13" width="42" height="26" rx="13" fill="${solid}" opacity=".45" filter="url(#bleed)"/><rect x="-18" y="-11" width="36" height="22" rx="11" fill="url(#g-COOH)"/><ellipse cx="-8" cy="-5" rx="6" ry="2.6" fill="#fff" opacity=".55"/></g>`;
   return `<g filter="url(#${f})"><circle r="${R + 3}" fill="${solid}" opacity=".45" filter="url(#bleed)"/><circle r="${R}" fill="url(#g-${el})"/><ellipse cx="-3.6" cy="-4.6" rx="4.4" ry="2.7" fill="#fff" opacity=".6"/></g>`;
 }
+const CARD = { R: 0, D: Math.PI / 2, L: Math.PI, U: -Math.PI / 2 };
 const angDist = (u, a) => { let d = Math.abs(u - a) % (2 * Math.PI); return d > Math.PI ? 2 * Math.PI - d : d; };
 function atomSVG(a, V) {
   const { ctx } = V, nb = ctx.adj.get(a.id), v = valInfo(ctx, a), F = V.byAtom.get(a.id);
@@ -1509,42 +1564,74 @@ function atomSVG(a, V) {
     if (!nb.length) { fx = 1; fy = 0; }
     else { const o = atomById(nb[0].id), L = Math.hypot(o.x - a.x, o.y - a.y) || 1; fx = (o.y - a.y) / L; fy = -(o.x - a.x) / L; if (fy > 0) { fx = -fx; fy = -fy; } }
   } else { fx /= fl; fy /= fl; }
-  // pick the free direction among 8 that is farthest from bonds, preferring (fx,fy)
-  let hAng = Math.atan2(fy, fx);
   const nearby = state.atoms.filter(o => o.id !== a.id && Math.abs(o.x - a.x) <= GRID * 1.5 && Math.abs(o.y - a.y) <= GRID * 1.5);
-  const crowd = ang => { const lx = a.x + Math.cos(ang) * (R + 8), ly = a.y + Math.sin(ang) * (R + 8); return nearby.some(o => Math.hypot(o.x - lx, o.y - ly) < 27) ? 1 : 0; };
-  if ((used.length && Math.min(...used.map(u => angDist(u, hAng))) < Math.PI / 3) || crowd(hAng)) {
-    let best = hAng, bs = -Infinity;
-    for (let k = 0; k < 8; k++) { const ang = k * Math.PI / 4; const sc = (used.length ? Math.min(Math.PI / 2, ...used.map(u => angDist(u, ang))) : 1) - 2 * crowd(ang) - 0.05 * angDist(ang, hAng); if (sc > bs) { bs = sc; best = ang; } }
-    hAng = best;
-  }
-  let hLabel = '';
+  const crowd = (ang, d) => { const lx = a.x + Math.cos(ang) * d, ly = a.y + Math.sin(ang) * d; return nearby.some(o => Math.hypot(o.x - lx, o.y - ly) < 24); };
+  const isFree = (ang, occ, lim, d) => !occ.some(u => angDist(u, ang) < lim) && !crowd(ang, d);
+  const bestOf = (occ, d) => { let b = 0, bs = -Infinity; for (let k = 0; k < 8; k++) { const t = -Math.PI + k * Math.PI / 4; const sc = (occ.length ? Math.min(...occ.map(u => angDist(u, t))) : 1) - 3 * crowd(t, d); if (sc > bs) { bs = sc; b = t; } } return b; };
+  const base = a.el === 'COOH' ? 18 : R, baseV = a.el === 'COOH' ? 11 : R;
+  let hBack = '', hText = '', hAng = null;
   const h = a.el === 'H' ? 0 : effH(ctx, a);
-  const extra = [];
   if (h > 0) {
-    const d = (a.el === 'COOH' ? 20 : R + 8);
-    const hx = Math.cos(hAng) * d, hy = Math.sin(hAng) * d;
-    hLabel = `<text class="hl" x="${hx.toFixed(1)}" y="${hy.toFixed(1)}" dy=".35em" fill="${ELEM[a.el].text}">H${h > 1 ? `<tspan font-size="7.5" dy="2.5">${h}</tspan>` : ''}</text>`;
-    extra.push(hAng);
+    const cands = [];
+    if (nb.length >= 3) {   // projection-like centre: H goes opposite to a substituent (Fischer: left/right, Haworth: up/down)
+      const opp = Object.values(CARD).filter(t => used.some(u => angDist(u, t) < 0.05)).map(t => t + Math.PI);
+      opp.sort((x, y) => Math.abs(Math.sin(y)) - Math.abs(Math.sin(x)));
+      cands.push(...opp);
+    }
+    cands.push(...(fx < -0.3 ? [CARD.L, CARD.R] : [CARD.R, CARD.L]), ...(fy > 0.3 ? [CARD.D, CARD.U] : [CARD.U, CARD.D]), -Math.PI / 4, -3 * Math.PI / 4, Math.PI / 4, 3 * Math.PI / 4);
+    hAng = cands.find(t => isFree(t, used, 0.7, R + 9));
+    if (hAng == null) hAng = bestOf(used, R + 9);
+    const c0 = Math.cos(hAng), s0 = Math.sin(hAng), w = h > 1 ? 19 : 13, hh = 16;
+    let cx, cy;
+    if (Math.abs(s0) < 0.01) { cx = Math.sign(c0) * (base + w / 2 - 3); cy = 0; }
+    else if (Math.abs(c0) < 0.01) { cx = 0; cy = Math.sign(s0) * (baseV + hh / 2 - 3); }
+    else { cx = c0 * (base + 8); cy = s0 * (base + 8); }
+    hBack = `<rect class="hpill" x="${(cx - w / 2).toFixed(1)}" y="${(cy - hh / 2).toFixed(1)}" width="${w}" height="${hh}" rx="8"/>`;
+    hText = `<text class="hl" x="${cx.toFixed(1)}" y="${cy.toFixed(1)}" dy=".36em">H${h > 1 ? `<tspan class="hs" dy="3.2">${h}</tspan>` : ''}</text>`;
   }
   let badge = '';
-  const occupied = [...used, ...extra];
-  const freeAng = (pref) => { let bestA = pref, bs = -1; for (let k = 0; k < 8; k++) { const ang = -3 * Math.PI / 4 + k * Math.PI / 4; const sc = occupied.length ? Math.min(...occupied.map(u => angDist(u, ang))) : 9; if (sc > bs + 1e-6) { bs = sc; bestA = ang; } } occupied.push(bestA); return bestA; };
   if (a.num != null) {
-    const ang = freeAng(-3 * Math.PI / 4), rr = a.el === 'COOH' ? 19 : R + 6;
-    badge = `<g class="badge" transform="translate(${(Math.cos(ang) * rr).toFixed(1)} ${(Math.sin(ang) * rr).toFixed(1)})"><circle r="7.3"/><text dy=".35em">${a.num}</text></g>`;
+    const occ = hAng == null ? used : [...used, hAng];
+    const cands = [...(fy > 0.3 ? [CARD.D, CARD.U] : [CARD.U, CARD.D]), -3 * Math.PI / 4, -Math.PI / 4, 3 * Math.PI / 4, Math.PI / 4, CARD.L, CARD.R];
+    let ang = cands.find(t => isFree(t, occ, 0.75, R + 8));
+    if (ang == null) ang = bestOf(occ, R + 8);
+    const d = (a.el === 'COOH' ? 6 : 0) + (Math.abs(Math.sin(ang)) > 0.99 ? R + 7 : R + 6);
+    badge = `<text class="loc" x="${(Math.cos(ang) * d).toFixed(1)}" y="${(Math.sin(ang) * d).toFixed(1)}" dy=".35em">${a.num}</text>`;
   }
   let star = '';
   if (ui.stereoHints && F && F.ok && F.stereo.centers.includes(a.id)) star = `<text class="star" x="8.5" y="-7.5">*</text>`;
   const lblCls = a.el === 'COOH' ? 'lbl tiny' : a.el.length > 1 ? 'lbl small' : 'lbl';
   return `<g class="${cls}" data-aid="${a.id}" transform="translate(${a.x} ${a.y})">` +
     `<${a.el === 'COOH' ? 'rect x="-22" y="-15" width="44" height="30" rx="15"' : `circle r="${R + 4.5}"`} class="ring"/>` +
-    `<g class="glow">${atomShape(a.el, a.id)}</g><text class="${lblCls}" dy=".35em" fill="${ELEM[a.el].text}">${a.el}</text>${hLabel}${star}${badge}</g>`;
+    `${hBack}<g class="glow">${atomShape(a.el, a.id)}</g><text class="${lblCls}" dy=".35em" fill="${ELEM[a.el].text}">${a.el}</text>${hText}${star}${badge}</g>`;
+}
+// Haworth convention: the near (lower) edge of a sugar ring (5–6 ring with O) is drawn bold
+function frontBonds() {
+  const heavy = state.atoms.filter(a => a.el !== 'H'), ids = new Set(heavy.map(a => a.id)), adj = new Map(heavy.map(a => [a.id, []]));
+  for (const b of state.bonds) if (ids.has(b.a) && ids.has(b.b)) { adj.get(b.a).push(b.b); adj.get(b.b).push(b.a); }
+  const deg = new Map([...adj].map(([k, l]) => [k, l.length])), rem = new Set(), q = [...deg].filter(([, d]) => d <= 1).map(([k]) => k);
+  while (q.length) { const id = q.pop(); if (rem.has(id)) continue; rem.add(id); for (const n of adj.get(id)) if (!rem.has(n)) { deg.set(n, deg.get(n) - 1); if (deg.get(n) <= 1) q.push(n); } }
+  const core = new Set([...ids].filter(id => !rem.has(id))), seen = new Set(), out = new Set();
+  for (const s0 of core) {
+    if (seen.has(s0)) continue;
+    const comp = [], st = [s0]; seen.add(s0);
+    while (st.length) { const id = st.pop(); comp.push(id); for (const n of adj.get(id)) if (core.has(n) && !seen.has(n)) { seen.add(n); st.push(n); } }
+    const cs = new Set(comp), at = comp.map(atomById);
+    if (comp.length < 5 || comp.length > 6 || !at.some(a => a.el === 'O')) continue;
+    const cy = at.reduce((s, a) => s + a.y, 0) / at.length;
+    for (const b of state.bonds) {
+      if (!cs.has(b.a) || !cs.has(b.b)) continue;
+      const A = atomById(b.a), B = atomById(b.b);
+      if (Math.min(A.y, B.y) >= cy - GRID / 2 && Math.max(A.y, B.y) > cy) out.add(b.id);
+    }
+  }
+  return out;
 }
 function render() {
   view = computeView();
   const am = view.ctx.atomMap;
-  bondsLayer.innerHTML = state.bonds.map(b => bondSVG(b, am.get(b.a), am.get(b.b))).join('');
+  const front = frontBonds();
+  bondsLayer.innerHTML = state.bonds.map(b => bondSVG(b, am.get(b.a), am.get(b.b), front.has(b.id))).join('');
   atomsLayer.innerHTML = state.atoms.map(a => atomSVG(a, view)).join('');
   hoverKey = '';
   $('#emptyHint').style.display = state.atoms.length ? 'none' : '';
@@ -1573,6 +1660,8 @@ function stereoHTML(F) {
 }
 function updatePanel() {
   const box = $('#analysisBox'), V = view;
+  const sb = $('#sheetBtn');
+  if (sb) sb.innerHTML = (V.frags.length === 1 ? V.frags[0].formulaHTML + ' · ' : V.frags.length > 1 ? `${V.frags.length} мол. · ` : '') + 'Панель ▲';
   if (!V.frags.length) { box.innerHTML = '<div class="muted">Лист пуст.</div>'; renderNameBox(); return; }
   if (V.frags.length === 1) {
     const F = V.frags[0];
@@ -1718,14 +1807,31 @@ function clearGhost() { ghostLayer.innerHTML = ''; atomsLayer.querySelectorAll('
 /* =====================================================================
    13. POINTER INTERACTION
    ===================================================================== */
-let drag = null, spaceDown = false;
+let drag = null, spaceDown = false, pinch = null, pinchLock = false;
+const touches = new Map();
+const setHitR = e => { hitR = e.pointerType === 'touch' ? Math.min(20, Math.max(HIT_R, 26 / ui.zoom)) : HIT_R; };
+function startPinch() {
+  const [p1, p2] = [...touches.values()];
+  pinch = { d0: Math.hypot(p1.x - p2.x, p1.y - p2.y) || 1, z0: ui.zoom, m0: { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 }, pan0: { x: ui.panX, y: ui.panY } };
+  pinchLock = true; app.classList.remove('panning');
+}
+function movePinch() {
+  const [p1, p2] = [...touches.values()], r = svg.getBoundingClientRect();
+  const d = Math.hypot(p1.x - p2.x, p1.y - p2.y), m = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
+  const nz = Math.max(0.35, Math.min(3.5, pinch.z0 * d / pinch.d0));
+  const wx = (pinch.m0.x - r.left - pinch.pan0.x) / pinch.z0, wy = (pinch.m0.y - r.top - pinch.pan0.y) / pinch.z0;
+  ui.zoom = nz; ui.panX = m.x - r.left - wx * nz; ui.panY = m.y - r.top - wy * nz; applyView();
+}
 const toWorld = e => { const r = svg.getBoundingClientRect(); return { x: (e.clientX - r.left - ui.panX) / ui.zoom, y: (e.clientY - r.top - ui.panY) / ui.zoom }; };
 
 svg.addEventListener('pointerdown', e => {
-  if (drag) return;
-  svg.setPointerCapture(e.pointerId);
+  touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  try { svg.setPointerCapture(e.pointerId); } catch (_) {}
+  if (touches.size >= 2) { if (drag) endDrag(null, true); if (touches.size === 2) startPinch(); return; }
+  if (drag || pinchLock) return;
+  setHitR(e);
   const p = toWorld(e);
-  const base = { sx: e.clientX, sy: e.clientY, moved: false, pan0: { x: ui.panX, y: ui.panY }, shift: e.shiftKey };
+  const base = { sx: e.clientX, sy: e.clientY, moved: false, pan0: { x: ui.panX, y: ui.panY }, shift: e.shiftKey, tol: e.pointerType === 'mouse' ? 5 : 9 };
   const a = atomAt(p.x, p.y), b = a ? null : bondAt(p.x, p.y);
   if (e.button === 2 && a && ui.mode === 'draw') { e.preventDefault(); removeH(a); return; }
   if (e.button === 1 || e.button === 2 || (e.button === 0 && spaceDown)) { drag = { ...base, kind: 'pan' }; app.classList.add('panning'); e.preventDefault(); return; }
@@ -1736,15 +1842,25 @@ svg.addEventListener('pointerdown', e => {
     drag = { ...base, kind: 'moveFrag', before: snapshot(), p0: p, frag, orig: new Map([...frag].map(id => { const x = atomById(id); return [id, { x: x.x, y: x.y }]; })) };
     app.classList.add('panning'); return;
   }
-  if (ui.mode === 'draw' && a) { drag = { ...base, kind: 'bond', atom: a, visited: [] }; return; }
+  if (ui.mode === 'draw' && a) {
+    const d = drag = { ...base, kind: 'bond', atom: a, visited: [] };
+    if (e.pointerType !== 'mouse') d.lp = setTimeout(() => {   // long press on a phone = remove one H
+      if (drag === d && !d.moved) { drag = null; clearGhost(); removeH(a); if (navigator.vibrate) navigator.vibrate(15); }
+    }, 550);
+    return;
+  }
   if (a) { drag = { ...base, kind: 'atomClick', atom: a }; return; }
   if (b) { drag = { ...base, kind: 'bondClick', bond: b }; return; }
   drag = { ...base, kind: 'empty', p0: p };
 });
 svg.addEventListener('pointermove', e => {
+  if (touches.has(e.pointerId)) touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pinch) { if (touches.size >= 2) movePinch(); return; }
+  if (pinchLock) return;
+  setHitR(e);
   const p = toWorld(e);
-  if (!drag) { updateHover(p); return; }
-  if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 5) drag.moved = true;
+  if (!drag) { if (e.pointerType === 'mouse') updateHover(p); return; }
+  if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > drag.tol) drag.moved = true;
   switch (drag.kind) {
     case 'erase': eraseAt(p); break;
     case 'moveFrag': {
@@ -1772,6 +1888,7 @@ svg.addEventListener('pointermove', e => {
 function endDrag(e, cancelled) {
   if (!drag) return;
   const d = drag; drag = null;
+  clearTimeout(d.lp);
   app.classList.remove('panning');
   const p = e ? toWorld(e) : null;
   if (d.kind === 'bond') clearGhost();
@@ -1784,8 +1901,17 @@ function endDrag(e, cancelled) {
     case 'empty': if (!d.moved && ui.mode === 'draw') addAtomAt(p); break;
   }
 }
-svg.addEventListener('pointerup', e => endDrag(e, false));
-svg.addEventListener('pointercancel', () => endDrag(null, true));
+function releasePointer(e) {
+  touches.delete(e.pointerId);
+  if (pinchLock) { if (touches.size < 2) pinch = null; if (!touches.size) pinchLock = false; return true; }
+  return false;
+}
+svg.addEventListener('pointerup', e => { if (!releasePointer(e)) endDrag(e, false); });
+svg.addEventListener('pointercancel', e => { if (!releasePointer(e)) endDrag(null, true); });
+// phones: the board never scrolls / zooms the page itself
+const stageEl = $('#stage');
+['touchstart', 'touchmove'].forEach(t => stageEl.addEventListener(t, e => { if (!e.target.closest('button')) e.preventDefault(); }, { passive: false }));
+document.addEventListener('gesturestart', e => e.preventDefault());
 svg.addEventListener('contextmenu', e => e.preventDefault());
 svg.addEventListener('pointerleave', () => { if (!drag) setHover(''); });
 function eraseAt(p) {
@@ -1977,14 +2103,18 @@ function taskMissing() {
    ===================================================================== */
 function setMsg(sel, type, html) { const m = $(sel); m.className = 'msg ' + (type || ''); m.innerHTML = html; }
 let toastTimer;
-function toast(text, type) { const t = $('#toast'); t.textContent = text; t.className = 'toast show ' + (type || ''); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.className = 'toast', 2300); }
+function toast(text, type, ms) { const t = $('#toast'); t.textContent = text; t.className = 'toast show ' + (type || ''); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.className = 'toast', ms || 2300); }
 const MODE_HINT = {
-  draw: 'Клик по листу — атом · тяните от атома — связь (через несколько атомов — цепочка) · +H: клик по атому дописывает H · правый клик — убрать H · клик по связи — сменить тип',
+  draw: 'Клик по листу — атом · тяните от атома — связь (через несколько атомов — цепочка) · +H: клик по атому дописывает H · правый клик (на телефоне — долгое нажатие) — убрать H · клик по связи — сменить тип',
   erase: 'Кликайте или проведите по атомам и связям, чтобы стереть их',
   number: 'Щёлкайте атомы C главной цепи (или цикла) по порядку: 1, 2, 3… Повторный щелчок снимает номер',
   move: 'Тяните молекулу, чтобы передвинуть её целиком; тяните фон, чтобы сдвинуть лист',
 };
-function setMode(m) { ui.mode = m; app.className = 'app mode-' + m; document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === m)); $('#modeHint').textContent = MODE_HINT[m]; }
+const isMobile = () => matchMedia('(max-width: 900px)').matches;
+const openSheet = v => app.classList.toggle('sheet-open', v);
+function setMode(m) {
+  if (isMobile() && m !== ui.mode && m !== 'draw') toast({ erase: 'Ластик: касайтесь атомов и связей', number: 'Нумерация: нажимайте атомы C цепи по порядку', move: 'Тяните молекулу, чтобы передвинуть' }[m]);
+  ui.mode = m; ['draw', 'erase', 'number', 'move'].forEach(x => app.classList.toggle('mode-' + x, x === m)); document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === m)); $('#modeHint').textContent = MODE_HINT[m]; }
 function setEl(el) { ui.el = el; document.querySelectorAll('[data-el]').forEach(b => b.classList.toggle('active', b.dataset.el === el)); if (ui.mode !== 'draw') setMode('draw'); }
 function setOrder(o) { ui.order = o; document.querySelectorAll('[data-order]').forEach(b => b.classList.toggle('active', +b.dataset.order === o)); if (ui.mode !== 'draw') setMode('draw'); }
 document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
@@ -2002,6 +2132,8 @@ $('#optStereo').onchange = e => { ui.stereoHints = e.target.checked; render(); }
 $('#zoomIn').onclick = () => { const r = svg.getBoundingClientRect(); zoomAt(ui.zoom * 1.2, r.width / 2, r.height / 2); };
 $('#zoomOut').onclick = () => { const r = svg.getBoundingClientRect(); zoomAt(ui.zoom / 1.2, r.width / 2, r.height / 2); };
 $('#zoomFit').onclick = fitView;
+$('#sheetBtn').onclick = () => openSheet(true);
+$('#sheetClose').onclick = () => openSheet(false);
 const taskSel = $('#taskSel');
 TASKS.forEach((t, i) => { const o = document.createElement('option'); o.value = i; o.textContent = t.title; taskSel.appendChild(o); });
 taskSel.onchange = () => {
@@ -2059,6 +2191,38 @@ const EXAMPLES = [
   { name: 'Хеуорс: β-D-рибофураноза', parts: [LIB_SPECS[16][2]] },
   { name: 'Хеуорс: β-D-фруктофураноза', parts: [LIB_SPECS[20][2]] },
 ];
+const HW_HELP = 'Кольцо Хеуорса: кислород цикла — сзади справа, справа от него C1 (полуацетальный атом). Дальше: выберите O и протяните от каждого атома C кольца связь строго вверх или вниз — это группы –OH (к O допишите H). Второе свободное место у атома C займёт H — допишите его инструментом +H. Правила: CH₂OH вверху → D-ряд; –OH у C1 по ту же сторону, что CH₂OH (вверху) → β-аномер, внизу → α-аномер.';
+const FI_HELP = 'Цепь Фишера: атом C1 (альдегидная группа) сверху, цепь строго вертикально. Выберите O и протяните от каждого среднего атома C связь строго влево или вправо — это группы –OH. Второе место займёт H — допишите его инструментом +H. Ряд определяют по –OH у нижнего асимметрического атома C*: справа → D, слева → L.';
+const TEMPLATES = {
+  c3: { spec: { atoms: [['C', 0, 0], ['C', 2, 0], ['C', 1, -1]], bonds: [[0, 1], [1, 2], [2, 0]] } },
+  c4: { spec: { atoms: [['C', 0, 0], ['C', 1, 0], ['C', 1, 1], ['C', 0, 1]], bonds: [[0, 1], [1, 2], [2, 3], [3, 0]] } },
+  c5: { spec: { atoms: [['C', 1, -1], ['C', 2, 0], ['C', 1.5, 1], ['C', 0.5, 1], ['C', 0, 0]], bonds: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0]] } },
+  c6: { spec: { atoms: hexagon(), bonds: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0]] } },
+  benz: { spec: { atoms: hexagon(), bonds: [[0, 1, 2], [1, 2], [2, 3, 2], [3, 4], [4, 5, 2], [5, 0]] } },
+  hw6: { help: HW_HELP, short: 'Кольцо Хеуорса: от атомов C тяните связи к O строго вверх/вниз, затем допишите H (+H). Подробнее — в панели.',
+    spec: { atoms: [['C', 4, 0], ['C', 3, 1], ['C', 1, 1], ['C', 0, 0], ['C', 1, -1], ['O', 3, -1], ['C', 1, -2], ['O', 0, -3]], bonds: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0], [4, 6], [6, 7]] } },
+  hw5: { help: HW_HELP, short: 'Кольцо Хеуорса: от атомов C тяните связи к O строго вверх/вниз, затем допишите H (+H). Подробнее — в панели.',
+    spec: { atoms: [['C', 4, 0], ['C', 3, 1], ['C', 1, 1], ['C', 0, 0], ['O', 2, -1], ['C', 0, -1], ['O', -1, -2]], bonds: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0], [3, 5], [5, 6]] } },
+  f3: { help: FI_HELP, short: 'Цепь Фишера: от средних атомов C тяните связи к O влево/вправо, затем допишите H (+H).', spec: fischerSpec([{ top: '=O' }, {}, { bottom: 'O' }]) },
+  f6: { help: FI_HELP, short: 'Цепь Фишера: от средних атомов C тяните связи к O влево/вправо, затем допишите H (+H).', spec: fischerSpec([{ top: '=O' }, {}, {}, {}, {}, { bottom: 'O' }]) },
+};
+function insertTemplate(key) {
+  const T = TEMPLATES[key]; if (!T) return;
+  const xs = T.spec.atoms.map(a => a[1]), ys = T.spec.atoms.map(a => a[2]);
+  let ox, oy;
+  if (!state.atoms.length) {
+    const r = svg.getBoundingClientRect(), cx = (r.width / 2 - ui.panX) / ui.zoom, cy = (r.height / 2 - ui.panY) / ui.zoom;
+    ox = Math.round(cx / GRID - (Math.min(...xs) + Math.max(...xs)) / 2); oy = Math.round(cy / GRID - (Math.min(...ys) + Math.max(...ys)) / 2);
+  } else {
+    ox = Math.ceil(Math.max(...state.atoms.map(a => a.x)) / GRID) + 2 - Math.floor(Math.min(...xs));
+    oy = Math.round(Math.min(...state.atoms.map(a => a.y)) / GRID) - Math.floor(Math.min(...ys));
+  }
+  mutate(() => { const { atoms, bonds, nextId } = specToAtoms(T.spec, ox, oy, state.nextId, false); state.atoms.push(...atoms); state.bonds.push(...bonds); state.nextId = nextId; });
+  fitView();
+  setMsg('#tplMsg', 'info', T.help || 'Заготовка вставлена без атомов H — допишите их инструментом +H.');
+  if (isMobile()) { openSheet(false); toast(T.short || 'Заготовка вставлена — допишите атомы H (+H)', '', T.short ? 6000 : 2600); }
+}
+document.querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => insertTemplate(b.dataset.tpl));
 const exSel = $('#examples');
 EXAMPLES.forEach((ex, i) => { const o = document.createElement('option'); o.value = i; o.textContent = ex.name; exSel.appendChild(o); });
 function loadExample(ex) {
@@ -2074,6 +2238,7 @@ function loadExample(ex) {
 exSel.onchange = () => {
   const ex = EXAMPLES[+exSel.value]; exSel.value = ''; if (!ex) return;
   loadExample(ex);
+  if (isMobile()) { openSheet(false); toast(ex.parts.length > 1 ? 'Пример загружен — сравните молекулы в панели' : 'Пример загружен', '', 2600); }
   setMsg('#msg', 'info', ex.parts.length > 1 ? 'Пример загружен — нажмите «Сравнить две молекулы» в блоке «Изомерия».' : ex.skeleton ? 'Допишите атомы H инструментом «+H» (клик по атому), затем пронумеруйте цепь и нажмите «Проверить».' : 'Пример загружен. Пронумеруйте главную цепь в режиме «Нумерация» и нажмите «Проверить».');
 };
 
@@ -2096,6 +2261,7 @@ window.MolLab = {
   task: (i) => { taskSel.value = i; taskSel.onchange(); taskCheck(); return $('#taskMsg').textContent; },
   missing: () => { taskMissing(); return $('#taskMsg').textContent; },
   tasks: TASKS.map(t => t.title),
+  template: k => insertTemplate(k),
 };
 })();
 
