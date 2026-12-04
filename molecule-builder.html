@@ -1,0 +1,2104 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Акварельный конструктор молекул</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#4a5675; --ink-soft:#8089a3; --paper:#fbf7ef;
+  --ok:#4fae7c; --bad:#e06d6d; --accent:#7f9fd6;
+  --font:'Nunito','Comic Sans MS','Chalkboard SE','Comic Neue',cursive;
+  --wobble:255px 18px 225px 18px / 18px 225px 18px 255px;
+  --wobble2:18px 225px 18px 255px / 255px 18px 225px 18px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:var(--font);color:var(--ink);background:var(--paper);overflow:hidden}
+button,select,input{font-family:inherit;color:inherit}
+.app{display:grid;grid-template-columns:112px 1fr 330px;grid-template-rows:auto 1fr auto;height:100vh}
+
+/* ---------- header ---------- */
+header{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:10px 18px 6px;
+  background:linear-gradient(180deg,#fffaf2 0%,#fbf5ea00 100%);z-index:2}
+.logo{width:42px;height:42px;flex:none}
+header h1{margin:0;font-size:22px;font-weight:900;letter-spacing:.2px;
+  background:linear-gradient(90deg,#6f8fcf,#c784a9 55%,#d9a066);-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{margin:0;font-size:13px;color:var(--ink-soft);font-weight:700}
+
+/* ---------- toolbar ---------- */
+.toolbar{grid-row:2;display:flex;flex-direction:column;gap:5px;padding:4px 6px 8px 8px;overflow-y:auto;overflow-x:hidden;z-index:2}
+.tgroup{display:flex;flex-direction:column;gap:4px;padding:6px 6px;background:#fffdf8b8;border-radius:var(--wobble);
+  box-shadow:0 2px 10px #b8a9861f, inset 0 0 0 1.5px #e9dfcb}
+.tgroup h4{margin:0 0 2px;font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--ink-soft);text-align:center;font-weight:900}
+.tbtn{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1px;
+  width:100%;min-height:34px;border:none;cursor:pointer;background:#fffaf1;border-radius:var(--wobble2);
+  box-shadow:inset 0 0 0 1.5px #e6dccb;font-weight:800;font-size:13px;transition:transform .12s, box-shadow .15s, background .15s}
+.tbtn small{font-size:9.5px;font-weight:800;color:var(--ink-soft)}
+.tbtn:hover{transform:translateY(-1px) rotate(-1deg);background:#fff}
+.tbtn.active{background:linear-gradient(160deg,#e4ecfb,#f6e6ef);box-shadow:inset 0 0 0 2px #9fb5e0, 0 3px 10px #9fb5e044}
+.tbtn:disabled{opacity:.35;cursor:default;transform:none}
+.tbtn svg{width:20px;height:20px}
+.el-btn{min-height:36px;padding:0}
+.el-dot{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;
+  box-shadow:inset -2px -3px 6px #0000001a, 0 1px 2px #0000001a}
+.el-dot.wide{width:56px;border-radius:14px;font-size:11px}
+.d-C{background:radial-gradient(circle at 35% 30%,#f4f8fd,#cfdcec 55%,#9fb4d0);color:#3e4c6b}
+.d-O{background:radial-gradient(circle at 35% 30%,#fff3f6,#f9cdd8 55%,#ee9fb3);color:#8a3550}
+.d-N{background:radial-gradient(circle at 35% 30%,#f7f3ff,#dccff9 55%,#b8a3ec);color:#4e3b8f}
+.d-H{background:radial-gradient(circle at 35% 30%,#fffefa,#f8f2e2 55%,#e3d8bd);color:#7a6a45}
+.d-Cl{background:radial-gradient(circle at 35% 30%,#f2fbe9,#d3efbd 55%,#a8d68a);color:#3f6b2c}
+.d-Br{background:radial-gradient(circle at 35% 30%,#fff4ea,#fbd5b5 55%,#eeb084);color:#8a4a22}
+.d-COOH{background:radial-gradient(circle at 35% 30%,#fff5ec,#fdd9c4 55%,#f1ae93);color:#8a3f2a}
+.el-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.el-grid .wide-cell{grid-column:1/-1}
+.bond-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px}
+.bond-grid .tbtn svg{width:18px;height:18px}
+
+/* ---------- stage ---------- */
+.stage{grid-row:2;position:relative;overflow:hidden;border-radius:26px 30px 22px 34px;margin:2px 4px 6px;
+  box-shadow:inset 0 0 0 2px #eadfca, inset 0 0 40px #e9dcc255}
+.paper{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#board{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
+#board *{pointer-events:none}
+.mode-erase #board{cursor:cell}
+.mode-number #board{cursor:pointer}
+.mode-move #board{cursor:grab}
+.panning #board{cursor:grabbing!important}
+
+.empty-hint{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-1.5deg);text-align:center;pointer-events:none;
+  color:#8d96ae;font-weight:800;font-size:17px;line-height:1.5;max-width:440px;padding:20px 26px;background:#fffdf7b0;
+  border-radius:var(--wobble);box-shadow:0 0 0 2px #eadfca}
+.empty-hint b{color:#6f8fcf}
+.zoom-ctrl{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}
+.zoom-ctrl button{width:36px;height:36px;border:none;border-radius:50% 46% 52% 44%;background:#fffaf1e6;cursor:pointer;font-weight:900;font-size:17px;
+  box-shadow:inset 0 0 0 1.5px #e3d7c2, 0 2px 6px #b8a98633}
+.zoom-ctrl button:hover{background:#fff}
+.toast{position:absolute;left:50%;top:14px;transform:translate(-50%,-20px);opacity:0;pointer-events:none;transition:all .25s;
+  padding:9px 18px;font-weight:800;font-size:14px;border-radius:var(--wobble);background:#fffaf1;box-shadow:0 4px 18px #9b8c6a33, inset 0 0 0 2px #eadfca;max-width:80%;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.err{background:#fff0f0;box-shadow:0 4px 18px #e06d6d33, inset 0 0 0 2px #f3c3c3;color:#9b3d3d}
+.toast.ok{background:#effaf2;box-shadow:0 4px 18px #4fae7c33, inset 0 0 0 2px #bfe5cc;color:#2f7a52}
+
+/* ---------- side panel ---------- */
+.side{grid-row:2;overflow-y:auto;padding:4px 14px 14px 6px;display:flex;flex-direction:column;gap:12px}
+.card{background:#fffdf8c9;border-radius:var(--wobble);padding:12px 16px 14px;box-shadow:0 2px 12px #b8a9861c, inset 0 0 0 1.5px #ebe1cd}
+.card h3{margin:0 0 8px;font-size:15px;font-weight:900;color:#5d6d95}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:3px 0;font-size:14px}
+.row span{color:var(--ink-soft);font-weight:700}
+.row b{font-weight:900;text-align:right}
+.muted{color:var(--ink-soft);font-size:12.5px;font-weight:700;line-height:1.45}
+.warnings{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}
+.warnings li{font-size:12.5px;font-weight:700;line-height:1.4;padding:6px 10px;border-radius:12px 16px 10px 14px}
+.warnings li.err{background:#fdeaea;color:#9b3d3d}
+.warnings li.note{background:#fff5dc;color:#86652a}
+.btn-row{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 4px}
+.btn{border:none;cursor:pointer;padding:8px 13px;font-weight:800;font-size:13.5px;border-radius:var(--wobble2);background:#fffaf1;
+  box-shadow:inset 0 0 0 1.5px #e3d7c2;transition:transform .12s}
+.btn:hover{transform:translateY(-1px) rotate(-.6deg);background:#fff}
+.btn.primary{background:linear-gradient(150deg,#d9e6fb,#efdcef);box-shadow:inset 0 0 0 2px #a8bce3;color:#3f4f78}
+.msg{margin-top:8px;font-size:13.5px;font-weight:700;line-height:1.5;padding:0;border-radius:14px 18px 12px 16px}
+.msg:empty{display:none}
+.msg.info{background:#eef3fc;color:#475a85;padding:9px 12px}
+.msg.err{background:#fdeaea;color:#913a3a;padding:9px 12px}
+.msg.ok{background:#e8f7ed;color:#2c7049;padding:9px 12px}
+.msg ul{margin:6px 0 0;padding-left:18px}
+.name-box{margin-top:10px;font-size:13.5px;font-weight:700}
+.name-box .iupac{display:block;font-size:19px;font-weight:900;color:#5a4a8a;margin:2px 0;word-break:break-word}
+.name-box .triv{color:var(--ink-soft)}
+.spoiler{border:none;background:none;color:#7f9fd6;font-weight:800;cursor:pointer;padding:0;text-decoration:underline dotted;font-size:13px}
+label.opt{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;margin:4px 0;cursor:pointer}
+label.opt input{width:17px;height:17px;accent-color:#8aa4d8}
+select{width:100%;padding:7px 10px;border-radius:12px 16px 10px 14px;border:none;background:#fffaf1;box-shadow:inset 0 0 0 1.5px #e3d7c2;font-weight:700;font-size:13.5px;margin-top:4px}
+details.card summary{cursor:pointer;font-weight:900;color:#5d6d95;font-size:15px}
+details.card ol, details.card ul{padding-left:18px;margin:8px 0 0;font-size:13px;line-height:1.5;font-weight:700}
+details.card li{margin-bottom:4px}
+kbd{font-family:inherit;font-size:11px;font-weight:900;padding:1px 5px;border-radius:5px;background:#f2ebdd;box-shadow:inset 0 -1px 0 #d9ccb1}
+
+.sub-h{margin:12px 0 2px;font-weight:900;font-size:13.5px;color:#5d6d95}
+.el-dot.minus{font-size:12px;color:#9a6a5a}
+.d-H{font-size:12px}
+.frag-list{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.frag-item{font-size:13px;font-weight:700;padding:6px 10px;border-radius:12px 16px 10px 14px;background:#f6f1e6}
+.frag-item b{font-weight:900}
+.stereo{margin-top:6px;font-size:12.8px;font-weight:700;line-height:1.45;padding:7px 10px;border-radius:12px 16px 10px 14px;background:#f1edfb;color:#54467f}
+.stereo div+div{margin-top:3px}
+.recog{margin-top:6px;font-size:13.5px;font-weight:800;color:#3f6b55;background:#e9f6ee;padding:7px 10px;border-radius:12px 16px 10px 14px}
+.msg ol{margin:6px 0 0;padding-left:20px}
+/* ---------- footer ---------- */
+footer{grid-column:1/-1;display:flex;justify-content:space-between;gap:16px;padding:5px 18px 8px;font-size:12.5px;font-weight:700;color:var(--ink-soft)}
+footer #hoverInfo{color:#5d6d95;white-space:nowrap}
+
+/* ---------- SVG atoms & bonds ---------- */
+.bond-line{stroke:#5e6f93;stroke-width:2.3;stroke-linecap:round;fill:none;opacity:.88}
+.bond-wash{stroke:#b9c9e6;stroke-width:8;stroke-linecap:round;opacity:.38;fill:none}
+.bond.hover .bond-line{stroke:#7f9fd6}
+.mode-erase .bond.hover .bond-line{stroke:#e48a8a}
+.mode-erase .bond.hover .bond-wash{stroke:#f6c2c2}
+.lbl{font-family:var(--font);font-weight:900;font-size:13px;text-anchor:middle}
+.lbl.small{font-size:11px}
+.lbl.tiny{font-size:8.6px;letter-spacing:-.2px}
+.hl{font-family:var(--font);font-weight:800;font-size:9.5px;text-anchor:middle;opacity:.75}
+.atom .ring{fill:none;stroke:#8fb2e6;stroke-width:2;opacity:0;transition:opacity .12s}
+.atom.target .ring,.atom.hover .ring{opacity:.8}
+.mode-erase .atom.hover .ring{stroke:#e48a8a}
+.mode-erase .atom.hover .glow{opacity:.55}
+.atom .glow{transition:filter .25s, opacity .15s}
+.atom.over .glow{filter:drop-shadow(0 0 2.2px rgba(255,92,92,.95)) drop-shadow(0 0 6px rgba(255,118,118,.75))}
+.atom.mark-ok .glow{filter:drop-shadow(0 0 2.2px rgba(70,185,115,.95)) drop-shadow(0 0 6px rgba(110,205,145,.75))}
+.atom.mark-bad .glow{filter:drop-shadow(0 0 2.2px rgba(255,140,90,.95)) drop-shadow(0 0 6px rgba(255,160,110,.7))}
+.atom.under .glow,.atom.mark-under .glow,.atom.mark-dup .glow{filter:drop-shadow(0 0 2.2px rgba(240,170,40,.95)) drop-shadow(0 0 6px rgba(245,190,80,.75))}
+.star{font-family:var(--font);font-weight:900;font-size:11px;fill:#b0507a}
+.atom.over.mark-ok .glow,.atom.over.mark-bad .glow{filter:drop-shadow(0 0 2.2px rgba(255,92,92,.95)) drop-shadow(0 0 6px rgba(255,118,118,.75))}
+.badge circle{fill:#fff3cf;stroke:#dfb45a;stroke-width:1.3}
+.badge text{font-family:var(--font);font-weight:900;font-size:9px;text-anchor:middle;fill:#8a6420}
+.mark-ok .badge circle{fill:#d8f3e1;stroke:#4fae7c}
+.mark-ok .badge text{fill:#2c7049}
+.mark-bad .badge circle{fill:#fde0e0;stroke:#e06d6d}
+.mark-bad .badge text{fill:#9b3d3d}
+.ghost-line{stroke:#7f9fd6;stroke-width:2.3;stroke-linecap:round;opacity:.6}
+.ghost-atom{opacity:.55}
+
+/* ---------- responsive ---------- */
+@media (max-width: 900px){
+  html,body{overflow:auto}
+  .app{grid-template-columns:1fr;grid-template-rows:auto auto 62vh auto auto;height:auto;min-height:100vh}
+  .toolbar{grid-row:2;flex-direction:row;overflow-x:auto;padding:4px 8px}
+  .tgroup{flex-direction:row;align-items:center}
+  .tgroup h4{display:none}
+  .tbtn{width:auto;min-width:44px;padding:0 6px}
+  .el-grid,.bond-grid{display:flex;gap:5px}
+  .stage{grid-row:3}
+  .side{grid-row:4;padding:6px 10px}
+  footer{grid-row:5;flex-direction:column}
+}
+</style>
+</head>
+<body>
+<div class="app mode-draw" id="app">
+  <header>
+    <svg class="logo" viewBox="0 0 44 44" aria-hidden="true">
+      <line x1="12" y1="28" x2="24" y2="16" stroke="#7f8fb3" stroke-width="2.4" stroke-linecap="round"/>
+      <line x1="24" y1="16" x2="35" y2="27" stroke="#7f8fb3" stroke-width="2.4" stroke-linecap="round"/>
+      <line x1="23" y1="13" x2="36" y2="25" stroke="#7f8fb3" stroke-width="0" />
+      <circle cx="12" cy="29" r="8" fill="#cfdcec"/><circle cx="24" cy="15" r="8" fill="#f9cdd8"/><circle cx="35" cy="28" r="8" fill="#dccff9"/>
+    </svg>
+    <div>
+      <h1>Акварельный конструктор молекул</h1>
+      <p>Сокращённые структурные формулы · циклы и арены · изомерия · проекции Фишера и Хеуорса</p>
+    </div>
+  </header>
+
+  <!-- ===== Toolbar ===== -->
+  <nav class="toolbar" id="toolbar">
+    <div class="tgroup">
+      <h4>Режим</h4>
+      <button class="tbtn active" data-mode="draw" title="Рисование (D)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"/><path d="M14 6l3 3"/></svg><small>Рисовать</small></button>
+      <button class="tbtn" data-mode="erase" title="Ластик (E)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h12"/><path d="M5 15l9-9 5 5-8 8H9l-4-4z"/><path d="M9.5 10.5l5 5"/></svg><small>Ластик</small></button>
+      <button class="tbtn" data-mode="number" title="Нумерация главной цепи (M)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M10.5 9l2-1.5V16"/></svg><small>Нумерация</small></button>
+      <button class="tbtn" data-mode="move" title="Перемещение молекулы (V)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg><small>Двигать</small></button>
+    </div>
+    <div class="tgroup">
+      <h4>Атом</h4>
+      <div class="el-grid">
+        <button class="tbtn el-btn active" data-el="C" title="Углерод (C)"><span class="el-dot d-C">C</span></button>
+        <button class="tbtn el-btn" data-el="O" title="Кислород (O)"><span class="el-dot d-O">O</span></button>
+        <button class="tbtn el-btn" data-el="N" title="Азот (N)"><span class="el-dot d-N">N</span></button>
+        <button class="tbtn el-btn" data-el="H" title="Водород (H): клик по атому — дописать H в формулу (CH→CH₂→CH₃), тянуть от атома — отдельный атом H"><span class="el-dot d-H">+H</span></button>
+        <button class="tbtn el-btn" data-el="Cl" title="Хлор (L)"><span class="el-dot d-Cl">Cl</span></button>
+        <button class="tbtn el-btn" data-el="Br" title="Бром (B)"><span class="el-dot d-Br">Br</span></button>
+        <button class="tbtn el-btn" data-el="xH" title="Убрать один атом H (X). Также: правый клик или Shift+клик по атому"><span class="el-dot d-H minus">−H</span></button>
+        <button class="tbtn el-btn" data-el="COOH" title="Карбоксильная группа (K)"><span class="el-dot wide d-COOH">COOH</span></button>
+      </div>
+    </div>
+    <div class="tgroup">
+      <h4>Связь</h4>
+      <div class="bond-grid">
+      <button class="tbtn active" data-order="1" title="Одинарная (1)"><svg viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+      <button class="tbtn" data-order="2" title="Двойная (2)"><svg viewBox="0 0 24 24"><line x1="3" y1="9" x2="21" y2="9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><line x1="3" y1="15" x2="21" y2="15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+      <button class="tbtn" data-order="3" title="Тройная (3)"><svg viewBox="0 0 24 24"><line x1="3" y1="6.5" x2="21" y2="6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><line x1="3" y1="12" x2="21" y2="12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><line x1="3" y1="17.5" x2="21" y2="17.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+      </div>
+    </div>
+    <div class="tgroup">
+      <h4>История</h4>
+      <div class="el-grid">
+      <button class="tbtn" id="btnUndo" title="Отменить (Ctrl/⌘+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg><small>Назад</small></button>
+      <button class="tbtn" id="btnRedo" title="Повторить (Ctrl/⌘+Shift+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg><small>Вперёд</small></button>
+      </div>
+      <button class="tbtn" id="btnClear" title="Очистить поле"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><small>Очистить</small></button>
+    </div>
+  </nav>
+
+  <!-- ===== Canvas ===== -->
+  <main class="stage" id="stage">
+    <!-- Static watercolor paper -->
+    <svg class="paper" aria-hidden="true">
+      <defs>
+        <filter id="paperTex" x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" seed="4" result="noise"/>
+          <feDiffuseLighting in="noise" lighting-color="#fffaf0" surfaceScale="1.4" result="lit">
+            <feDistantLight azimuth="45" elevation="60"/>
+          </feDiffuseLighting>
+        </filter>
+        <filter id="stain" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.011" numOctaves="3" seed="9" result="n"/>
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="110" xChannelSelector="R" yChannelSelector="G" result="d"/>
+          <feGaussianBlur in="d" stdDeviation="16" result="b"/>
+          <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="3" result="g"/>
+          <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.9 0 0 0 0.35" result="ga"/>
+          <feComposite in="b" in2="ga" operator="in"/>
+        </filter>
+      </defs>
+      <rect width="100%" height="100%" fill="#fbf7ef"/>
+      <g filter="url(#stain)" opacity=".75">
+        <ellipse cx="16%" cy="20%" rx="240" ry="150" fill="#d9e6f8"/>
+        <ellipse cx="82%" cy="26%" rx="210" ry="160" fill="#fbdde6"/>
+        <ellipse cx="64%" cy="84%" rx="280" ry="140" fill="#e2f2df"/>
+        <ellipse cx="22%" cy="80%" rx="190" ry="130" fill="#ece2fb"/>
+        <ellipse cx="52%" cy="46%" rx="170" ry="110" fill="#fff0d4"/>
+      </g>
+      <rect width="100%" height="100%" filter="url(#paperTex)" opacity=".45" style="mix-blend-mode:multiply"/>
+    </svg>
+
+    <svg id="board" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <!-- Grid dots -->
+        <pattern id="gridDots" width="40" height="40" patternUnits="userSpaceOnUse">
+          <circle cx="0" cy="0" r="1.3" fill="#8b9bbd" opacity=".28"/>
+          <circle cx="40" cy="0" r="1.3" fill="#8b9bbd" opacity=".28"/>
+          <circle cx="0" cy="40" r="1.3" fill="#8b9bbd" opacity=".28"/>
+          <circle cx="40" cy="40" r="1.3" fill="#8b9bbd" opacity=".28"/>
+        </pattern>
+
+        <!-- Watercolor blob filters for atoms (4 seeds so atoms don't look identical) -->
+        <filter id="wcBlob0" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.07" numOctaves="3" seed="11" result="n"/>
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="4.2" xChannelSelector="R" yChannelSelector="G" result="d"/>
+          <feGaussianBlur in="d" stdDeviation="0.5" result="b"/>
+          <feMorphology in="b" operator="erode" radius="1.5" result="inner"/>
+          <feComposite in="b" in2="inner" operator="out" result="edge"/>
+          <feColorMatrix in="edge" type="matrix" values="0.72 0 0 0 0  0 0.72 0 0 0  0 0 0.8 0 0  0 0 0 0.6 0" result="edgeDark"/>
+          <feTurbulence type="fractalNoise" baseFrequency="0.45" numOctaves="2" seed="21" result="g"/>
+          <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.5 0 0 0 0.68" result="ga"/>
+          <feComposite in="b" in2="ga" operator="in" result="tex"/>
+          <feMerge><feMergeNode in="tex"/><feMergeNode in="edgeDark"/></feMerge>
+        </filter>
+        <filter id="wcBlob1" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.065" numOctaves="3" seed="37" result="n"/>
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="4.6" xChannelSelector="G" yChannelSelector="R" result="d"/>
+          <feGaussianBlur in="d" stdDeviation="0.5" result="b"/>
+          <feMorphology in="b" operator="erode" radius="1.5" result="inner"/>
+          <feComposite in="b" in2="inner" operator="out" result="edge"/>
+          <feColorMatrix in="edge" type="matrix" values="0.72 0 0 0 0  0 0.72 0 0 0  0 0 0.8 0 0  0 0 0 0.6 0" result="edgeDark"/>
+          <feTurbulence type="fractalNoise" baseFrequency="0.5" numOctaves="2" seed="5" result="g"/>
+          <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.5 0 0 0 0.68" result="ga"/>
+          <feComposite in="b" in2="ga" operator="in" result="tex"/>
+          <feMerge><feMergeNode in="tex"/><feMergeNode in="edgeDark"/></feMerge>
+        </filter>
+        <filter id="wcBlob2" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.075" numOctaves="3" seed="58" result="n"/>
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="B" result="d"/>
+          <feGaussianBlur in="d" stdDeviation="0.5" result="b"/>
+          <feMorphology in="b" operator="erode" radius="1.5" result="inner"/>
+          <feComposite in="b" in2="inner" operator="out" result="edge"/>
+          <feColorMatrix in="edge" type="matrix" values="0.72 0 0 0 0  0 0.72 0 0 0  0 0 0.8 0 0  0 0 0 0.6 0" result="edgeDark"/>
+          <feTurbulence type="fractalNoise" baseFrequency="0.42" numOctaves="2" seed="44" result="g"/>
+          <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.5 0 0 0 0.68" result="ga"/>
+          <feComposite in="b" in2="ga" operator="in" result="tex"/>
+          <feMerge><feMergeNode in="tex"/><feMergeNode in="edgeDark"/></feMerge>
+        </filter>
+        <filter id="wcBlob3" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.068" numOctaves="3" seed="73" result="n"/>
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="4.4" xChannelSelector="B" yChannelSelector="G" result="d"/>
+          <feGaussianBlur in="d" stdDeviation="0.5" result="b"/>
+          <feMorphology in="b" operator="erode" radius="1.5" result="inner"/>
+          <feComposite in="b" in2="inner" operator="out" result="edge"/>
+          <feColorMatrix in="edge" type="matrix" values="0.72 0 0 0 0  0 0.72 0 0 0  0 0 0.8 0 0  0 0 0 0.6 0" result="edgeDark"/>
+          <feTurbulence type="fractalNoise" baseFrequency="0.48" numOctaves="2" seed="81" result="g"/>
+          <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.5 0 0 0 0.68" result="ga"/>
+          <feComposite in="b" in2="ga" operator="in" result="tex"/>
+          <feMerge><feMergeNode in="tex"/><feMergeNode in="edgeDark"/></feMerge>
+        </filter>
+
+        <!-- Soft pigment bleed under atoms -->
+        <filter id="bleed" x="-60%" y="-60%" width="220%" height="220%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="6" result="n"/>
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G" result="d"/>
+          <feGaussianBlur in="d" stdDeviation="1.8"/>
+        </filter>
+
+        <!-- Hand-drawn watercolor lines for bonds (3 seeds) -->
+        <filter id="wcLine0" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="2" seed="2" result="n"/>
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="d"/>
+          <feGaussianBlur in="d" stdDeviation="0.35" result="b"/>
+          <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="2" seed="5" result="g"/>
+          <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.55 0 0 0 0.62" result="ga"/>
+          <feComposite in="b" in2="ga" operator="in"/>
+        </filter>
+        <filter id="wcLine1" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.07" numOctaves="2" seed="17" result="n"/>
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="2.8" xChannelSelector="G" yChannelSelector="R" result="d"/>
+          <feGaussianBlur in="d" stdDeviation="0.35" result="b"/>
+          <feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="2" seed="29" result="g"/>
+          <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.55 0 0 0 0.62" result="ga"/>
+          <feComposite in="b" in2="ga" operator="in"/>
+        </filter>
+        <filter id="wcLine2" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="41" result="n"/>
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="B" result="d"/>
+          <feGaussianBlur in="d" stdDeviation="0.35" result="b"/>
+          <feTurbulence type="fractalNoise" baseFrequency="0.5" numOctaves="2" seed="63" result="g"/>
+          <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.55 0 0 0 0.62" result="ga"/>
+          <feComposite in="b" in2="ga" operator="in"/>
+        </filter>
+
+        <!-- Pastel atom gradients -->
+        <radialGradient id="g-C" cx="36%" cy="30%" r="75%"><stop offset="0" stop-color="#f4f8fd"/><stop offset=".55" stop-color="#cfdcec"/><stop offset="1" stop-color="#9fb4d0"/></radialGradient>
+        <radialGradient id="g-O" cx="36%" cy="30%" r="75%"><stop offset="0" stop-color="#fff3f6"/><stop offset=".55" stop-color="#f9cdd8"/><stop offset="1" stop-color="#ee9fb3"/></radialGradient>
+        <radialGradient id="g-N" cx="36%" cy="30%" r="75%"><stop offset="0" stop-color="#f7f3ff"/><stop offset=".55" stop-color="#dccff9"/><stop offset="1" stop-color="#b8a3ec"/></radialGradient>
+        <radialGradient id="g-H" cx="36%" cy="30%" r="75%"><stop offset="0" stop-color="#fffefa"/><stop offset=".55" stop-color="#f8f2e2"/><stop offset="1" stop-color="#e3d8bd"/></radialGradient>
+        <radialGradient id="g-Cl" cx="36%" cy="30%" r="75%"><stop offset="0" stop-color="#f2fbe9"/><stop offset=".55" stop-color="#d3efbd"/><stop offset="1" stop-color="#a8d68a"/></radialGradient>
+        <radialGradient id="g-Br" cx="36%" cy="30%" r="75%"><stop offset="0" stop-color="#fff4ea"/><stop offset=".55" stop-color="#fbd5b5"/><stop offset="1" stop-color="#eeb084"/></radialGradient>
+        <radialGradient id="g-COOH" cx="36%" cy="30%" r="80%"><stop offset="0" stop-color="#fff5ec"/><stop offset=".55" stop-color="#fdd9c4"/><stop offset="1" stop-color="#f1ae93"/></radialGradient>
+      </defs>
+      <g id="world">
+        <rect x="-20000" y="-20000" width="40000" height="40000" fill="url(#gridDots)"/>
+        <g id="bondsLayer"></g>
+        <g id="atomsLayer"></g>
+        <g id="ghostLayer"></g>
+      </g>
+    </svg>
+
+    <div class="empty-hint" id="emptyHint">
+      <b>Клик</b> по листу — атом углерода.<br>
+      <b>Тяните</b> от атома — новая связь и новый атом.<br>
+      Или загрузите <b>пример</b> справа ✿
+    </div>
+    <div class="zoom-ctrl">
+      <button id="zoomOut" title="Уменьшить">−</button>
+      <button id="zoomFit" title="Показать всю молекулу">⤢</button>
+      <button id="zoomIn" title="Увеличить">+</button>
+    </div>
+    <div class="toast" id="toast"></div>
+  </main>
+
+  <!-- ===== Side panel ===== -->
+  <aside class="side">
+    <section class="card">
+      <h3>Анализ</h3>
+      <div id="analysisBox"></div>
+    </section>
+
+    <section class="card">
+      <h3>Проверка по ИЮПАК</h3>
+      <div class="muted">1) Нарисуйте молекулу и допишите все атомы H. 2) В режиме <b>«Нумерация»</b> щёлкайте атомы C главной цепи (или цикла) по порядку. 3) «Проверить».</div>
+      <div class="btn-row">
+        <button class="btn primary" id="btnCheck">Проверить</button>
+        <button class="btn" id="btnAnswer">Показать ответ</button>
+        <button class="btn" id="btnClearNums">Сбросить номера</button>
+      </div>
+      <div class="msg" id="msg"></div>
+      <div class="name-box" id="nameBox"></div>
+    </section>
+
+    <section class="card">
+      <h3>Изомерия</h3>
+      <div class="muted">Нарисуйте на листе <b>две</b> молекулы — программа скажет, изомеры ли это и какого вида.</div>
+      <div class="btn-row"><button class="btn primary" id="btnCompare">Сравнить две молекулы</button></div>
+      <div class="msg" id="cmpMsg"></div>
+      <div class="sub-h">Задание «Найди все изомеры»</div>
+      <select id="taskSel"><option value="">— Выберите задание —</option></select>
+      <div class="muted" id="taskText" style="margin-top:6px"></div>
+      <div class="btn-row" id="taskBtns" style="display:none">
+        <button class="btn primary" id="btnTaskCheck">Проверить задание</button>
+        <button class="btn" id="btnTaskMissing">Какие не найдены?</button>
+      </div>
+      <div class="msg" id="taskMsg"></div>
+    </section>
+
+    <section class="card">
+      <h3>Настройки и примеры</h3>
+      <label class="opt"><input type="checkbox" id="optUnder"> Сразу подсвечивать незаполненную валентность</label>
+      <label class="opt"><input type="checkbox" id="optStereo" checked> Подсказки стереохимии (C*, цис/транс)</label>
+      <label class="opt"><input type="checkbox" id="optAutoH"> Дописывать H автоматически (быстрый режим учителя)</label>
+      <select id="examples">
+        <option value="">— Загрузить пример —</option>
+      </select>
+    </section>
+
+    <details class="card">
+      <summary>Шпаргалка</summary>
+      <ol>
+        <li><b>Атомы H</b> ученик дописывает сам: инструмент <b>+H</b> — клик по атому (CH → CH₂ → CH₃), <b>−H</b> или правый клик — убрать. Тянуть с <b>+H</b> — отдельный атом H (развёрнутая формула).</li>
+        <li><b>Главная цепь:</b> старшая группа → максимум кратных связей → самая длинная → больше заместителей. Если есть цикл без главной группы в цепи — основа названия цикл.</li>
+        <li><b>Старшинство:</b> –COOH &gt; –COOR &gt; –CHO &gt; C=O &gt; –OH &gt; –NH₂ &gt; кратные связи &gt; радикалы, галогены, –OR.</li>
+        <li><b>Нумерация:</b> наименьшие номера старшей группе → кратным связям (при равенстве — двойной) → заместителям → по алфавиту.</li>
+        <li><b>Структурная изомерия:</b> углеродного скелета, положения кратной связи, положения функциональной группы, межклассовая.</li>
+        <li><b>Пространственная:</b> цис-/транс- (у C=C на каждом атоме разные заместители) и оптическая (асимметрический атом C*, 2ⁿ стереоизомеров).</li>
+        <li><b>Фишер:</b> цепь вертикально, C1 (–CHO/–COOH) сверху; вертикальные связи уходят за плоскость, горизонтальные — к нам. D/L — по –OH (–NH₂) у нижнего асимметрического атома: справа D, слева L.</li>
+        <li><b>Хеуорс:</b> кольцо плоско, O цикла сзади справа; группы вверх/вниз. CH₂OH вверх — D-ряд; –OH у C1 по ту же сторону, что CH₂OH, — β, по другую — α.</li>
+      </ol>
+      <p class="muted" style="margin:8px 0 0">Главная цепь выбирается по школьному правилу: кратная связь обязательно входит в цепь (в ИЮПАК-2013 длина цепи важнее).</p>
+      <ul class="muted">
+        <li><kbd>Ctrl/⌘+Z</kbd> отмена, <kbd>Ctrl/⌘+Shift+Z</kbd> повтор</li>
+        <li><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> связь; <kbd>C</kbd><kbd>O</kbd><kbd>N</kbd><kbd>H</kbd><kbd>X</kbd><kbd>L</kbd><kbd>B</kbd><kbd>K</kbd> элемент; <kbd>+</kbd>/<kbd>−</kbd> — H у атома под курсором</li>
+        <li><kbd>D</kbd> рисовать, <kbd>E</kbd> ластик, <kbd>M</kbd> нумерация, <kbd>V</kbd> двигать; пробел + мышь — сдвиг листа</li>
+      </ul>
+    </details>
+  </aside>
+
+  <footer>
+    <span id="modeHint"></span>
+    <span id="hoverInfo"></span>
+  </footer>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* =====================================================================
+   1. CONSTANTS & SMALL HELPERS
+   ===================================================================== */
+const GRID = 40, R = 12, HIT_R = 16, MAX_HISTORY = 100;
+const VAL = { C: 4, O: 2, N: 3, H: 1, Cl: 1, Br: 1, COOH: 1 };
+const ZN = { H: 1, C: 6, N: 7, O: 8, Cl: 17, Br: 35 };
+const ATOM_MASS = { C: 12, H: 1, O: 16, N: 14, Cl: 35.5, Br: 80 };
+const ELEM = {
+  C:    { name: 'Углерод',  text: '#3e4c6b', solid: '#c3d3e8' },
+  O:    { name: 'Кислород', text: '#8a3550', solid: '#f6c0cd' },
+  N:    { name: 'Азот',     text: '#4e3b8f', solid: '#d2c3f6' },
+  H:    { name: 'Водород',  text: '#7a6a45', solid: '#f1e9d3' },
+  Cl:   { name: 'Хлор',     text: '#3f6b2c', solid: '#c7e8ae' },
+  Br:   { name: 'Бром',     text: '#8a4a22', solid: '#f8c9a3' },
+  COOH: { name: 'Карбоксильная группа –COOH', text: '#8a3f2a', solid: '#f8cdb6' },
+};
+const ROOTS = ['', 'мет', 'эт', 'проп', 'бут', 'пент', 'гекс', 'гепт', 'окт', 'нон', 'дек',
+  'ундек', 'додек', 'тридек', 'тетрадек', 'пентадек', 'гексадек', 'гептадек', 'октадек', 'нонадек', 'эйкоз'];
+const MULT = ['', '', 'ди', 'три', 'тетра', 'пента', 'гекса', 'гепта', 'окта', 'нона', 'дека'];
+const BIS = ['', '', 'бис', 'трис', 'тетракис', 'пентакис'];
+const PNAME = {
+  COOH: 'карбоксильная группа –COOH', COOR: 'сложноэфирная группа –COO–', CHO: 'альдегидная группа –CHO',
+  CO: 'карбонильная группа C=O', OH: 'гидроксильная группа –OH', NH2: 'аминогруппа –NH₂'
+};
+const TRIVIAL = {
+  'метан': 'болотный газ', 'этен': 'этилен', 'пропен': 'пропилен', 'этин': 'ацетилен',
+  'бута-1,3-диен': 'дивинил', '2-метилбута-1,3-диен': 'изопрен',
+  'метанол': 'метиловый спирт', 'этанол': 'этиловый спирт', 'этан-1,2-диол': 'этиленгликоль',
+  'пропан-1,2,3-триол': 'глицерин', 'пропан-2-ол': 'изопропиловый спирт',
+  'метаналь': 'формальдегид', 'этаналь': 'уксусный альдегид', 'пропан-2-он': 'ацетон',
+  'метановая кислота': 'муравьиная кислота', 'этановая кислота': 'уксусная кислота',
+  'пропановая кислота': 'пропионовая кислота', 'бутановая кислота': 'масляная кислота',
+  'пропеновая кислота': 'акриловая кислота', 'этандиовая кислота': 'щавелевая кислота',
+  '2-аминоэтановая кислота': 'глицин', '2-аминопропановая кислота': 'аланин',
+  '2-гидроксипропановая кислота': 'молочная кислота', 'бутандиовая кислота': 'янтарная кислота',
+  'метанамин': 'метиламин', 'этанамин': 'этиламин', 'трихлорметан': 'хлороформ',
+  'метилбензол': 'толуол', 'этенилбензол': 'стирол', 'гидроксибензол': 'фенол',
+  '1,2-диметилбензол': 'о-ксилол', '1,3-диметилбензол': 'м-ксилол', '1,4-диметилбензол': 'п-ксилол',
+  'этилэтаноат': 'этилацетат', 'метилэтаноат': 'метилацетат', 'метилметаноат': 'метилформиат', 'этилметаноат': 'этилформиат',
+  '2,3-дигидроксипропаналь': 'глицериновый альдегид',
+};
+const isCarbonNode = a => !!a && (a.el === 'C' || a.el === 'COOH');
+const plural = (n, f) => { const a = n % 10, b = n % 100; return f[(a === 1 && b !== 11) ? 0 : (a >= 2 && a <= 4 && (b < 10 || b >= 20)) ? 1 : 2]; };
+const lexCmp = (a, b) => { for (let i = 0; i < Math.min(a.length, b.length); i++) if (a[i] !== b[i]) return a[i] - b[i]; return a.length - b.length; };
+const alphaKey = nm => nm.replace(/^(втор-|трет-)/, '').replace(/[\d,()\-\s]/g, '');
+const sub = s => String(s).replace(/[0-9]/g, d => '₀₁₂₃₄₅₆₇₈₉'[d]);
+const sup = s => String(s).replace(/[0-9]/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+const atomsWord = n => plural(n, ['атом', 'атома', 'атомов']);
+
+/* =====================================================================
+   2. ENGINE — graph & valence
+   ===================================================================== */
+function makeCtx(atoms, bonds, autoH) {
+  const atomMap = new Map(atoms.map(a => [a.id, a]));
+  const adj = new Map(atoms.map(a => [a.id, []]));
+  for (const b of bonds) {
+    if (!adj.has(b.a) || !adj.has(b.b)) continue;
+    adj.get(b.a).push({ id: b.b, order: b.order });
+    adj.get(b.b).push({ id: b.a, order: b.order });
+  }
+  return { atoms, bonds, atomMap, adj, autoH: !!autoH };
+}
+function valInfo(ctx, a) {
+  const used = ctx.adj.get(a.id).reduce((s, n) => s + n.order, 0);
+  const lab = a.h || 0, val = VAL[a.el];
+  return { used, lab, val, over: used + lab > val, missing: Math.max(0, val - used - lab) };
+}
+function effH(ctx, a) { const v = valInfo(ctx, a); return v.lab + (ctx.autoH ? v.missing : 0); }
+function getFragments(ctx) {
+  const seen = new Set(), out = [];
+  for (const a of ctx.atoms) {
+    if (seen.has(a.id)) continue;
+    const comp = [], st = [a.id]; seen.add(a.id);
+    while (st.length) { const id = st.pop(); comp.push(id); for (const n of ctx.adj.get(id)) if (!seen.has(n.id)) { seen.add(n.id); st.push(n.id); } }
+    out.push(comp);
+  }
+  return out;
+}
+
+/* =====================================================================
+   3. ENGINE — one molecule (fragment) analysis
+   ===================================================================== */
+function analyzeFragment(ctx, ids, opt = {}) {
+  const { atomMap, adj } = ctx;
+  const A = ids.map(id => atomMap.get(id));
+  const F = { ids, idSet: new Set(ids), problems: [], issues: [], notes: [], over: [], under: [], ok: false, ctx };
+
+  /* formula */
+  const cnt = {}; const add = (e, k) => { if (k > 0) cnt[e] = (cnt[e] || 0) + k; };
+  for (const a of A) {
+    const v = valInfo(ctx, a);
+    if (v.over) F.over.push(a.id); else if (v.missing && !ctx.autoH) F.under.push(a.id);
+    if (a.el === 'COOH') { add('C', 1); add('O', 2); add('H', 1); } else add(a.el, 1);
+    add('H', effH(ctx, a));
+  }
+  F.cnt = cnt;
+  const order = (cnt.C ? ['C', 'H', ...Object.keys(cnt).filter(e => e !== 'C' && e !== 'H').sort()] : Object.keys(cnt).sort()).filter(e => cnt[e] > 0);
+  F.formulaHTML = order.map(e => e + (cnt[e] > 1 ? `<sub>${cnt[e]}</sub>` : '')).join('');
+  F.formula = order.map(e => e + (cnt[e] > 1 ? sub(cnt[e]) : '')).join('');
+  F.mass = order.reduce((s, e) => s + ATOM_MASS[e] * cnt[e], 0);
+  F.minX = Math.min(...A.map(a => a.x)); F.minY = Math.min(...A.map(a => a.y));
+
+  const heavy = A.filter(a => a.el !== 'H');
+  F.heavy = heavy;
+  if (!heavy.length) { F.problems.push('Здесь только атомы водорода — это не органическое вещество.'); return F; }
+  if (F.over.length) F.problems.push('Превышена валентность — такие атомы светятся красным.');
+  if (F.under.length) F.problems.push(`Не у всех атомов заполнена валентность: допишите атомы H (${F.under.length} ${atomsWord(F.under.length)} с незаполненной валентностью).`);
+  if (!cnt.C) F.problems.push('Нет атомов углерода — это не органическое соединение.');
+  if (F.problems.length) return F;
+
+  const isH = id => atomMap.get(id).el === 'H';
+  const hadj = new Map(heavy.map(a => [a.id, adj.get(a.id).filter(n => !isH(n.id))]));
+  const hTot = new Map(heavy.map(a => [a.id, effH(ctx, a) + adj.get(a.id).filter(n => isH(n.id)).length]));
+  F.hadj = hadj; F.hTot = hTot;
+
+  /* rings */
+  const hE = [...hadj.values()].reduce((s, l) => s + l.length, 0) / 2;
+  F.ringCount = hE - heavy.length + 1;
+  const deg = new Map([...hadj].map(([k, l]) => [k, l.length])), rem = new Set();
+  const q = [...deg].filter(([, d]) => d <= 1).map(([k]) => k);
+  while (q.length) {
+    const id = q.pop(); if (rem.has(id)) continue; rem.add(id);
+    for (const n of hadj.get(id)) if (!rem.has(n.id)) { deg.set(n.id, deg.get(n.id) - 1); if (deg.get(n.id) <= 1) q.push(n.id); }
+  }
+  const ringSet = new Set(heavy.map(a => a.id).filter(id => !rem.has(id)));
+  F.ringSet = ringSet;
+  let ringOrder = null;
+  if (F.ringCount === 1) {
+    const start = [...ringSet][0]; ringOrder = [start];
+    let prev = null, cur = start;
+    for (let g = 0; g < ringSet.size; g++) {
+      const nb = hadj.get(cur).filter(n => ringSet.has(n.id) && n.id !== prev);
+      const nx = nb[0].id; if (nx === start) break;
+      ringOrder.push(nx); prev = cur; cur = nx;
+    }
+  }
+  F.ringOrder = ringOrder;
+  const bondOrder = (a, b) => { const n = hadj.get(a).find(x => x.id === b); return n ? n.order : 0; };
+  F.aromatic = !!ringOrder && ringOrder.length === 6 && ringOrder.every(id => atomMap.get(id).el === 'C') &&
+    ringOrder.every((id, i) => { const p = ringOrder[(i + 5) % 6], n = ringOrder[(i + 1) % 6]; return (bondOrder(id, p) === 2) !== (bondOrder(id, n) === 2); });
+  if (F.ringCount > 0 && heavy.length > 3) {
+    const ringBonds = ctx.bonds.filter(b => ringSet.has(b.a) && ringSet.has(b.b));
+    if (ringBonds.some(b => b.order === 3)) F.notes.push('Тройная связь в небольшом цикле невозможна из‑за напряжения цикла.');
+  }
+
+  /* expanded graph G (heavy atoms, H as counts, –COOH unfolded) — used for isomers & stereo */
+  const G = { nodes: new Map(), adj: new Map() };
+  const addNode = (k, el, h) => { G.nodes.set(k, { el, h }); G.adj.set(k, []); };
+  const addEdge = (a, b, o) => { G.adj.get(a).push({ k: b, order: o }); G.adj.get(b).push({ k: a, order: o }); };
+  for (const a of heavy) {
+    if (a.el === 'COOH') { addNode(a.id, 'C', hTot.get(a.id)); addNode(a.id + 'o', 'O', 0); addNode(a.id + 'h', 'O', 1); addEdge(a.id, a.id + 'o', 2); addEdge(a.id, a.id + 'h', 1); }
+    else addNode(a.id, a.el, hTot.get(a.id));
+  }
+  for (const b of ctx.bonds) if (G.nodes.has(b.a) && G.nodes.has(b.b)) addEdge(b.a, b.b, b.order);
+  F.G = G;
+
+  /* functional groups */
+  const oType = new Map(), nType = new Map();
+  for (const a of heavy) {
+    const hn = hadj.get(a.id);
+    if (a.el === 'O') {
+      if (hn.some(n => !isCarbonNode(atomMap.get(n.id)))) oType.set(a.id, 'other');
+      else if (hn.length === 1) oType.set(a.id, hn[0].order === 2 ? 'carbonyl' : 'hydroxyl');
+      else if (hn.length === 2) oType.set(a.id, ringSet.has(a.id) ? 'ringO' : 'bridge');
+      else oType.set(a.id, 'other');
+    }
+    if (a.el === 'N') {
+      if (hn.some(n => !isCarbonNode(atomMap.get(n.id)))) nType.set(a.id, 'other');
+      else if (hn.some(n => n.order > 1)) nType.set(a.id, 'imine');
+      else nType.set(a.id, hn.length === 1 ? 'amino' : ringSet.has(a.id) ? 'ringN' : hn.length === 2 ? 'sec' : 'tert');
+    }
+    if ((a.el === 'Cl' || a.el === 'Br') && hn.some(n => !isCarbonNode(atomMap.get(n.id)))) F.issues.push('Атом галогена связан не с углеродом.');
+    if (a.el === 'COOH' && hn.some(n => !isCarbonNode(atomMap.get(n.id)))) F.issues.push('Группа –COOH должна быть присоединена к атому углерода.');
+  }
+  const carbonylOn = cid => hadj.get(cid).some(n => oType.get(n.id) === 'carbonyl');
+  for (const [id, t] of [...oType]) if (t === 'bridge' || t === 'ringO') {
+    const [n1, n2] = hadj.get(id); const c1 = carbonylOn(n1.id), c2 = carbonylOn(n2.id);
+    if (t === 'bridge') oType.set(id, c1 && c2 ? 'anhydride' : (c1 || c2) ? 'ester' : 'ether');
+    else if (c1 || c2) oType.set(id, 'lactone');
+  }
+  F.oType = oType; F.nType = nType;
+  const carbons = heavy.filter(isCarbonNode);
+  const cadj = new Map(carbons.map(c => [c.id, hadj.get(c.id).filter(n => isCarbonNode(atomMap.get(n.id)))]));
+  const infos = new Map();
+  for (const c of carbons) {
+    const info = { kind: 'C', oh: 0, nh2: 0, hal: [], alkoxy: [], esterO: null, esterAlkylO: null, arom: F.aromatic && ringSet.has(c.id) };
+    if (c.el === 'COOH') { info.kind = 'COOH'; infos.set(c.id, info); continue; }
+    let carbonyl = 0, hyd = 0, est = null;
+    for (const n of hadj.get(c.id)) {
+      const at = atomMap.get(n.id);
+      if (at.el === 'O') {
+        const t = oType.get(at.id);
+        if (t === 'carbonyl') carbonyl++;
+        else if (t === 'hydroxyl') hyd++;
+        else if (t === 'ester') { if (carbonylOn(c.id)) est = at.id; else info.esterAlkylO = at.id; }
+        else if (t === 'ether') info.alkoxy.push(at.id);
+      } else if (at.el === 'N' && nType.get(at.id) === 'amino') info.nh2++;
+      else if (at.el === 'Cl') info.hal.push('хлор');
+      else if (at.el === 'Br') info.hal.push('бром');
+    }
+    if (carbonyl >= 2) F.issues.push('У атома C две группы =O — такая структура не поддерживается.');
+    if (carbonyl === 1 && hyd >= 1) { info.kind = 'COOH'; hyd--; }
+    else if (carbonyl === 1 && est != null) { info.kind = 'COOR'; info.esterO = est; }
+    else if (carbonyl === 1) info.kind = (!ringSet.has(c.id) && cadj.get(c.id).length <= 1) ? 'CHO' : 'CO';
+    info.oh = hyd;
+    if (info.kind === 'COOH' && (info.oh || info.nh2 || info.hal.length)) F.issues.push('У атома C карбоксильной группы лишние заместители.');
+    if (info.oh >= 2) F.notes.push('Две группы –OH у одного атома C — неустойчиво, отщепляется вода (правило Эрленмейера).');
+    if (info.oh >= 1 && !info.arom && cadj.get(c.id).some(n => n.order === 2)) F.notes.push('–OH у атома C при двойной связи (енол) неустойчива и перегруппировывается в альдегид или кетон (правило Эльтекова).');
+    infos.set(c.id, info);
+  }
+  F.infos = infos; F.cadj = cadj;
+
+  /* class */
+  let nCOOH = 0, nCOOR = 0, nCHO = 0, nCO = 0, nOH = 0, nPhOH = 0, nNH2 = 0, nHal = 0;
+  for (const [, i] of infos) {
+    if (i.kind === 'COOH') nCOOH++; if (i.kind === 'COOR') nCOOR++; if (i.kind === 'CHO') nCHO++; if (i.kind === 'CO') nCO++;
+    if (i.arom) nPhOH += i.oh; else nOH += i.oh; nNH2 += i.nh2; nHal += i.hal.length;
+  }
+  const nEther = [...oType.values()].filter(t => t === 'ether').length, nRingO = [...oType.values()].filter(t => t === 'ringO').length;
+  const nAmine2 = [...nType.values()].filter(t => t === 'sec' || t === 'tert').length;
+  let dbl = 0, tpl = 0, ringDbl = 0;
+  for (const b of ctx.bonds) {
+    if (!F.idSet.has(b.a) || !isCarbonNode(atomMap.get(b.a)) || !isCarbonNode(atomMap.get(b.b))) continue;
+    const inRing = ringSet.has(b.a) && ringSet.has(b.b);
+    if (inRing && F.aromatic) continue;
+    if (b.order === 2) { dbl++; if (inRing) ringDbl++; } if (b.order === 3) tpl++;
+  }
+  const unsat = dbl + tpl > 0, cyc = F.ringCount > 0;
+  let cls, key, gen = '';
+  const satAcyc = !unsat && !cyc;
+  if (nRingO && nOH + nCHO >= 2) { cls = 'углевод — циклическая форма'; key = 'sugar-ring'; }
+  else if (nRingO) { cls = 'кислородсодержащий гетероцикл'; key = 'heterocycle'; }
+  else if (nCOOH) {
+    if (nNH2) { cls = 'аминокислота'; key = 'aminoacid'; }
+    else if (nOH) { cls = 'гидроксикислота'; key = 'hydroxyacid'; }
+    else if (nCHO || nCO) { cls = 'оксокислота'; key = 'oxoacid'; }
+    else { cls = `${nCOOH >= 2 ? 'двухосновная' : 'одноосновная'} ${F.aromatic ? 'ароматическая' : unsat ? 'непредельная' : 'предельная'} карбоновая кислота`; key = 'acid';
+      if (nCOOH === 1 && satAcyc && !nHal) gen = 'CₙH₂ₙ₊₁COOH (CₙH₂ₙO₂)'; }
+  } else if (nCOOR) { cls = 'сложный эфир'; key = 'ester'; if (nCOOR === 1 && satAcyc && !nOH && !nHal) gen = 'CₙH₂ₙO₂'; }
+  else if (nCHO) { if (nOH >= 2) { cls = 'углевод — альдоза (открытая форма)'; key = 'aldose'; } else { cls = F.aromatic ? 'ароматический альдегид' : 'альдегид'; key = 'aldehyde'; if (nCHO === 1 && satAcyc && !nOH && !nHal) gen = 'CₙH₂ₙO'; } }
+  else if (nCO) { if (nOH >= 2) { cls = 'углевод — кетоза (открытая форма)'; key = 'ketose'; } else { cls = cyc ? 'циклический кетон' : 'кетон'; key = 'ketone'; if (nCO === 1 && satAcyc && !nOH && !nHal) gen = 'CₙH₂ₙO'; } }
+  else if (nPhOH) { cls = 'фенол'; key = 'phenol'; }
+  else if (nOH) {
+    if (nNH2) { cls = 'аминоспирт'; key = 'aminoalcohol'; }
+    else { cls = `${unsat ? 'непредельный' : 'предельный'} ${nOH >= 2 ? 'многоатомный' : 'одноатомный'} спирт`; key = 'alcohol'; if (nOH === 1 && satAcyc && !nHal) gen = 'CₙH₂ₙ₊₁OH'; }
+  } else if (nNH2 || nAmine2) { cls = nAmine2 ? 'вторичный/третичный амин' : F.aromatic ? 'ароматический амин' : 'первичный амин'; key = 'amine'; if (nNH2 === 1 && !nAmine2 && satAcyc) gen = 'CₙH₂ₙ₊₁NH₂'; }
+  else if (nEther) { cls = 'простой эфир'; key = 'ether'; if (nEther === 1 && satAcyc && !nHal) gen = 'CₙH₂ₙ₊₂O'; }
+  else if (nHal) { cls = 'галогенпроизводное углеводорода'; key = 'halide'; }
+  else if (!cyc) {
+    if (!unsat) { cls = 'алкан (предельный углеводород)'; key = 'alkane'; gen = 'CₙH₂ₙ₊₂'; }
+    else if (dbl === 1 && !tpl) { cls = 'алкен'; key = 'alkene'; gen = 'CₙH₂ₙ'; }
+    else if (tpl === 1 && !dbl) { cls = 'алкин'; key = 'alkyne'; gen = 'CₙH₂ₙ₋₂'; }
+    else if (dbl === 2 && !tpl) {
+      const d = ctx.bonds.filter(b => F.idSet.has(b.a) && b.order === 2);
+      const share = [d[0].a, d[0].b].some(x => x === d[1].a || x === d[1].b);
+      const conj = !share && ctx.bonds.some(b => F.idSet.has(b.a) && b.order === 1 && (([d[0].a, d[0].b].includes(b.a) && [d[1].a, d[1].b].includes(b.b)) || ([d[0].a, d[0].b].includes(b.b) && [d[1].a, d[1].b].includes(b.a))));
+      cls = `алкадиен (${share ? 'кумулированный' : conj ? 'сопряжённый' : 'изолированный'})`; key = 'diene'; gen = 'CₙH₂ₙ₋₂';
+    } else if (dbl && tpl) { cls = 'непредельный углеводород с двойной и тройной связями'; key = 'enyne'; }
+    else { cls = 'непредельный углеводород'; key = 'polyene'; }
+  } else if (F.ringCount === 1) {
+    if (F.aromatic) { cls = 'арен (ароматический углеводород)'; key = 'arene'; if (!unsat) gen = 'CₙH₂ₙ₋₆'; }
+    else if (!unsat) { cls = 'циклоалкан'; key = 'cycloalkane'; gen = 'CₙH₂ₙ'; }
+    else if (ringDbl === 1 && dbl === 1 && !tpl) { cls = 'циклоалкен'; key = 'cycloalkene'; gen = 'CₙH₂ₙ₋₂'; }
+    else { cls = 'непредельный циклический углеводород'; key = 'cyclo-unsat'; }
+  } else { cls = 'полициклический углеводород'; key = 'polycyclic'; }
+  F.cls = cls; F.clsKey = key; F.general = gen;
+  F.groups = { nCOOH, nCOOR, nCHO, nCO, nOH, nPhOH, nNH2, nHal, nEther, nRingO, nAmine2, dbl, tpl };
+
+  /* naming */
+  const nameBlock = [];
+  if (nRingO) nameBlock.push(nOH + nCHO >= 2 ? 'Это циклическая форма углевода — её называют по тривиальным правилам (см. «Распознано»).' : 'Гетероциклы (O в цикле) тренажёр не называет.');
+  if ([...nType.values()].some(t => t !== 'amino')) nameBlock.push('Вторичные/третичные амины, имины и нитрилы тренажёр не называет.');
+  if ([...oType.values()].some(t => t === 'anhydride' || t === 'lactone' || t === 'other')) nameBlock.push('Ангидриды, лактоны и связи O с гетероатомами тренажёр не называет.');
+  if (nCOOR > 1) nameBlock.push('Несколько сложноэфирных групп — название не строится.');
+  F.issues.push(...nameBlock);
+  F.issues = [...new Set(F.issues)];
+  F.notes = [...new Set(F.notes)];
+  F.naming = F.issues.length ? null : nameMolecule(F);
+
+  /* stereo */
+  F.stereo = stereoAnalysis(F);
+  if (F.naming && F.naming.name && F.stereo.prefix) F.naming.name = F.stereo.prefix + F.naming.name;
+
+  F.ok = true;
+  if (!opt.noLibrary) F.recog = libraryMatch(F);
+  return F;
+}
+
+/* =====================================================================
+   4. ENGINE — IUPAC naming
+   ===================================================================== */
+function nameMolecule(F) {
+  const { atomMap } = F.ctx, { infos, cadj, hadj, ringSet, oType } = F, g = F.groups;
+  const principal = g.nCOOH ? 'COOH' : g.nCOOR ? 'COOR' : g.nCHO ? 'CHO' : g.nCO ? 'CO' : (g.nOH + g.nPhOH) ? 'OH' : g.nNH2 ? 'NH2' : null;
+  const pcount = info => {
+    switch (principal) {
+      case 'COOH': return info.kind === 'COOH' ? 1 : 0; case 'COOR': return info.kind === 'COOR' ? 1 : 0;
+      case 'CHO': return info.kind === 'CHO' ? 1 : 0; case 'CO': return info.kind === 'CO' ? 1 : 0;
+      case 'OH': return info.oh; case 'NH2': return info.nh2; default: return 0;
+    }
+  };
+  const cOrder = (a, b) => { const n = cadj.get(a).find(x => x.id === b); return n ? n.order : 0; };
+  const otherOf = (oId, cId) => hadj.get(oId).find(n => n.id !== cId).id;
+
+  const cache = new Map();
+  function nameBranch(attach, root, attachOrder) {
+    const key = attach + '>' + root + '>' + attachOrder;
+    if (cache.has(key)) return cache.get(key);
+    const nodes = new Set([root]), st = [root];
+    while (st.length) { const id = st.pop(); for (const n of cadj.get(id)) if (n.id !== attach && !nodes.has(n.id)) { nodes.add(n.id); st.push(n.id); } }
+    let name = null;
+    const ri = infos.get(root);
+    const clean = [...nodes].every(id => { const i = infos.get(id); return i.kind === 'C' && !i.oh && !i.nh2 && !i.hal.length && !i.alkoxy.some(o => o !== attach) && (i.esterAlkylO == null || i.esterAlkylO === attach); });
+    const inDeg = id => cadj.get(id).filter(n => nodes.has(n.id)).length;
+    const eIn = [...nodes].reduce((s, id) => s + inDeg(id), 0) / 2;
+    if (nodes.size === 1 && ri.kind === 'COOH' && attachOrder === 1) name = 'карбокси';
+    else if (clean && eIn === nodes.size && [...nodes].every(id => inDeg(id) === 2) && attachOrder === 1) {
+      // a ring as substituent
+      const ids = [...nodes], n = ids.length;
+      const orders = []; for (const id of ids) for (const nb of cadj.get(id)) if (nodes.has(nb.id) && id < nb.id) orders.push(nb.order);
+      const dbls = orders.filter(o => o === 2).length;
+      if (n === 6 && dbls === 3 && ids.every(id => cadj.get(id).filter(nb => nodes.has(nb.id) && nb.order === 2).length === 1)) name = 'фенил';
+      else if (!orders.some(o => o > 1) && n <= 20) name = 'цикло' + ROOTS[n] + 'ил';
+    } else if (clean && eIn === nodes.size - 1) {
+      const parent = new Map([[root, attach]]), st2 = [root];
+      while (st2.length) { const id = st2.pop(); for (const nb of cadj.get(id)) if (nb.id !== parent.get(id) && nodes.has(nb.id)) { parent.set(nb.id, id); st2.push(nb.id); } }
+      const children = id => cadj.get(id).filter(nb => nb.id !== parent.get(id) && nodes.has(nb.id));
+      const n = nodes.size;
+      const linear = [...nodes].every(id => children(id).length <= 1);
+      if (linear) {
+        const seq = [root]; while (children(seq[seq.length - 1]).length) seq.push(children(seq[seq.length - 1])[0].id);
+        const d = [], t = [];
+        for (let i = 0; i < seq.length - 1; i++) { const o = cOrder(seq[i], seq[i + 1]); if (o === 2) d.push(i + 1); if (o === 3) t.push(i + 1); }
+        if (attachOrder > 1) { if (!d.length && !t.length && n <= 20) name = ROOTS[n] + (attachOrder === 2 ? 'илиден' : 'илидин'); }
+        else if (n <= 20) {
+          if (!d.length && !t.length) name = ROOTS[n] + 'ил';
+          else if (n === 2) name = 'эт' + (d.length ? 'ен' : 'ин') + 'ил';
+          else {
+            let s = ROOTS[n] + ((d.length ? d.length : t.length) >= 2 ? 'а' : '');
+            if (d.length) s += '-' + d.join(',') + '-' + MULT[d.length] + 'ен';
+            if (t.length) s += '-' + t.join(',') + '-' + MULT[t.length] + 'ин';
+            name = s + 'ил';
+          }
+        }
+      } else if (attachOrder === 1 && [...nodes].every(id => children(id).every(c => c.order === 1))) {
+        const rc = children(root), leaf = id => children(id).length === 0;
+        if (n === 3 && rc.length === 2 && rc.every(c => leaf(c.id))) name = 'изопропил';
+        else if (n === 4 && rc.length === 3) name = 'трет-бутил';
+        else if (n === 4 && rc.length === 1 && children(rc[0].id).length === 2) name = 'изобутил';
+        else if (n === 4 && rc.length === 2) name = 'втор-бутил';
+      }
+    }
+    cache.set(key, name);
+    return name;
+  }
+  const alkylOfO = (oId, cId) => nameBranch(oId, otherOf(oId, cId), 1);
+  function heteroSubs(info, cid) {
+    const s = [];
+    if (principal !== 'OH') for (let k = 0; k < info.oh; k++) s.push('гидрокси');
+    if (principal !== 'NH2') for (let k = 0; k < info.nh2; k++) s.push('амино');
+    if ((info.kind === 'CHO' || info.kind === 'CO') && principal !== info.kind) s.push('оксо');
+    s.push(...info.hal);
+    for (const o of info.alkoxy) { const r = alkylOfO(o, cid); s.push(r ? r.replace(/ил$/, 'окси') : null); }
+    if (info.esterAlkylO) s.push('ацилокси');
+    return s;
+  }
+  const attachedPrincipal = (cyclic) => cyclic && (principal === 'COOH' || principal === 'CHO');
+
+  function evalPath(P, cyclic) {
+    const set = new Set(P), n = P.length;
+    let pc = 0, mb = 0, db = 0;
+    const pLocs = [], mbLocs = [], dLocs = [], tLocs = [], subs = [], attached = new Set();
+    P.forEach((id, i) => {
+      const info = infos.get(id), loc = i + 1;
+      let k = pcount(info);
+      if (attachedPrincipal(cyclic)) for (const nb of cadj.get(id)) if (!set.has(nb.id) && nb.order === 1 && infos.get(nb.id).kind === principal) { k++; attached.add(nb.id); }
+      pc += k; for (let j = 0; j < k; j++) pLocs.push(loc);
+      const nx = i < n - 1 ? P[i + 1] : (cyclic && n > 2 ? P[0] : null);
+      if (nx != null && !(cyclic && F.aromatic)) { const o = cOrder(id, nx); if (o > 1) { mb++; mbLocs.push(loc); if (o === 2) { db++; dLocs.push(loc); } else tLocs.push(loc); } }
+    });
+    P.forEach((id, i) => {
+      const loc = i + 1;
+      for (const nb of cadj.get(id)) if (!set.has(nb.id) && !attached.has(nb.id)) subs.push({ loc, name: nameBranch(id, nb.id, nb.order) });
+      for (const nm of heteroSubs(infos.get(id), id)) subs.push({ loc, name: nm });
+    });
+    const subLocs = subs.map(s => s.loc).sort((a, b) => a - b);
+    const alpha = subs.slice().sort((a, b) => alphaKey(a.name || 'яя').localeCompare(alphaKey(b.name || 'яя'), 'ru') || a.loc - b.loc).map(s => s.loc);
+    const key = [-pc, -mb, -n, -db, -subs.length, pLocs, mbLocs, dLocs, subLocs, alpha];
+    return { path: P, cyclic, key, pc, mb, db, pLocs, mbLocs, dLocs, tLocs, subs, subLocs, attached };
+  }
+
+  // candidate chains (acyclic carbons only) and ring numberings
+  const acyc = [...cadj.keys()].filter(id => !ringSet.has(id));
+  const chainEvals = [];
+  for (const s of acyc) {
+    const parent = new Map([[s, null]]), qq = [s];
+    while (qq.length) { const id = qq.shift(); for (const n of cadj.get(id)) if (!ringSet.has(n.id) && !parent.has(n.id)) { parent.set(n.id, id); qq.push(n.id); } }
+    for (const t of acyc) {
+      if (!parent.has(t)) continue;
+      const path = []; let cur = t; while (cur != null) { path.push(cur); cur = parent.get(cur); }
+      chainEvals.push(evalPath(path.reverse(), false));
+    }
+  }
+  const ringEvals = [];
+  if (F.ringCount === 1 && F.ringOrder.every(id => isCarbonNode(atomMap.get(id)))) {
+    const ro = F.ringOrder, n = ro.length;
+    for (let s = 0; s < n; s++) for (const dir of [1, -1]) ringEvals.push(evalPath(Array.from({ length: n }, (_, i) => ro[((s + dir * i) % n + n) % n]), true));
+  }
+  const byKey = (a, b) => compareKeys(a.key, b.key).c;
+  chainEvals.sort(byKey); ringEvals.sort(byKey);
+  let parentType;
+  if (ringEvals.length && (!chainEvals.length || chainEvals[0].pc <= ringEvals[0].pc)) parentType = 'ring';
+  else if (chainEvals.length) parentType = 'chain';
+  else return { name: null, note: 'Несколько циклов без главной цепи — такое название тренажёр не строит.', principal };
+  const all = parentType === 'ring' ? ringEvals : chainEvals;
+  const best = all.filter(e => compareKeys(e.key, all[0].key).c === 0);
+  const res = { parent: parentType, best, evalPath, principal, ringOrder: F.ringOrder };
+  Object.assign(res, parentType === 'ring' ? ringName(best[0]) : chainName(best[0]));
+  return res;
+
+  /* ---- name builders ---- */
+  function prefixString(ev, omitLoc) {
+    const groups = new Map();
+    for (const s of ev.subs) { if (!groups.has(s.name)) groups.set(s.name, []); groups.get(s.name).push(s.loc); }
+    const names = [...groups.keys()].sort((a, b) => alphaKey(a).localeCompare(alphaKey(b), 'ru'));
+    const parts = names.map(nm => {
+      const ls = groups.get(nm).sort((a, b) => a - b), k = ls.length, complex = /\d/.test(nm);
+      return (omitLoc ? '' : ls.join(',') + '-') + (complex ? (k > 1 ? BIS[k] : '') : MULT[k]) + (complex ? `(${nm})` : nm);
+    });
+    let p = ''; parts.forEach((x, i) => { p += (i > 0 && /^\d/.test(x) ? '-' : '') + x; });
+    return p;
+  }
+  function unsatPart(root, ev, omit) {
+    const d = ev.dLocs, t = ev.tLocs;
+    if (!d.length && !t.length) return root + 'ан';
+    let s = root + ((d.length ? d.length : t.length) >= 2 ? 'а' : '');
+    if (omit) return s + (d.length ? MULT[d.length] + 'ен' : '') + (t.length ? MULT[t.length] + 'ин' : '');
+    if (d.length) s += '-' + d.join(',') + '-' + MULT[d.length] + 'ен';
+    if (t.length) s += '-' + t.join(',') + '-' + MULT[t.length] + 'ин';
+    return s;
+  }
+  function chainName(ev) {
+    const n = ev.path.length, P = principal;
+    if (n > 20) return { name: null, note: 'Главная цепь длиннее 20 атомов C — корень названия не поддерживается.' };
+    if (ev.subs.some(s => !s.name)) return { name: null, note: 'Есть сложный радикал (разветвлённый или с функциональной группой) — название тренажёр не строит, но нумерацию проверяет.' };
+    const mb = ev.dLocs.length + ev.tLocs.length;
+    const acidLike = P === 'COOH' || P === 'CHO' || P === 'COOR';
+    const parent = unsatPart(ROOTS[n], ev, n <= 2 || (n === 3 && mb === 1 && (P === null || acidLike)));
+    const pc = ev.pc, locs = ev.pLocs.join(',');
+    const omitSub = n === 1 || (n === 2 && ev.subs.length === 1 && ev.pc === 0);
+    const pre = prefixString(ev, omitSub);
+    let full, alt = null;
+    switch (P) {
+      case 'COOH': full = pre + parent + MULT[pc] + 'овая кислота'; break;
+      case 'CHO': full = pre + parent + MULT[pc] + 'аль'; break;
+      case 'CO': full = pre + parent + '-' + locs + '-' + MULT[pc] + 'он'; break;
+      case 'OH': case 'NH2': { const sfx = P === 'OH' ? 'ол' : 'амин'; full = pre + ((n <= 2 && pc === 1) ? parent + sfx : parent + '-' + locs + '-' + MULT[pc] + sfx); break; }
+      case 'COOR': {
+        const acyl = ev.path.find(id => infos.get(id).kind === 'COOR');
+        const alk = alkylOfO(infos.get(acyl).esterO, acyl);
+        if (!alk) return { name: null, note: 'Сложный спиртовой радикал сложного эфира — название не строится.' };
+        full = alk + (pre ? ' ' : '') + pre + parent + 'оат';
+        alt = `${alk}овый эфир ` + ({ 'метан': 'муравьиной', 'этан': 'уксусной' }[pre + parent] || `${pre}${parent}овой`) + ' кислоты';
+        break;
+      }
+      default: full = pre + parent;
+    }
+    // school name for simple ethers
+    if (F.groups.nEther === 1 && !P && !F.groups.nHal && F.ringCount === 0 && !F.groups.dbl && !F.groups.tpl) {
+      const o = [...oType].find(([, t]) => t === 'ether')[0];
+      const [c1, c2] = hadj.get(o).map(x => x.id);
+      const r1 = nameBranch(o, c1, 1), r2 = nameBranch(o, c2, 1);
+      const size = nm => { const r = nm.replace(/^(втор-|трет-|изо)/, '').replace(/ил$/, ''); const i = ROOTS.indexOf(r); return (i < 0 ? 99 : i) + (nm !== r + 'ил' ? 0.5 : 0); };
+      if (r1 && r2) {
+        const [x, y] = [r1, r2].sort((a, b) => size(a) - size(b) || alphaKey(a).localeCompare(alphaKey(b), 'ru'));
+        alt = r1 === r2 ? `ди${r1}овый эфир` : x + (/^(втор|трет)-/.test(y) ? '-' : '') + y + 'овый эфир';
+      }
+    }
+    return { name: full, alt, trivial: TRIVIAL[full] || null };
+  }
+  function ringName(ev) {
+    const n = ev.path.length, P = principal;
+    if (n > 20) return { name: null, note: 'Слишком большой цикл.' };
+    if (ev.subs.some(s => !s.name)) return { name: null, note: 'Сложный заместитель у цикла — название не строится, нумерацию тренажёр проверяет.' };
+    if (P === 'COOR' || P === 'CO' && F.aromatic) return { name: null, note: 'Такой эфир/кетон с циклом тренажёр не называет.' };
+    const pc = ev.pc, locs = ev.pLocs.join(','), mb = ev.mbLocs.length;
+    const omitSub = ev.subs.length === 1 && pc === 0 && mb === 0;
+    const pre = prefixString(ev, omitSub);
+    let full;
+    if (F.aromatic) {
+      if (!P) full = pre + 'бензол';
+      else if (P === 'OH') full = pc === 1 ? pre + 'фенол' : pre + 'бензол-' + locs + '-' + MULT[pc] + 'ол';
+      else if (P === 'NH2') full = pc === 1 ? pre + 'анилин' : pre + 'бензол-' + locs + '-' + MULT[pc] + 'амин';
+      else if (P === 'COOH') full = pc === 1 ? pre + 'бензойная кислота' : pre + 'бензол-' + locs + '-' + MULT[pc] + 'карбоновая кислота';
+      else if (P === 'CHO') full = pc === 1 ? pre + 'бензальдегид' : pre + 'бензол-' + locs + '-' + MULT[pc] + 'карбальдегид';
+      else return { name: null, note: 'Такое производное бензола тренажёр не называет.' };
+    } else {
+      const parent = 'цикло' + unsatPart(ROOTS[n], ev, mb === 1 && !P);
+      switch (P) {
+        case 'OH': case 'NH2': case 'CO': { const sfx = P === 'OH' ? 'ол' : P === 'NH2' ? 'амин' : 'он'; full = pre + (pc === 1 && !mb ? parent + sfx : parent + '-' + locs + '-' + MULT[pc] + sfx); break; }
+        case 'COOH': full = pre + parent + (pc > 1 ? '-' + locs + '-' + MULT[pc] : '') + 'карбоновая кислота'; break;
+        case 'CHO': full = pre + parent + (pc > 1 ? '-' + locs + '-' + MULT[pc] : '') + 'карбальдегид'; break;
+        default: full = pre + parent;
+      }
+    }
+    return { name: full, trivial: TRIVIAL[full] || null };
+  }
+}
+function compareKeys(a, b) {
+  for (let i = 0; i < a.length; i++) {
+    const c = Array.isArray(a[i]) ? lexCmp(a[i], b[i]) : a[i] - b[i];
+    if (c !== 0) return { c, i };
+  }
+  return { c: 0, i: -1 };
+}
+
+/* =====================================================================
+   5. ENGINE — stereochemistry
+   ===================================================================== */
+function subStr(G, center, k) {
+  const path = new Set([center]);
+  const rec = (from, k, depth) => {
+    const n = G.nodes.get(k);
+    if (depth > 40) return n.el;
+    path.add(k);
+    const kids = [];
+    for (const e of G.adj.get(k)) {
+      if (e.k === from) continue;
+      if (path.has(e.k)) { kids.push(e.order + '^' + G.nodes.get(e.k).el); continue; }
+      kids.push(e.order + rec(k, e.k, depth + 1));
+    }
+    path.delete(k);
+    return n.el + n.h + '[' + kids.sort().join(',') + ']';
+  };
+  return rec(center, k, 0);
+}
+function cipKey(G, center, k) {
+  if (k === 'H') return [[1]];
+  const spheres = [[ZN[G.nodes.get(k).el]]];
+  let frontier = [[k, center]]; const seen = new Set([center, k]);
+  for (let d = 0; d < 6 && frontier.length; d++) {
+    const vals = [], next = [];
+    for (const [x, from] of frontier) {
+      const n = G.nodes.get(x); for (let i = 0; i < n.h; i++) vals.push(1);
+      for (const e of G.adj.get(x)) {
+        const z = ZN[G.nodes.get(e.k).el];
+        if (e.k === from) { for (let i = 1; i < e.order; i++) vals.push(z); continue; }
+        for (let i = 0; i < e.order; i++) vals.push(z);
+        if (!seen.has(e.k)) { seen.add(e.k); next.push([e.k, x]); }
+      }
+    }
+    vals.sort((a, b) => b - a); spheres.push(vals); frontier = next;
+  }
+  return spheres;
+}
+function cmpCip(a, b) {
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    const x = a[i] || [], y = b[i] || [];
+    for (let j = 0; j < Math.max(x.length, y.length); j++) { const p = x[j] || 0, q = y[j] || 0; if (p !== q) return p - q; }
+  }
+  return 0;
+}
+const det3 = (a, b, c) => a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0]);
+function chiralSign(vec, keys) {
+  const v = keys.map(k => vec.get(k)); if (v.some(x => !x)) return 0;
+  const d = (p, q) => [p[0] - q[0], p[1] - q[1], p[2] - q[2]];
+  return Math.sign(det3(d(v[0], v[3]), d(v[1], v[3]), d(v[2], v[3])));
+}
+const pos = (F, id) => F.ctx.atomMap.get(id);
+function sideSign(F, a, b, r) {
+  if (r === 'H' || r == null) return null;
+  const A = pos(F, a), B = pos(F, b), P = pos(F, r);
+  if (!A || !B || !P) return null;
+  const s = Math.sign((B.x - A.x) * (P.y - A.y) - (B.y - A.y) * (P.x - A.x));
+  return s || null;
+}
+function refSide(F, a, b, ref, other) {
+  const s = sideSign(F, a, b, ref); if (s) return s;
+  const o = sideSign(F, a, b, other); return o ? -o : null;
+}
+function centerConfig(F, cid) {
+  const { atomMap, adj } = F.ctx, c = atomMap.get(cid);
+  const items = adj.get(cid).map(n => { const a = atomMap.get(n.id); const dx = a.x - c.x, dy = a.y - c.y, L = Math.hypot(dx, dy) || 1; return { key: a.el === 'H' ? 'H' : n.id, ux: dx / L, uy: dy / L, heavy: a.el !== 'H', el: a.el }; });
+  if (items.length + effH(F.ctx, c) !== 4) return null;
+  const vec = new Map();
+  const put = (k, v) => { if (vec.has(k)) return false; vec.set(k, v); return true; };
+  if (!F.ringSet.has(cid)) {
+    if (!items.every(i => Math.abs(i.ux) < 1e-6 || Math.abs(i.uy) < 1e-6)) return null;
+    const up = items.find(i => i.uy < -0.5), down = items.find(i => i.uy > 0.5), left = items.find(i => i.ux < -0.5), right = items.find(i => i.ux > 0.5);
+    if (!up || !down || !up.heavy || !down.heavy || (!left && !right)) return null;
+    put(up.key, [0, 1, -1]); put(down.key, [0, -1, -1]);
+    if (!put(left ? left.key : 'H', [-1, 0, 1])) return null;
+    if (!put(right ? right.key : 'H', [1, 0, 1])) return null;
+    return vec.size === 4 ? { type: 'fischer', vec, left, right, y: c.y } : null;
+  }
+  const ringNb = items.filter(i => typeof i.key === 'number' && F.ringSet.has(i.key));
+  if (ringNb.length !== 2) return null;
+  const exo = items.filter(i => !ringNb.includes(i));
+  if (!exo.every(i => Math.abs(i.ux) < 1e-6)) return null;
+  const up = exo.find(i => i.uy < 0), down = exo.find(i => i.uy > 0);
+  ringNb.forEach(i => put(i.key, [i.ux, 0, i.uy]));
+  if (!put(up ? up.key : 'H', [0, 1, 0])) return null;
+  if (!put(down ? down.key : 'H', [0, -1, 0])) return null;
+  return vec.size === 4 ? { type: 'haworth', vec, up, down } : null;
+}
+function stereoAnalysis(F) {
+  const G = F.G, { atomMap } = F.ctx;
+  const S = { centers: [], cfg: new Map(), dbs: [], prefix: '', lines: [] };
+  // asymmetric carbons
+  for (const [k, n] of G.nodes) {
+    if (n.el !== 'C' || typeof k !== 'number' || atomMap.get(k).el !== 'C') continue;
+    const es = G.adj.get(k);
+    if (es.some(e => e.order !== 1) || es.length + n.h !== 4 || n.h > 1) continue;
+    const strs = es.map(e => subStr(G, k, e.k)); if (n.h) strs.push('H');
+    if (new Set(strs).size === 4) { S.centers.push(k); const c = centerConfig(F, k); if (c) S.cfg.set(k, c); }
+  }
+  // C=C geometry
+  for (const [k, n] of G.nodes) {
+    if (n.el !== 'C' || typeof k !== 'number') continue;
+    for (const e of G.adj.get(k)) {
+      if (e.order !== 2 || typeof e.k !== 'number' || !(k < e.k) || G.nodes.get(e.k).el !== 'C') continue;
+      if (F.ringSet.has(k) && F.ringSet.has(e.k)) continue;
+      const subsOf = (x, y) => { const l = G.adj.get(x).filter(q => q.k !== y).map(q => q.k); for (let i = 0; i < G.nodes.get(x).h; i++) l.push('H'); return l; };
+      const sa = subsOf(k, e.k), sb = subsOf(e.k, k);
+      if (sa.length !== 2 || sb.length !== 2) continue;
+      const str = (c, s) => s === 'H' ? 'H' : subStr(G, c, s);
+      if (str(k, sa[0]) === str(k, sa[1]) || str(e.k, sb[0]) === str(e.k, sb[1])) continue;
+      const pick = (c, l) => { const c0 = cmpCip(cipKey(G, c, l[0]), cipKey(G, c, l[1])); return c0 > 0 || (c0 === 0 && str(c, l[0]) > str(c, l[1])) ? [l[0], l[1]] : [l[1], l[0]]; };
+      const [refA, othA] = pick(k, sa), [refB, othB] = pick(e.k, sb);
+      const sA = refSide(F, k, e.k, refA, othA), sB = refSide(F, k, e.k, refB, othB);
+      const same = sA && sB ? sA === sB : null;
+      const hasH = sa.includes('H') && sb.includes('H');
+      S.dbs.push({ a: k, b: e.k, refA, othA, refB, othB, same, hasH });
+    }
+  }
+  const lbl = d => d.same == null ? null : d.hasH ? (d.same ? 'цис' : 'транс') : (d.same ? 'Z' : 'E');
+  if (S.dbs.length === 1 && lbl(S.dbs[0])) S.prefix = lbl(S.dbs[0]) + '-';
+  // Fischer D/L
+  const fis = S.centers.map(c => S.cfg.get(c)).filter(c => c && c.type === 'fischer');
+  if (fis.length) {
+    const low = fis.reduce((a, b) => (b.y > a.y ? b : a));
+    const het = [low.left, low.right].find(i => i && i.heavy && (i.el === 'O' || i.el === 'N'));
+    if (het) S.DL = het === low.right ? 'D' : 'L';
+  }
+  // Haworth: alpha/beta, D/L
+  const ringOs = [...F.oType].filter(([, t]) => t === 'ringO').map(([id]) => id);
+  if (F.ringCount === 1 && ringOs.length === 1) {
+    const O = ringOs[0], [n1, n2] = F.hadj.get(O).map(x => x.id);
+    const exo = (cid, pred) => {
+      const c = atomMap.get(cid);
+      const nb = F.hadj.get(cid).map(x => atomMap.get(x.id)).find(a => !F.ringSet.has(a.id) && pred(a));
+      return nb && Math.abs(nb.x - c.x) < 1e-6 ? Math.sign(nb.y - c.y) : null;
+    };
+    const isOH = a => a.el === 'O' && F.oType.get(a.id) === 'hydroxyl';
+    const an = exo(n1, isOH) != null ? n1 : exo(n2, isOH) != null ? n2 : null;
+    if (an != null) {
+      const ref = an === n1 ? n2 : n1;
+      const ohDir = exo(an, isOH), cDir = exo(ref, a => isCarbonNode(a));
+      if (ohDir && cDir) {
+        S.anomer = ohDir === cDir ? 'β' : 'α'; S.anomeric = an;
+        // standard Haworth orientation: anomeric carbon to the right of the reference carbon
+        const std = atomMap.get(an).x > atomMap.get(ref).x;
+        S.DLh = ((cDir < 0) === std) ? 'D' : 'L';
+      }
+    }
+  }
+  return S;
+}
+// compare stereo of F2 against F1 under mapping m (G1 keys -> G2 keys)
+function stereoDiff(F1, F2, m) {
+  const r = { nC: F1.stereo.centers.length, cKnown: 0, cDiff: 0, diffCenters: [], nDb: F1.stereo.dbs.length, dbKnown: 0, dbDiff: 0 };
+  for (const c1 of F1.stereo.centers) {
+    const c2 = m.get(c1), a = F1.stereo.cfg.get(c1), b = F2.stereo.cfg.get(c2);
+    if (!a || !b) continue;
+    const keys1 = [...a.vec.keys()].sort((x, y) => String(x).localeCompare(String(y)));
+    const keys2 = keys1.map(k => k === 'H' ? 'H' : m.get(k));
+    const s1 = chiralSign(a.vec, keys1), s2 = chiralSign(b.vec, keys2);
+    if (!s1 || !s2) continue;
+    r.cKnown++; if (s1 !== s2) { r.cDiff++; r.diffCenters.push(c1); }
+  }
+  for (const d of F1.stereo.dbs) {
+    if (d.same == null) continue;
+    const mp = k => k === 'H' ? 'H' : m.get(k);
+    const a2 = mp(d.a), b2 = mp(d.b);
+    const sA = refSide(F2, a2, b2, mp(d.refA), mp(d.othA)), sB = refSide(F2, a2, b2, mp(d.refB), mp(d.othB));
+    if (!sA || !sB) continue;
+    r.dbKnown++; if ((sA === sB) !== d.same) r.dbDiff++;
+  }
+  return r;
+}
+
+/* =====================================================================
+   6. ENGINE — graph isomorphism (exact, with WL pruning)
+   ===================================================================== */
+function isoMaps(G1, G2, lab, elab, limit = 3000) {
+  if (G1.nodes.size !== G2.nodes.size) return [];
+  const ec = G => [...G.adj.values()].reduce((s, l) => s + l.length, 0);
+  if (ec(G1) !== ec(G2)) return [];
+  let c1 = new Map(), c2 = new Map();
+  for (const [k, n] of G1.nodes) c1.set(k, lab(n));
+  for (const [k, n] of G2.nodes) c2.set(k, lab(n));
+  for (let it = 0; it < 5; it++) {
+    const dict = new Map(), n1 = new Map(), n2 = new Map();
+    const sig = (G, c, k) => c.get(k) + '|' + G.adj.get(k).map(e => elab(e) + ':' + c.get(e.k)).sort().join(',');
+    for (const k of G1.nodes.keys()) { const s = sig(G1, c1, k); if (!dict.has(s)) dict.set(s, 'c' + dict.size); n1.set(k, dict.get(s)); }
+    for (const k of G2.nodes.keys()) { const s = sig(G2, c2, k); if (!dict.has(s)) dict.set(s, 'c' + dict.size); n2.set(k, dict.get(s)); }
+    c1 = n1; c2 = n2;
+  }
+  const hist = c => { const h = new Map(); for (const v of c.values()) h.set(v, (h.get(v) || 0) + 1); return h; };
+  const h1 = hist(c1), h2 = hist(c2);
+  if (h1.size !== h2.size || [...h1].some(([k, v]) => h2.get(k) !== v)) return [];
+  const keys1 = [...G1.nodes.keys()], order = [], seen = new Set();
+  for (const s of keys1) {
+    if (seen.has(s)) continue; seen.add(s); const q = [s];
+    while (q.length) { const k = q.shift(); order.push(k); for (const e of G1.adj.get(k)) if (!seen.has(e.k)) { seen.add(e.k); q.push(e.k); } }
+  }
+  const byColor = new Map(); for (const [k, c] of c2) { if (!byColor.has(c)) byColor.set(c, []); byColor.get(c).push(k); }
+  const edge = (G, a, b) => { const e = G.adj.get(a).find(x => x.k === b); return e ? elab(e) : null; };
+  const m = new Map(), used = new Set(), out = [];
+  (function bt(i) {
+    if (out.length >= limit) return;
+    if (i === order.length) { out.push(new Map(m)); return; }
+    const u = order[i];
+    const mn = G1.adj.get(u).find(e => m.has(e.k));
+    const cands = mn ? G2.adj.get(m.get(mn.k)).map(e => e.k) : (byColor.get(c1.get(u)) || []);
+    for (const w of cands) {
+      if (used.has(w) || c2.get(w) !== c1.get(u)) continue;
+      let ok = true;
+      for (const [a, b] of m) if (edge(G1, u, a) !== edge(G2, w, b)) { ok = false; break; }
+      if (!ok) continue;
+      m.set(u, w); used.add(w); bt(i + 1); m.delete(u); used.delete(w);
+    }
+  })(0);
+  return out;
+}
+const labFull = n => n.el + n.h, elabOrder = e => e.order;
+function skeleton(G, withOrders) {
+  const nodes = new Map(), adj = new Map();
+  for (const [k, n] of G.nodes) if (n.el === 'C') { nodes.set(k, { el: 'C', h: 0 }); adj.set(k, []); }
+  for (const [k, l] of G.adj) if (nodes.has(k)) for (const e of l) if (nodes.has(e.k)) adj.get(k).push({ k: e.k, order: withOrders ? e.order : 1 });
+  return { nodes, adj };
+}
+
+/* =====================================================================
+   7. ENGINE — comparing two molecules
+   ===================================================================== */
+function compareFragments(F1, F2) {
+  const nm = F => (F.recog && F.recog.name) || (F.naming && F.naming.name) || F.formula;
+  if (!F1.ok || !F2.ok) return { type: 'err', html: 'Сначала исправьте молекулы:<ul>' + [...F1.problems.map(p => `<li>Левая: ${p}</li>`), ...F2.problems.map(p => `<li>Правая: ${p}</li>`)].join('') + '</ul>' };
+  if (F1.formula !== F2.formula) {
+    const c = F1.cnt, d = F2.cnt;
+    const others = new Set([...Object.keys(c), ...Object.keys(d)].filter(e => e !== 'C' && e !== 'H'));
+    const k = (d.C || 0) - (c.C || 0);
+    const homolog = k !== 0 && (d.H || 0) - (c.H || 0) === 2 * k && [...others].every(e => c[e] === d[e]) && F1.clsKey === F2.clsKey && isoMaps(F1.G, F2.G, labFull, elabOrder, 1).length === 0;
+    if (homolog) return { type: 'info', html: `<b>Это гомологи</b>, а не изомеры: вещества одного класса (${F1.cls}), состав отличается на ${Math.abs(k)} ${plural(Math.abs(k), ['группу', 'группы', 'групп'])} CH₂ (${F1.formula} и ${F2.formula}).` };
+    return { type: 'info', html: `<b>Не изомеры</b>: разные молекулярные формулы (${F1.formula} и ${F2.formula}). У изомеров одинаковый состав, но разное строение.` };
+  }
+  const maps = isoMaps(F1.G, F2.G, labFull, elabOrder);
+  if (!maps.length) {
+    let kind, why;
+    if (F1.clsKey !== F2.clsKey) { kind = 'межклассовая изомерия'; why = `вещества разных классов: ${F1.cls} и ${F2.cls}.`; }
+    else if (!isoMaps(skeleton(F1.G, false), skeleton(F2.G, false), labFull, elabOrder, 1).length) {
+      if (F1.clsKey === 'ester' || F1.clsKey === 'ether') { kind = 'структурная изомерия (разные радикалы при атоме кислорода)'; why = 'одинаковая функциональная группа, но разные углеводородные радикалы по обе стороны от атома O.'; }
+      else { kind = 'изомерия углеродного скелета'; why = 'по-разному устроена цепь атомов углерода (разная длина главной цепи или разветвление).'; }
+    }
+    else if (!isoMaps(skeleton(F1.G, true), skeleton(F2.G, true), labFull, elabOrder, 1).length) { kind = 'изомерия положения кратной связи'; why = 'углеродный скелет одинаковый, кратная связь стоит в разных местах.'; }
+    else { kind = F1.groups.nHal && !F1.groups.nOH && !F1.groups.nCOOH ? 'изомерия положения заместителя' : 'изомерия положения функциональной группы'; why = 'скелет и кратные связи одинаковые, а функциональная группа (заместитель) присоединена к разным атомам.'; }
+    return { type: 'ok', html: `<b>Структурные изомеры — ${kind}.</b> Состав ${F1.formula} одинаковый; ${why}<br><span class="muted">${nm(F1)} · ${nm(F2)}</span>` };
+  }
+  // same constitution — compare spatial structure
+  const S = F1.stereo, nC = S.centers.length, nDb = S.dbs.length;
+  if (!nC && !nDb) return { type: 'ok', html: `<b>Это одно и то же вещество</b> (${nm(F1)}) — просто нарисовано по-разному. Изомерами такие формулы не являются.` };
+  const diffs = maps.map(m => stereoDiff(F1, F2, m));
+  const known = diffs[0].cKnown === nC && diffs[0].dbKnown === S.dbs.filter(d => d.same != null).length;
+  const dbUnknown = S.dbs.some(d => d.same == null) || diffs.every(d => d.dbKnown < S.dbs.filter(x => x.same != null).length);
+  const cUnknown = nC > 0 && diffs.every(d => d.cKnown < nC);
+  if (diffs.some(d => d.cDiff === 0 && d.dbDiff === 0) && !cUnknown && !dbUnknown)
+    return { type: 'ok', html: `<b>Это одно и то же вещество</b> (${nm(F1)}): и строение, и пространственное расположение групп совпадают.` };
+  if (cUnknown || dbUnknown) {
+    const how = [];
+    if (cUnknown) how.push(`есть ${nC} ${plural(nC, ['асимметрический атом', 'асимметрических атома', 'асимметрических атомов'])} C* — изобразите обе молекулы в проекции Фишера (цепь вертикально, группы слева/справа) или Хеуорса (группы вверх/вниз)`);
+    if (dbUnknown) how.push('у двойной связи заместители нарисованы на одной линии — изобразите их под углом, чтобы было видно цис/транс');
+    return { type: 'info', html: `<b>Строение (порядок соединения атомов) одинаковое.</b> Отличаются ли молекулы в пространстве, по рисунку не определить: ${how.join('; ')}.` };
+  }
+  if (nC && diffs.some(d => d.dbDiff === 0 && d.cDiff === nC))
+    return { type: 'ok', html: `<b>Энантиомеры (оптические изомеры)</b> — зеркальные отражения друг друга: ${nC === 1 ? 'конфигурация асимметрического атома C* противоположна' : `конфигурация всех ${nC} асимметрических атомов противоположна`}.${S.DL || F2.stereo.DL ? ` Ряд: ${S.DL || '?'} и ${F2.stereo.DL || '?'}.` : ''}` };
+  if (diffs.some(d => d.cDiff === 0 && d.dbDiff > 0)) {
+    const d0 = S.dbs[0];
+    return { type: 'ok', html: `<b>Геометрические изомеры (${d0.hasH ? 'цис-/транс-изомерия' : 'Z/E-изомерия'}).</b> Строение одинаковое, но заместители у двойной связи расположены по разные стороны.` };
+  }
+  const minD = Math.min(...diffs.filter(d => d.dbDiff === 0).map(d => d.cDiff));
+  if (minD === 1) {
+    const d = diffs.find(x => x.dbDiff === 0 && x.cDiff === 1);
+    if (S.anomeric != null && d.diffCenters[0] === S.anomeric) return { type: 'ok', html: '<b>Аномеры (α- и β-формы)</b> — диастереомеры, которые отличаются только конфигурацией полуацетального (аномерного) атома C1.' };
+    return { type: 'ok', html: '<b>Эпимеры</b> — диастереомеры, которые отличаются конфигурацией только одного асимметрического атома.' };
+  }
+  return { type: 'ok', html: '<b>Диастереомеры</b> — пространственные изомеры, которые не являются зеркальными отражениями друг друга.' };
+}
+
+/* =====================================================================
+   8. LIBRARY (sugars, amino & hydroxy acids) — recognized by structure + configuration
+   ===================================================================== */
+function fischerSpec(rows) {
+  const atoms = [], bonds = []; const n = rows.length;
+  rows.forEach((r, i) => { atoms.push([r.el || 'C', 0, i]); if (i) bonds.push([i - 1, i, 1]); });
+  const side = (el, x, y, from) => { const dbl = el === '=O'; atoms.push([dbl ? 'O' : el, x, y]); bonds.push([from, atoms.length - 1, dbl ? 2 : 1]); };
+  rows.forEach((r, i) => {
+    if (r.top) side(r.top, 0, i - 1, i);
+    if (r.bottom) side(r.bottom, 0, i + 1, i);
+    if (r.l) side(r.l, -1, i, i);
+    if (r.r) side(r.r, 1, i, i);
+  });
+  return { atoms, bonds };
+}
+function pyranoseSpec(c) { // c: {c1,c2,c3,c4:'u'|'d'|null}, D-series (CH2OH up)
+  const atoms = [['C', 4, 0], ['C', 3, 1], ['C', 1, 1], ['C', 0, 0], ['C', 1, -1], ['O', 3, -1]];
+  const bonds = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0]];
+  ['c1', 'c2', 'c3', 'c4'].forEach((k, i) => { if (!c[k]) return; const [, x, y] = atoms[i]; atoms.push(['O', x, y + (c[k] === 'u' ? -1 : 1)]); bonds.push([i, atoms.length - 1]); });
+  atoms.push(['C', 1, -2]); bonds.push([4, atoms.length - 1]); atoms.push(['O', 0, -3]); bonds.push([atoms.length - 2, atoms.length - 1]);
+  return { atoms, bonds };
+}
+function aldofuranoseSpec(c) { // ribose-type: C1 (4,0), C2 (3,1), C3 (1,1), C4 (0,0), O (2,-2)
+  const atoms = [['C', 4, 0], ['C', 3, 1], ['C', 1, 1], ['C', 0, 0], ['O', 2, -2]];
+  const bonds = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0]];
+  ['c1', 'c2', 'c3'].forEach((k, i) => { if (!c[k]) return; const [, x, y] = atoms[i]; atoms.push(['O', x, y + (c[k] === 'u' ? -1 : 1)]); bonds.push([i, atoms.length - 1]); });
+  atoms.push(['C', 0, -1]); bonds.push([3, atoms.length - 1]); atoms.push(['O', -1, -2]); bonds.push([atoms.length - 2, atoms.length - 1]);
+  return { atoms, bonds };
+}
+function fructofuranoseSpec(anomOH) { // C2 (4,0), C3 (3,1), C4 (1,1), C5 (0,0), O (2,-2)
+  const atoms = [['C', 4, 0], ['C', 3, 1], ['C', 1, 1], ['C', 0, 0], ['O', 2, -2]];
+  const bonds = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0]];
+  const up = anomOH === 'u';
+  atoms.push(['O', 4, up ? -1 : 1]); bonds.push([0, 5]);
+  atoms.push(['C', 4, up ? 1 : -1]); bonds.push([0, 6]); atoms.push(['O', 5, up ? 2 : -2]); bonds.push([6, 7]);
+  atoms.push(['O', 3, 0]); bonds.push([1, 8]);  // C3 OH up
+  atoms.push(['O', 1, 2]); bonds.push([2, 9]);  // C4 OH down
+  atoms.push(['C', 0, -1]); bonds.push([3, 10]); atoms.push(['O', -1, -2]); bonds.push([10, 11]);
+  return { atoms, bonds };
+}
+const LIB_SPECS = [
+  ['D-глицериновый альдегид', 'глицериновый альдегид', fischerSpec([{ top: '=O' }, { r: 'O' }, { bottom: 'O' }])],
+  ['D-глюкоза', 'глюкоза', fischerSpec([{ top: '=O' }, { r: 'O' }, { l: 'O' }, { r: 'O' }, { r: 'O' }, { bottom: 'O' }])],
+  ['D-галактоза', 'галактоза', fischerSpec([{ top: '=O' }, { r: 'O' }, { l: 'O' }, { l: 'O' }, { r: 'O' }, { bottom: 'O' }])],
+  ['D-манноза', 'манноза', fischerSpec([{ top: '=O' }, { l: 'O' }, { l: 'O' }, { r: 'O' }, { r: 'O' }, { bottom: 'O' }])],
+  ['D-фруктоза', 'фруктоза', fischerSpec([{ top: 'O' }, { r: '=O' }, { l: 'O' }, { r: 'O' }, { r: 'O' }, { bottom: 'O' }])],
+  ['D-рибоза', 'рибоза', fischerSpec([{ top: '=O' }, { r: 'O' }, { r: 'O' }, { r: 'O' }, { bottom: 'O' }])],
+  ['2-дезокси-D-рибоза', 'дезоксирибоза', fischerSpec([{ top: '=O' }, {}, { r: 'O' }, { r: 'O' }, { bottom: 'O' }])],
+  ['L-аланин', 'аланин', fischerSpec([{ el: 'COOH' }, { l: 'N' }, {}])],
+  ['L-серин', 'серин', fischerSpec([{ el: 'COOH' }, { l: 'N' }, { bottom: 'O' }])],
+  ['L-молочная кислота', 'молочная кислота', fischerSpec([{ el: 'COOH' }, { l: 'O' }, {}])],
+  ['β-D-глюкопираноза', 'глюкоза (пиранозная форма)', pyranoseSpec({ c1: 'u', c2: 'd', c3: 'u', c4: 'd' })],
+  ['α-D-глюкопираноза', 'глюкоза (пиранозная форма)', pyranoseSpec({ c1: 'd', c2: 'd', c3: 'u', c4: 'd' })],
+  ['β-D-галактопираноза', 'галактоза (пиранозная форма)', pyranoseSpec({ c1: 'u', c2: 'd', c3: 'u', c4: 'u' })],
+  ['α-D-галактопираноза', 'галактоза (пиранозная форма)', pyranoseSpec({ c1: 'd', c2: 'd', c3: 'u', c4: 'u' })],
+  ['β-D-маннопираноза', 'манноза (пиранозная форма)', pyranoseSpec({ c1: 'u', c2: 'u', c3: 'u', c4: 'd' })],
+  ['α-D-маннопираноза', 'манноза (пиранозная форма)', pyranoseSpec({ c1: 'd', c2: 'u', c3: 'u', c4: 'd' })],
+  ['β-D-рибофураноза', 'рибоза (фуранозная форма)', aldofuranoseSpec({ c1: 'u', c2: 'd', c3: 'd' })],
+  ['α-D-рибофураноза', 'рибоза (фуранозная форма)', aldofuranoseSpec({ c1: 'd', c2: 'd', c3: 'd' })],
+  ['β-2-дезокси-D-рибофураноза', 'дезоксирибоза (фуранозная форма)', aldofuranoseSpec({ c1: 'u', c2: null, c3: 'd' })],
+  ['α-2-дезокси-D-рибофураноза', 'дезоксирибоза (фуранозная форма)', aldofuranoseSpec({ c1: 'd', c2: null, c3: 'd' })],
+  ['β-D-фруктофураноза', 'фруктоза (фуранозная форма)', fructofuranoseSpec('u')],
+  ['α-D-фруктофураноза', 'фруктоза (фуранозная форма)', fructofuranoseSpec('d')],
+];
+function specToAtoms(spec, ox = 0, oy = 0, idStart = 1, fill = true) {
+  let id = idStart;
+  const atoms = spec.atoms.map(([el, gx, gy, h]) => ({ id: id++, el, x: (gx + ox) * GRID, y: (gy + oy) * GRID, h: h || 0, num: null }));
+  const bonds = spec.bonds.map(([i, j, o]) => ({ id: id++, a: atoms[i].id, b: atoms[j].id, order: o || 1 }));
+  if (fill) fillH(atoms, bonds);
+  return { atoms, bonds, nextId: id };
+}
+function fillH(atoms, bonds) {
+  const ctx = makeCtx(atoms, bonds, false);
+  for (const a of atoms) if (a.el !== 'H') a.h = (a.h || 0) + valInfo(ctx, a).missing;
+}
+let LIB = null;
+function getLib() {
+  if (LIB) return LIB;
+  LIB = LIB_SPECS.map(([name, base, spec]) => {
+    const { atoms, bonds } = specToAtoms(spec);
+    const ctx = makeCtx(atoms, bonds, false);
+    return { name, base, F: analyzeFragment(ctx, atoms.map(a => a.id), { noLibrary: true }) };
+  });
+  return LIB;
+}
+const swapDL = s => s.replace(/(^|[-\s])([DL])-/, (m, p, x) => p + (x === 'D' ? 'L' : 'D') + '-');
+function libraryMatch(F) {
+  if (!F.ok || F.ringCount > 1) return null;
+  if (!(F.groups.nOH + F.groups.nCHO + F.groups.nCO + F.groups.nCOOH)) return null;
+  let partial = null;
+  for (const L of getLib()) {
+    if (L.F.formula !== F.formula) continue;
+    const maps = isoMaps(L.F.G, F.G, labFull, elabOrder, 200);
+    if (!maps.length) continue;
+    const nC = L.F.stereo.centers.length;
+    const diffs = maps.map(m => stereoDiff(L.F, F, m));
+    if (diffs.some(d => d.cKnown === nC && d.cDiff === 0)) return { name: L.name };
+    if (diffs.some(d => d.cKnown === nC && d.cDiff === nC)) return { name: swapDL(L.name) };
+    if (diffs.every(d => d.cKnown < nC)) partial = partial || { base: L.base };
+  }
+  return partial;
+}
+
+/* =====================================================================
+   9. TASKS "find all isomers" (expected structures as tiny SMILES)
+   ===================================================================== */
+function parseSmiles(s) {
+  const atoms = [], bonds = []; let id = 1, prev = null, bo = 1; const stack = [], rings = {};
+  for (let i = 0; i < s.length;) {
+    const ch = s[i];
+    if (ch === '(') { stack.push(prev); i++; continue; }
+    if (ch === ')') { prev = stack.pop(); i++; continue; }
+    if (ch === '=') { bo = 2; i++; continue; } if (ch === '#') { bo = 3; i++; continue; }
+    if (/\d/.test(ch)) { if (rings[ch]) { bonds.push({ id: id++, a: rings[ch][0], b: prev, order: Math.max(rings[ch][1], bo) }); delete rings[ch]; } else rings[ch] = [prev, bo]; bo = 1; i++; continue; }
+    let el; if (s.startsWith('Cl', i)) { el = 'Cl'; i += 2; } else if (s.startsWith('Br', i)) { el = 'Br'; i += 2; } else { el = ch; i++; }
+    const a = { id: id++, el, x: 0, y: 0, h: 0, num: null }; atoms.push(a);
+    if (prev != null) bonds.push({ id: id++, a: prev, b: a.id, order: bo });
+    bo = 1; prev = a.id;
+  }
+  fillH(atoms, bonds);
+  const ctx = makeCtx(atoms, bonds, false);
+  return analyzeFragment(ctx, atoms.map(a => a.id), { noLibrary: true });
+}
+const TASKS = [
+  { title: 'C₄H₁₀ — все изомеры', text: 'Нарисуйте все изомеры состава C₄H₁₀.', list: ['CCCC', 'CC(C)C'] },
+  { title: 'C₅H₁₂ — все изомеры', text: 'Нарисуйте все изомеры пентана C₅H₁₂.', list: ['CCCCC', 'CC(C)CC', 'CC(C)(C)C'] },
+  { title: 'C₆H₁₄ — все изомеры', text: 'Нарисуйте все изомеры гексана C₆H₁₄.', list: ['CCCCCC', 'CC(C)CCC', 'CCC(C)CC', 'CC(C)C(C)C', 'CC(C)(C)CC'] },
+  { title: 'C₄H₈ — с циклами и цис/транс', text: 'Нарисуйте все изомеры C₄H₈: алкены (с учётом цис-/транс-изомерии) и циклоалканы.', geo: true, list: ['C=CCC', 'CC=CC', 'C=C(C)C', 'C1CCC1', 'CC1CC1'] },
+  { title: 'C₅H₁₀ — алкены с цис/транс', text: 'Нарисуйте все алкены состава C₅H₁₀ с учётом цис-/транс-изомерии (циклы не нужны).', geo: true, list: ['C=CCCC', 'CC=CCC', 'C=C(C)CC', 'C=CC(C)C', 'CC=C(C)C'] },
+  { title: 'C₄H₆ — алкины и алкадиены', text: 'Нарисуйте все ациклические изомеры C₄H₆ (алкины и алкадиены).', list: ['C#CCC', 'CC#CC', 'C=CC=C', 'C=C=CC'] },
+  { title: 'C₃H₈O — спирты и эфиры', text: 'Нарисуйте все изомеры C₃H₈O.', list: ['CCCO', 'CC(O)C', 'COCC'] },
+  { title: 'C₄H₁₀O — спирты и эфиры', text: 'Нарисуйте все изомеры C₄H₁₀O: спирты и простые эфиры.', list: ['CCCCO', 'CCC(O)C', 'CC(C)CO', 'CC(C)(C)O', 'CCCOC', 'CCOCC', 'CC(C)OC'] },
+  { title: 'C₄H₈O — альдегиды и кетоны', text: 'Нарисуйте все альдегиды и кетоны состава C₄H₈O.', list: ['CCCC=O', 'CC(C)C=O', 'CCC(C)=O'] },
+  { title: 'C₄H₈O₂ — кислоты и сложные эфиры', text: 'Нарисуйте все карбоновые кислоты и сложные эфиры состава C₄H₈O₂.', list: ['CCCC(=O)O', 'CC(C)C(=O)O', 'CCC(=O)OC', 'CC(=O)OCC', 'O=COCCC', 'O=COC(C)C'] },
+  { title: 'C₃H₇Cl — галогеналканы', text: 'Нарисуйте все изомеры C₃H₇Cl.', list: ['CCCCl', 'CC(Cl)C'] },
+];
+function taskExpected(t) {
+  if (!t._exp) t._exp = t.list.map(s => { const F = parseSmiles(s); return { F, geo: t.geo && F.stereo.dbs.length > 0 }; });
+  return t._exp;
+}
+
+/* =====================================================================
+   10. APP STATE & HISTORY
+   ===================================================================== */
+let state = { atoms: [], bonds: [], nextId: 1 };
+const ui = { mode: 'draw', el: 'C', order: 1, zoom: 1.5, panX: 0, panY: 0, reveal: false, autoH: false, showUnder: false, stereoHints: true, task: null };
+let marks = new Map();
+const history = { undo: [], redo: [] };
+let lastStructKey = '';
+const snapshot = () => JSON.stringify(state);
+function sanitize() {
+  const numbered = state.atoms.filter(a => a.num != null && isCarbonNode(a)).sort((a, b) => a.num - b.num);
+  state.atoms.forEach(a => { if (!isCarbonNode(a)) a.num = null; if (a.h == null || a.el === 'H') a.h = a.el === 'H' ? 0 : (a.h || 0); });
+  numbered.forEach((a, i) => { a.num = i + 1; });
+}
+function commitFrom(before) {
+  sanitize();
+  const after = snapshot();
+  if (after === before) { render(); return false; }
+  history.undo.push(before); if (history.undo.length > MAX_HISTORY) history.undo.shift();
+  history.redo.length = 0; marks.clear(); render(); return true;
+}
+function mutate(fn) { const before = snapshot(); fn(); return commitFrom(before); }
+function undo() { if (!history.undo.length) return toast('Нечего отменять'); history.redo.push(snapshot()); state = JSON.parse(history.undo.pop()); marks.clear(); render(); }
+function redo() { if (!history.redo.length) return toast('Нечего повторять'); history.undo.push(snapshot()); state = JSON.parse(history.redo.pop()); marks.clear(); render(); }
+
+const atomById = id => state.atoms.find(a => a.id === id);
+const bondBetween = (a, b) => state.bonds.find(x => (x.a === a && x.b === b) || (x.a === b && x.b === a));
+const atomAtExact = (x, y) => state.atoms.find(a => a.x === x && a.y === y);
+function atomAt(x, y, excludeId) {
+  let best = null, bd = Infinity;
+  for (const a of state.atoms) {
+    if (a.id === excludeId) continue;
+    const d = a.el === 'COOH' ? Math.hypot((x - a.x) / 1.25, y - a.y) : Math.hypot(x - a.x, y - a.y);
+    if (d < HIT_R && d < bd) { bd = d; best = a; }
+  }
+  return best;
+}
+function bondAt(x, y) {
+  let best = null, bd = 7;
+  for (const b of state.bonds) {
+    const A = atomById(b.a), B = atomById(b.b);
+    const dx = B.x - A.x, dy = B.y - A.y, L2 = dx * dx + dy * dy || 1;
+    const t = Math.max(0, Math.min(1, ((x - A.x) * dx + (y - A.y) * dy) / L2));
+    const d = Math.hypot(x - (A.x + t * dx), y - (A.y + t * dy));
+    if (d < bd) { bd = d; best = b; }
+  }
+  return best;
+}
+function fragmentOf(id) {
+  const ctx = makeCtx(state.atoms, state.bonds);
+  const seen = new Set([id]), st = [id];
+  while (st.length) for (const n of ctx.adj.get(st.pop())) if (!seen.has(n.id)) { seen.add(n.id); st.push(n.id); }
+  return seen;
+}
+function snapDir(dx, dy) {
+  if (Math.hypot(dx, dy) < 1e-6) return { dx: 1, dy: 0 };
+  const ang = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * Math.PI / 4;
+  return { dx: Math.round(Math.cos(ang)), dy: Math.round(Math.sin(ang)) };
+}
+
+/* =====================================================================
+   11. RENDERING
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const app = $('#app'), svg = $('#board'), world = $('#world');
+const bondsLayer = $('#bondsLayer'), atomsLayer = $('#atomsLayer'), ghostLayer = $('#ghostLayer');
+let view = null;   // {ctx, frags:[F...], byAtom: Map(atomId -> F)}
+let hoverKey = '';
+
+function computeView() {
+  const ctx = makeCtx(state.atoms, state.bonds, ui.autoH);
+  const frags = getFragments(ctx).map(ids => analyzeFragment(ctx, ids)).sort((a, b) => a.minX - b.minX || a.minY - b.minY);
+  const byAtom = new Map(); frags.forEach(F => F.ids.forEach(id => byAtom.set(id, F)));
+  return { ctx, frags, byAtom };
+}
+function applyView() { world.setAttribute('transform', `translate(${ui.panX} ${ui.panY}) scale(${ui.zoom})`); }
+function trimFor(a, ux, uy) { return a.el === 'COOH' ? Math.min(17 / Math.max(Math.abs(ux), 1e-6), 10.5 / Math.max(Math.abs(uy), 1e-6)) - 2 : R - 2.5; }
+function bondSVG(b, A, B) {
+  const dx = B.x - A.x, dy = B.y - A.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, nx = -uy, ny = ux;
+  const tA = trimFor(A, ux, uy), tB = trimFor(B, -ux, -uy);
+  const x1 = A.x + ux * tA, y1 = A.y + uy * tA, x2 = B.x - ux * tB, y2 = B.y - uy * tB;
+  const offs = b.order === 1 ? [0] : b.order === 2 ? [-3.2, 3.2] : [-4.8, 0, 4.8];
+  const lines = offs.map(o => `<line class="bond-line" x1="${x1 + nx * o}" y1="${y1 + ny * o}" x2="${x2 + nx * o}" y2="${y2 + ny * o}"/>`).join('');
+  const pad = 10, rx = Math.min(A.x, B.x) - pad, ry = Math.min(A.y, B.y) - pad;
+  return `<g class="bond" data-bid="${b.id}"><g filter="url(#wcLine${b.id % 3})"><rect x="${rx}" y="${ry}" width="${Math.abs(dx) + 2 * pad}" height="${Math.abs(dy) + 2 * pad}" fill="none"/>` +
+    `<line class="bond-wash" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke-width:${4 + b.order * 3}"/>${lines}</g></g>`;
+}
+function atomShape(el, id) {
+  const f = `wcBlob${id % 4}`, solid = ELEM[el].solid;
+  if (el === 'COOH') return `<g filter="url(#${f})"><rect x="-21" y="-13" width="42" height="26" rx="13" fill="${solid}" opacity=".45" filter="url(#bleed)"/><rect x="-18" y="-11" width="36" height="22" rx="11" fill="url(#g-COOH)"/><ellipse cx="-8" cy="-5" rx="6" ry="2.6" fill="#fff" opacity=".55"/></g>`;
+  return `<g filter="url(#${f})"><circle r="${R + 3}" fill="${solid}" opacity=".45" filter="url(#bleed)"/><circle r="${R}" fill="url(#g-${el})"/><ellipse cx="-3.6" cy="-4.6" rx="4.4" ry="2.7" fill="#fff" opacity=".6"/></g>`;
+}
+const angDist = (u, a) => { let d = Math.abs(u - a) % (2 * Math.PI); return d > Math.PI ? 2 * Math.PI - d : d; };
+function atomSVG(a, V) {
+  const { ctx } = V, nb = ctx.adj.get(a.id), v = valInfo(ctx, a), F = V.byAtom.get(a.id);
+  const mark = marks.get(a.id);
+  const under = ui.showUnder && !ui.autoH && v.missing > 0 && a.el !== 'H';
+  const cls = ['atom', v.over ? 'over' : '', under ? 'under' : '', mark ? 'mark-' + mark : ''].join(' ');
+  let sx = 0, sy = 0;
+  const used = nb.map(n => { const o = atomById(n.id); const L = Math.hypot(o.x - a.x, o.y - a.y) || 1; sx += (o.x - a.x) / L; sy += (o.y - a.y) / L; return Math.atan2(o.y - a.y, o.x - a.x); });
+  let fx = -sx, fy = -sy; const fl = Math.hypot(fx, fy);
+  if (fl < 0.3) {
+    if (!nb.length) { fx = 1; fy = 0; }
+    else { const o = atomById(nb[0].id), L = Math.hypot(o.x - a.x, o.y - a.y) || 1; fx = (o.y - a.y) / L; fy = -(o.x - a.x) / L; if (fy > 0) { fx = -fx; fy = -fy; } }
+  } else { fx /= fl; fy /= fl; }
+  // pick the free direction among 8 that is farthest from bonds, preferring (fx,fy)
+  let hAng = Math.atan2(fy, fx);
+  const nearby = state.atoms.filter(o => o.id !== a.id && Math.abs(o.x - a.x) <= GRID * 1.5 && Math.abs(o.y - a.y) <= GRID * 1.5);
+  const crowd = ang => { const lx = a.x + Math.cos(ang) * (R + 8), ly = a.y + Math.sin(ang) * (R + 8); return nearby.some(o => Math.hypot(o.x - lx, o.y - ly) < 27) ? 1 : 0; };
+  if ((used.length && Math.min(...used.map(u => angDist(u, hAng))) < Math.PI / 3) || crowd(hAng)) {
+    let best = hAng, bs = -Infinity;
+    for (let k = 0; k < 8; k++) { const ang = k * Math.PI / 4; const sc = (used.length ? Math.min(Math.PI / 2, ...used.map(u => angDist(u, ang))) : 1) - 2 * crowd(ang) - 0.05 * angDist(ang, hAng); if (sc > bs) { bs = sc; best = ang; } }
+    hAng = best;
+  }
+  let hLabel = '';
+  const h = a.el === 'H' ? 0 : effH(ctx, a);
+  const extra = [];
+  if (h > 0) {
+    const d = (a.el === 'COOH' ? 20 : R + 8);
+    const hx = Math.cos(hAng) * d, hy = Math.sin(hAng) * d;
+    hLabel = `<text class="hl" x="${hx.toFixed(1)}" y="${hy.toFixed(1)}" dy=".35em" fill="${ELEM[a.el].text}">H${h > 1 ? `<tspan font-size="7.5" dy="2.5">${h}</tspan>` : ''}</text>`;
+    extra.push(hAng);
+  }
+  let badge = '';
+  const occupied = [...used, ...extra];
+  const freeAng = (pref) => { let bestA = pref, bs = -1; for (let k = 0; k < 8; k++) { const ang = -3 * Math.PI / 4 + k * Math.PI / 4; const sc = occupied.length ? Math.min(...occupied.map(u => angDist(u, ang))) : 9; if (sc > bs + 1e-6) { bs = sc; bestA = ang; } } occupied.push(bestA); return bestA; };
+  if (a.num != null) {
+    const ang = freeAng(-3 * Math.PI / 4), rr = a.el === 'COOH' ? 19 : R + 6;
+    badge = `<g class="badge" transform="translate(${(Math.cos(ang) * rr).toFixed(1)} ${(Math.sin(ang) * rr).toFixed(1)})"><circle r="7.3"/><text dy=".35em">${a.num}</text></g>`;
+  }
+  let star = '';
+  if (ui.stereoHints && F && F.ok && F.stereo.centers.includes(a.id)) star = `<text class="star" x="8.5" y="-7.5">*</text>`;
+  const lblCls = a.el === 'COOH' ? 'lbl tiny' : a.el.length > 1 ? 'lbl small' : 'lbl';
+  return `<g class="${cls}" data-aid="${a.id}" transform="translate(${a.x} ${a.y})">` +
+    `<${a.el === 'COOH' ? 'rect x="-22" y="-15" width="44" height="30" rx="15"' : `circle r="${R + 4.5}"`} class="ring"/>` +
+    `<g class="glow">${atomShape(a.el, a.id)}</g><text class="${lblCls}" dy=".35em" fill="${ELEM[a.el].text}">${a.el}</text>${hLabel}${star}${badge}</g>`;
+}
+function render() {
+  view = computeView();
+  const am = view.ctx.atomMap;
+  bondsLayer.innerHTML = state.bonds.map(b => bondSVG(b, am.get(b.a), am.get(b.b))).join('');
+  atomsLayer.innerHTML = state.atoms.map(a => atomSVG(a, view)).join('');
+  hoverKey = '';
+  $('#emptyHint').style.display = state.atoms.length ? 'none' : '';
+  $('#btnUndo').disabled = !history.undo.length;
+  $('#btnRedo').disabled = !history.redo.length;
+  const structKey = JSON.stringify([state.atoms.map(a => [a.id, a.el, a.h, a.x, a.y]), state.bonds.map(b => [b.a, b.b, b.order])]);
+  if (structKey !== lastStructKey) { ui.reveal = false; if (lastStructKey) { setMsg('#msg', '', ''); setMsg('#cmpMsg', '', ''); } lastStructKey = structKey; }
+  updatePanel();
+}
+
+function stereoHTML(F) {
+  if (!F.ok || !ui.stereoHints) return '';
+  const S = F.stereo, L = [];
+  const n = S.centers.length;
+  if (n) L.push(`Асимметрических атомов C*: <b>${n}</b> → оптическая изомерия, до 2${sup(n)} = ${2 ** n} стереоизомеров.`);
+  for (const d of S.dbs) {
+    const what = d.hasH ? 'цис-/транс-изомерия' : 'Z/E-изомерия';
+    const now = d.same == null ? 'на рисунке не видно — изобразите заместители под углом' : d.hasH ? (d.same ? 'на рисунке цис-изомер' : 'на рисунке транс-изомер') : (d.same ? 'на рисунке Z-изомер' : 'на рисунке E-изомер');
+    L.push(`У двойной связи возможна ${what}: ${now}.`);
+  }
+  if (!n && !S.dbs.length && F.groups.dbl) L.push('Цис-/транс-изомерии нет: у одного из атомов двойной связи два одинаковых заместителя.');
+  if (S.DL) L.push(`Проекция Фишера: <b>${S.DL}-ряд</b> (по группе у нижнего атома C*).`);
+  if (S.anomer) L.push(`Проекция Хеуорса: <b>${S.anomer}-аномер</b>, ${S.DLh}-ряд.`);
+  if (n && !S.DL && !S.anomer && [...S.cfg.values()].length === 0) L.push('Чтобы увидеть конфигурацию, нарисуйте проекцию Фишера (цепь вертикально, заместители слева и справа).');
+  return L.length ? `<div class="stereo">${L.map(x => `<div>${x}</div>`).join('')}</div>` : '';
+}
+function updatePanel() {
+  const box = $('#analysisBox'), V = view;
+  if (!V.frags.length) { box.innerHTML = '<div class="muted">Лист пуст.</div>'; renderNameBox(); return; }
+  if (V.frags.length === 1) {
+    const F = V.frags[0];
+    const w = [];
+    for (const id of F.over) { const a = atomById(id), v = valInfo(V.ctx, a); w.push(`<li class="err">${a.el === 'COOH' ? '–COOH' : a.el}: связей ${v.used} + H ${v.lab} больше валентности ${v.val}</li>`); }
+    for (const p of F.problems) if (!p.startsWith('Превышена')) w.push(`<li class="err">${p}</li>`);
+    for (const p of F.notes) w.push(`<li class="note">${p}</li>`);
+    box.innerHTML = `<div class="row"><span>Формула</span><b>${F.formulaHTML}</b></div>` +
+      `<div class="row"><span>Молярная масса</span><b>${+F.mass.toFixed(1)} г/моль</b></div>` +
+      `<div class="row"><span>Класс</span><b>${F.ok ? F.cls : '—'}</b></div>` +
+      (F.ok && F.general ? `<div class="muted">Общая формула класса: ${F.general}</div>` : '') +
+      stereoHTML(F) +
+      (F.ok && F.recog ? (F.recog.name ? `<div class="recog">Распознано: ${F.recog.name}</div>` : `<div class="recog">По строению — ${F.recog.base}. Конфигурацию покажет проекция Фишера/Хеуорса.</div>`) : '') +
+      (w.length ? `<ul class="warnings">${w.join('')}</ul>` : '');
+  } else {
+    box.innerHTML = `<div class="muted">На листе ${V.frags.length} ${plural(V.frags.length, ['молекула', 'молекулы', 'молекул'])} (слева направо):</div><div class="frag-list">` +
+      V.frags.map((F, i) => `<div class="frag-item"><b>${i + 1}.</b> ${F.formulaHTML} — ${F.ok ? F.cls : `<span style="color:#9b3d3d">${F.problems[0]}</span>`}${F.ok && F.recog && F.recog.name ? ` · ${F.recog.name}` : ''}</div>`).join('') + '</div>';
+  }
+  renderNameBox();
+}
+function renderNameBox() {
+  const box = $('#nameBox');
+  const F = view && view.frags.length === 1 ? view.frags[0] : null;
+  if (!F || !F.ok) { box.innerHTML = ''; return; }
+  const N = F.naming;
+  if (!ui.reveal) { box.innerHTML = `<span class="muted">Название появится после верной проверки.</span> <button class="spoiler" id="peek">подсмотреть</button>`; $('#peek').onclick = () => { ui.reveal = true; renderNameBox(); }; return; }
+  if (!N || !N.name) { box.innerHTML = `<span class="muted">${(N && N.note) || F.issues[0] || 'Название не строится.'}</span>`; return; }
+  box.innerHTML = `Название по ИЮПАК:<span class="iupac">${N.name}</span>` + (N.alt ? `<span class="triv">Также: ${N.alt}</span><br>` : '') + (N.trivial ? `<span class="triv">Тривиальное: ${N.trivial}</span>` : '');
+}
+
+/* =====================================================================
+   12. EDIT OPERATIONS
+   ===================================================================== */
+function newAtom(el, x, y) { const a = { id: state.nextId++, el, x, y, h: 0, num: null }; state.atoms.push(a); return a; }
+function connect(a, b, order) {
+  if (a.id === b.id) return;
+  const ex = bondBetween(a.id, b.id);
+  if (ex) { ex.order = order; return; }
+  state.bonds.push({ id: state.nextId++, a: a.id, b: b.id, order });
+}
+function deleteAtom(id) { state.atoms = state.atoms.filter(a => a.id !== id); state.bonds = state.bonds.filter(b => b.a !== id && b.b !== id); }
+function deleteBond(id) { state.bonds = state.bonds.filter(b => b.id !== id); }
+function addH(a) { if (a.el === 'H') return toast('К атому водорода H не присоединяют', 'err'); mutate(() => { atomById(a.id).h = (atomById(a.id).h || 0) + 1; }); }
+function removeH(a) {
+  mutate(() => {
+    const at = atomById(a.id);
+    if (at.el === 'H') { deleteAtom(at.id); return; }
+    if (at.h > 0) { at.h--; return; }
+    const hn = state.bonds.map(b => b.a === at.id ? b.b : b.b === at.id ? b.a : null).filter(id => id != null && atomById(id).el === 'H');
+    if (hn.length) deleteAtom(hn[0]); else toast('У этого атома нет атомов H');
+  });
+}
+function pickGrowDir(a) {
+  const ctx = makeCtx(state.atoms, state.bonds);
+  const nbs = ctx.adj.get(a.id).map(n => atomById(n.id));
+  const free = d => !atomAtExact(a.x + d[0] * GRID, a.y + d[1] * GRID);
+  const all = [[1, 0], [1, -1], [0, -1], [-1, -1], [-1, 0], [-1, 1], [0, 1], [1, 1]];
+  let prefs = [];
+  if (!nbs.length) prefs = [[1, 0], [1, -1], [1, 1], [0, -1], [-1, 0]];
+  else if (nbs.length === 1) {
+    const n = nbs[0], v = [Math.sign(a.x - n.x), Math.sign(a.y - n.y)];
+    if (v[0] && v[1]) prefs = [[v[0], -v[1]], v, [v[0], 0], [-v[0], v[1]]];
+    else if (v[0]) prefs = [[v[0], -1], [v[0], 1], v]; else prefs = [[1, v[1]], [-1, v[1]], v];
+  }
+  for (const p of prefs) if (free(p)) return p;
+  const angs = nbs.map(n => Math.atan2(n.y - a.y, n.x - a.x));
+  let best = null, bs = -1;
+  for (const d of all) { if (!free(d)) continue; const ang = Math.atan2(d[1], d[0]); const sc = angs.length ? Math.min(...angs.map(u => angDist(u, ang))) : 9; if (sc > bs) { bs = sc; best = d; } }
+  return best;
+}
+function addAtomAt(p) {
+  if (ui.el === 'xH') return;
+  const el = ui.el === 'H' ? 'H' : ui.el;
+  const x = Math.round(p.x / GRID) * GRID, y = Math.round(p.y / GRID) * GRID;
+  if (atomAtExact(x, y)) return toast('Здесь уже есть атом');
+  mutate(() => newAtom(el, x, y));
+}
+function atomClickDraw(a, shift) {
+  if (shift || ui.el === 'xH') return removeH(a);
+  if (ui.el === 'H' && a.el !== 'H') return addH(a);
+  if (ui.el !== a.el) { mutate(() => { atomById(a.id).el = ui.el; }); return; }
+  const d = pickGrowDir(a);
+  if (!d) return toast('Вокруг атома нет свободного места', 'err');
+  mutate(() => { const b = newAtom(ui.el, a.x + d[0] * GRID, a.y + d[1] * GRID); connect(atomById(a.id), b, ui.order); });
+}
+function bondClick(b) { mutate(() => { const x = state.bonds.find(q => q.id === b.id); x.order = x.order === ui.order ? (x.order % 3) + 1 : ui.order; }); }
+function numberClick(a) {
+  if (!isCarbonNode(a)) return toast('Нумеруются только атомы углерода главной цепи или цикла', 'err');
+  mutate(() => {
+    const at = atomById(a.id);
+    if (at.num != null) { const k = at.num; at.num = null; state.atoms.forEach(o => { if (o.num != null && o.num > k) o.num--; }); }
+    else at.num = Math.max(0, ...state.atoms.map(o => o.num || 0)) + 1;
+  });
+}
+function ghostTarget(from, p, excl) {
+  const t = atomAt(p.x, p.y, from.id);
+  if (t && !(excl && excl.has(t.id))) return { atom: t };
+  const d = snapDir(p.x - from.x, p.y - from.y);
+  const pos = { x: from.x + d.dx * GRID, y: from.y + d.dy * GRID };
+  const occ = atomAtExact(pos.x, pos.y);
+  return occ ? { atom: occ } : { pos };
+}
+// Chain of atoms the pointer passed through: A → (B → C …) → target
+function dragSequence(d, p) {
+  const seq = [d.atom.id, ...d.visited];
+  const last = atomById(seq[seq.length - 1]);
+  const over = atomAt(p.x, p.y, null);
+  if (over) { if (over.id !== seq[seq.length - 1]) seq.push(over.id); return { seq, pos: null }; }
+  const far = Math.hypot(p.x - last.x, p.y - last.y) > GRID * 0.6;
+  if (seq.length > 1 && !far) return { seq, pos: null };
+  const t = ghostTarget(last, p, new Set(seq));
+  if (t.atom) { if (!seq.includes(t.atom.id)) seq.push(t.atom.id); return { seq, pos: null }; }
+  return { seq, pos: t.pos };
+}
+function finishBondDrag(d, p) {
+  if (ui.el === 'xH') return;
+  const { seq, pos } = dragSequence(d, p);
+  mutate(() => {
+    const chain = seq.map(atomById);
+    if (pos) chain.push(newAtom(ui.el === 'H' ? 'H' : ui.el, pos.x, pos.y));
+    for (let i = 0; i < chain.length - 1; i++) connect(chain[i], chain[i + 1], ui.order);
+  });
+}
+function drawGhost(d, p) {
+  if (ui.el === 'xH') return;
+  const { seq, pos } = dragSequence(d, p);
+  const pts = seq.map(atomById).map(a => ({ x: a.x, y: a.y }));
+  if (pos) pts.push(pos);
+  const offs = ui.order === 1 ? [0] : ui.order === 2 ? [-3.2, 3.2] : [-4.8, 0, 4.8];
+  let html = '';
+  for (let i = 0; i < pts.length - 1; i++) {
+    const A = pts[i], B = pts[i + 1], L = Math.hypot(B.x - A.x, B.y - A.y) || 1, nx = -(B.y - A.y) / L, ny = (B.x - A.x) / L;
+    html += offs.map(o => `<line class="ghost-line" x1="${A.x + nx * o}" y1="${A.y + ny * o}" x2="${B.x + nx * o}" y2="${B.y + ny * o}"/>`).join('');
+  }
+  const el = ui.el === 'H' ? 'H' : ui.el;
+  if (pos) html += `<g class="ghost-atom" transform="translate(${pos.x} ${pos.y})">${el === 'COOH' ? '<rect x="-18" y="-11" width="36" height="22" rx="11" fill="url(#g-COOH)"/>' : `<circle r="${R}" fill="url(#g-${el})"/>`}<text class="${el === 'COOH' ? 'lbl tiny' : el.length > 1 ? 'lbl small' : 'lbl'}" dy=".35em" fill="${ELEM[el].text}">${el}</text></g>`;
+  ghostLayer.innerHTML = html;
+  atomsLayer.querySelectorAll('.target').forEach(e => e.classList.remove('target'));
+  seq.slice(1).forEach(id => { const e = atomsLayer.querySelector(`[data-aid="${id}"]`); e && e.classList.add('target'); });
+}
+function clearGhost() { ghostLayer.innerHTML = ''; atomsLayer.querySelectorAll('.target').forEach(e => e.classList.remove('target')); }
+
+/* =====================================================================
+   13. POINTER INTERACTION
+   ===================================================================== */
+let drag = null, spaceDown = false;
+const toWorld = e => { const r = svg.getBoundingClientRect(); return { x: (e.clientX - r.left - ui.panX) / ui.zoom, y: (e.clientY - r.top - ui.panY) / ui.zoom }; };
+
+svg.addEventListener('pointerdown', e => {
+  if (drag) return;
+  svg.setPointerCapture(e.pointerId);
+  const p = toWorld(e);
+  const base = { sx: e.clientX, sy: e.clientY, moved: false, pan0: { x: ui.panX, y: ui.panY }, shift: e.shiftKey };
+  const a = atomAt(p.x, p.y), b = a ? null : bondAt(p.x, p.y);
+  if (e.button === 2 && a && ui.mode === 'draw') { e.preventDefault(); removeH(a); return; }
+  if (e.button === 1 || e.button === 2 || (e.button === 0 && spaceDown)) { drag = { ...base, kind: 'pan' }; app.classList.add('panning'); e.preventDefault(); return; }
+  if (e.button !== 0) return;
+  if (ui.mode === 'erase') { drag = { ...base, kind: 'erase', before: snapshot() }; eraseAt(p); return; }
+  if (ui.mode === 'move' && a) {
+    const frag = fragmentOf(a.id);
+    drag = { ...base, kind: 'moveFrag', before: snapshot(), p0: p, frag, orig: new Map([...frag].map(id => { const x = atomById(id); return [id, { x: x.x, y: x.y }]; })) };
+    app.classList.add('panning'); return;
+  }
+  if (ui.mode === 'draw' && a) { drag = { ...base, kind: 'bond', atom: a, visited: [] }; return; }
+  if (a) { drag = { ...base, kind: 'atomClick', atom: a }; return; }
+  if (b) { drag = { ...base, kind: 'bondClick', bond: b }; return; }
+  drag = { ...base, kind: 'empty', p0: p };
+});
+svg.addEventListener('pointermove', e => {
+  const p = toWorld(e);
+  if (!drag) { updateHover(p); return; }
+  if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 5) drag.moved = true;
+  switch (drag.kind) {
+    case 'erase': eraseAt(p); break;
+    case 'moveFrag': {
+      const dx = Math.round((p.x - drag.p0.x) / GRID) * GRID, dy = Math.round((p.y - drag.p0.y) / GRID) * GRID;
+      const clash = [...drag.frag].some(id => { const o = drag.orig.get(id); const at = atomAtExact(o.x + dx, o.y + dy); return at && !drag.frag.has(at.id); });
+      if (!clash) { drag.frag.forEach(id => { const a = atomById(id), o = drag.orig.get(id); a.x = o.x + dx; a.y = o.y + dy; }); render(); }
+      break;
+    }
+    case 'bond': {
+      if (!drag.moved) break;
+      const over = atomAt(p.x, p.y, drag.atom.id);
+      const last = drag.visited[drag.visited.length - 1];
+      if (over && over.id !== last) {
+        const i = drag.visited.indexOf(over.id);
+        if (i >= 0) drag.visited.length = i + 1;      // moved back: trim the chain
+        else drag.visited.push(over.id);
+      }
+      drawGhost(drag, p); break;
+    }
+    case 'pan': case 'empty': case 'atomClick': case 'bondClick':
+      if (drag.moved) { app.classList.add('panning'); ui.panX = drag.pan0.x + e.clientX - drag.sx; ui.panY = drag.pan0.y + e.clientY - drag.sy; applyView(); }
+      break;
+  }
+});
+function endDrag(e, cancelled) {
+  if (!drag) return;
+  const d = drag; drag = null;
+  app.classList.remove('panning');
+  const p = e ? toWorld(e) : null;
+  if (d.kind === 'bond') clearGhost();
+  if (cancelled) { if (d.before) { state = JSON.parse(d.before); render(); } return; }
+  switch (d.kind) {
+    case 'erase': case 'moveFrag': commitFrom(d.before); break;
+    case 'bond': d.moved ? finishBondDrag(d, p) : atomClickDraw(d.atom, d.shift); break;
+    case 'atomClick': if (!d.moved && ui.mode === 'number') numberClick(d.atom); break;
+    case 'bondClick': if (!d.moved && ui.mode === 'draw') bondClick(d.bond); break;
+    case 'empty': if (!d.moved && ui.mode === 'draw') addAtomAt(p); break;
+  }
+}
+svg.addEventListener('pointerup', e => endDrag(e, false));
+svg.addEventListener('pointercancel', () => endDrag(null, true));
+svg.addEventListener('contextmenu', e => e.preventDefault());
+svg.addEventListener('pointerleave', () => { if (!drag) setHover(''); });
+function eraseAt(p) {
+  const a = atomAt(p.x, p.y);
+  if (a) { deleteAtom(a.id); render(); return; }
+  const b = bondAt(p.x, p.y); if (b) { deleteBond(b.id); render(); }
+}
+svg.addEventListener('wheel', e => { e.preventDefault(); const r = svg.getBoundingClientRect(); zoomAt(ui.zoom * Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+function zoomAt(z, mx, my) { const nz = Math.max(0.35, Math.min(3.5, z)), k = nz / ui.zoom; ui.panX = mx - (mx - ui.panX) * k; ui.panY = my - (my - ui.panY) * k; ui.zoom = nz; applyView(); }
+function fitView() {
+  const r = svg.getBoundingClientRect();
+  if (!state.atoms.length) { ui.zoom = 1.5; ui.panX = r.width * 0.4; ui.panY = r.height * 0.5; applyView(); return; }
+  const xs = state.atoms.map(a => a.x), ys = state.atoms.map(a => a.y);
+  const minx = Math.min(...xs) - 60, maxx = Math.max(...xs) + 60, miny = Math.min(...ys) - 60, maxy = Math.max(...ys) + 60;
+  ui.zoom = Math.max(0.45, Math.min(2, r.width / (maxx - minx), r.height / (maxy - miny)));
+  ui.panX = r.width / 2 - (minx + maxx) / 2 * ui.zoom; ui.panY = r.height / 2 - (miny + maxy) / 2 * ui.zoom; applyView();
+}
+let hoverAtomId = null;
+function setHover(key, text) {
+  if (key === hoverKey) return; hoverKey = key;
+  document.querySelectorAll('#world .hover').forEach(el => el.classList.remove('hover'));
+  hoverAtomId = key && key[0] === 'a' ? +key.slice(1) : null;
+  if (key) { const el = key[0] === 'a' ? atomsLayer.querySelector(`[data-aid="${key.slice(1)}"]`) : bondsLayer.querySelector(`[data-bid="${key.slice(1)}"]`); el && el.classList.add('hover'); }
+  $('#hoverInfo').textContent = text || '';
+}
+function updateHover(p) {
+  const a = atomAt(p.x, p.y);
+  if (a) {
+    const v = valInfo(makeCtx(state.atoms, state.bonds), a);
+    return setHover('a' + a.id, `${ELEM[a.el].name}: валентность ${v.val} · связей ${v.used}` + (a.el !== 'H' ? ` · атомов H в формуле ${v.lab}` : '') + (v.over ? ' · валентность превышена!' : ''));
+  }
+  const b = bondAt(p.x, p.y);
+  if (b) return setHover('b' + b.id, ['', 'Одинарная', 'Двойная', 'Тройная'][b.order] + ' связь' + (ui.mode === 'draw' ? ' · клик — сменить тип' : ''));
+  setHover('');
+}
+
+/* =====================================================================
+   14. IUPAC CHECK
+   ===================================================================== */
+function singleFragment(msgSel) {
+  view = computeView();
+  if (!view.frags.length) { setMsg(msgSel, 'info', 'Сначала нарисуйте молекулу.'); return null; }
+  if (view.frags.length > 1) { setMsg(msgSel, 'err', `На листе ${view.frags.length} ${plural(view.frags.length, ['молекула', 'молекулы', 'молекул'])}. Для проверки названия оставьте одну (две нужны только для сравнения изомеров).`); return null; }
+  const F = view.frags[0];
+  if (!F.ok) {
+    F.under.forEach(id => marks.set(id, 'under'));
+    render();
+    setMsg(msgSel, 'err', 'Проверка невозможна:<ul>' + F.problems.map(p => `<li>${p}</li>`).join('') + '</ul>');
+    return null;
+  }
+  if (!F.naming || !F.naming.best) { setMsg(msgSel, 'info', (F.naming && F.naming.note) || F.issues[0] || 'Для этого соединения тренажёр не проверяет нумерацию.'); return null; }
+  return F;
+}
+function check() {
+  marks.clear();
+  const F = singleFragment('#msg'); if (!F) return;
+  const N = F.naming, best = N.best;
+  const numbered = state.atoms.filter(a => a.num != null).sort((a, b) => a.num - b.num);
+  if (!numbered.length) { render(); return setMsg('#msg', 'info', `Все атомы H на месте ✓. Теперь пронумеруйте ${N.parent === 'ring' ? 'атомы цикла' : 'главную цепь'}: режим <b>«Нумерация»</b>, щёлкайте атомы C по порядку — 1, 2, 3…`); }
+  for (let i = 0; i < numbered.length - 1; i++) if (!bondBetween(numbered[i].id, numbered[i + 1].id)) {
+    numbered.forEach((a, k) => marks.set(a.id, k <= i ? 'ok' : 'bad')); render();
+    return setMsg('#msg', 'err', `Атомы №${i + 1} и №${i + 2} не связаны друг с другом. Номера идут подряд вдоль цепи, без пропусков и «прыжков».`);
+  }
+  const P = numbered.map(a => a.id);
+  if (N.parent === 'ring' && P.some(id => !N.ringOrder.includes(id))) {
+    P.forEach(id => marks.set(id, N.ringOrder.includes(id) ? 'ok' : 'bad')); render();
+    return setMsg('#msg', 'err', 'Основа названия здесь — <b>цикл</b>: нумеруют только атомы цикла. Атом C группы –COOH или –CHO, присоединённой к циклу, не нумеруется — №1 получает атом цикла, к которому она присоединена.');
+  }
+  if (N.parent === 'chain' && P.some(id => F.ringSet.has(id))) {
+    P.forEach(id => marks.set(id, F.ringSet.has(id) ? 'bad' : 'ok')); render();
+    return setMsg('#msg', 'err', 'Здесь цикл — это заместитель (фенил или циклоалкил), а главная цепь — ациклическая и содержит старшую группу.');
+  }
+  const prefixOf = best.find(b => b.path.length > P.length && P.every((id, i) => b.path[i] === id));
+  if (prefixOf) { P.forEach(id => marks.set(id, 'ok')); render(); return setMsg('#msg', 'info', `Начало верное — продолжайте до конца (${N.parent === 'ring' ? 'в цикле' : 'в главной цепи'} ${prefixOf.path.length} ${atomsWord(prefixOf.path.length)} C).`); }
+  if (N.parent === 'ring' && P.length < N.ringOrder.length) {
+    P.forEach(id => marks.set(id, 'bad')); render();
+    return setMsg('#msg', 'err', `Пронумеруйте все ${N.ringOrder.length} атомов цикла. Нумерацию начинают с атома, у которого ${N.principal ? 'старшая группа' : 'заместитель'}, и ведут в сторону ближайшего следующего заместителя.`);
+  }
+  const stu = N.evalPath(P, N.parent === 'ring');
+  let ref = best[0], refScore = -1;
+  for (const b of best) { const s = P.filter((id, i) => b.path[i] === id).length; if (s > refScore) { refScore = s; ref = b; } }
+  const cmp = compareKeys(stu.key, best[0].key);
+  if (cmp.c === 0) {
+    P.forEach(id => marks.set(id, 'ok')); ui.reveal = true; render();
+    setMsg('#msg', 'ok', `Верно! ${N.parent === 'ring' ? 'Цикл' : `Главная цепь (${P.length} ${atomsWord(P.length)} C)`} пронумерован${N.parent === 'ring' ? '' : 'а'} правильно.`);
+    return toast('Верно! ✿', 'ok');
+  }
+  P.forEach((id, i) => marks.set(id, ref.path[i] === id ? 'ok' : 'bad')); render();
+  const sameSet = best.some(b => b.path.length === P.length && P.every(id => b.path.includes(id)));
+  let text = explain(cmp.i, stu, best[0], N.principal, N.parent);
+  if (cmp.i >= 5 && sameSet) text = (N.parent === 'ring' ? 'Нумерацию нужно начать с другого атома или вести в другую сторону. ' : 'Цепь выбрана верно, но нумеровать нужно с другого конца. ') + text;
+  else if (cmp.i >= 5) text = 'Есть другая цепь той же длины, которая подходит лучше. ' + text;
+  setMsg('#msg', 'err', text);
+  toast('Есть ошибка — смотрите подсказку в блоке «Проверка»', 'err');
+}
+function explain(i, stu, best, P, parent) {
+  const L = a => a.join(', ');
+  switch (i) {
+    case 0: return {
+      COOH: 'Атом углерода карбоксильной группы –COOH обязательно входит в главную цепь.', COOR: 'Атом углерода группы –COO– сложного эфира входит в главную цепь (кислотный остаток).',
+      CHO: 'Атом углерода альдегидной группы –CHO обязательно входит в главную цепь.', CO: 'Атом углерода карбонильной группы C=O должен входить в главную цепь.',
+      OH: 'Главная цепь должна проходить через атомы углерода, связанные с группами –OH.', NH2: 'Главная цепь должна проходить через атомы углерода, связанные с аминогруппами –NH₂.'
+    }[P] || 'Главная цепь выбрана неверно.';
+    case 1: return `Главная цепь должна содержать как можно больше кратных связей — даже если есть более длинная цепь без них. В вашей цепи кратных связей: ${stu.mb}, а можно: ${best.mb}.`;
+    case 2: return `Есть более длинная цепь: ${best.path.length} ${atomsWord(best.path.length)} углерода, а в вашей — ${stu.path.length}.`;
+    case 3: return 'При одинаковой длине выбирают цепь с большим числом двойных связей.';
+    case 4: return `Цепей такой длины несколько — выбирают ту, у которой больше заместителей (можно ${best.subs.length}, у вас ${stu.subs.length}).`;
+    case 5: return (P === 'COOH' || P === 'CHO' || P === 'COOR') && parent === 'chain'
+      ? `Нумерацию начинают с атома углерода ${P === 'CHO' ? 'альдегидной группы –CHO' : P === 'COOR' ? 'группы –COO–' : 'карбоксильной группы –COOH'} — он всегда получает №1.`
+      : `Старшая группа (${PNAME[P]}) получает наименьший номер: ${L(best.pLocs)}, а у вас ${L(stu.pLocs)}.`;
+    case 6: return `Кратные связи должны получить наименьшие номера: ${L(best.mbLocs)}, а у вас ${L(stu.mbLocs)}.${parent === 'ring' ? ' В циклоалкене атомы двойной связи — №1 и №2.' : ' Нумеруйте с того конца, к которому кратная связь ближе.'}`;
+    case 7: return 'Двойная и тройная связи одинаково удалены от концов цепи — в этом случае меньший номер получает двойная связь.';
+    case 8: return `Заместители должны получить наименьшие номера (правило первого различия): ${L(best.subLocs)}, а у вас ${L(stu.subLocs)}.`;
+    case 9: return 'Наборы номеров одинаковы — меньший номер получает заместитель, название которого раньше по алфавиту.';
+  }
+  return 'Нумерация неверна.';
+}
+function showAnswer() {
+  marks.clear();
+  const F = singleFragment('#msg'); if (!F) return;
+  const N = F.naming, b = N.best[0];
+  mutate(() => { state.atoms.forEach(a => a.num = null); b.path.forEach((id, i) => { atomById(id).num = i + 1; }); });
+  b.path.forEach(id => marks.set(id, 'ok')); ui.reveal = true; render();
+  const why = [];
+  why.push(N.parent === 'ring' ? `Основа названия — цикл из ${b.path.length} ${atomsWord(b.path.length)} C${F.aromatic ? ' (бензольное кольцо)' : ''}.` :
+    `Главная цепь: ${b.path.length} ${atomsWord(b.path.length)} C` + (N.principal ? `, включает ${PNAME[N.principal]}` : '') + (b.mb ? `, кратных связей: ${b.mb}` : '') + '.');
+  if (N.principal) why.push(`Старшая группа — наименьший номер: ${b.pLocs.join(', ')}.`);
+  if (b.mb) why.push(`Кратные связи: ${b.mbLocs.join(', ')}.`);
+  if (b.subs.length) why.push(`Заместители: ${b.subLocs.join(', ')}.`);
+  setMsg('#msg', 'info', 'Правильная нумерация показана на схеме.<ul>' + why.map(w => `<li>${w}</li>`).join('') + '</ul>');
+}
+
+/* =====================================================================
+   15. ISOMERS UI: compare & tasks
+   ===================================================================== */
+function compareUI() {
+  marks.clear(); view = computeView();
+  const fr = view.frags.filter(F => F.heavy.length);
+  if (fr.length !== 2) { render(); return setMsg('#cmpMsg', 'info', `Для сравнения нужны ровно две молекулы, а на листе ${fr.length}. Нарисуйте вторую рядом (не соединяя связью).`); }
+  const bad = fr.filter(F => !F.ok);
+  if (bad.length) { bad.forEach(F => F.under.forEach(id => marks.set(id, 'under'))); render(); }
+  const r = compareFragments(fr[0], fr[1]);
+  setMsg('#cmpMsg', r.type === 'err' ? 'err' : r.type === 'ok' ? 'ok' : 'info', r.html);
+}
+function taskCheck() {
+  const t = ui.task; if (!t) return;
+  marks.clear(); view = computeView();
+  const exp = taskExpected(t);
+  const formula = exp[0].F.formula;
+  const fr = view.frags.filter(F => F.heavy.length);
+  if (!fr.length) return setMsg('#taskMsg', 'info', 'Нарисуйте на листе молекулы-изомеры (каждую отдельно, не соединяя между собой).');
+  const found = new Map(); const lines = [];
+  fr.forEach((F, i) => {
+    const tag = `Молекула ${i + 1}`;
+    const mark = m => F.ids.forEach(id => { if (atomById(id).el !== 'H' || m !== 'ok') marks.set(id, m); });
+    if (!F.ok) { F.under.forEach(id => marks.set(id, 'under')); F.over.forEach(id => marks.set(id, 'bad')); lines.push(`${tag}: ${F.problems[0]}`); return; }
+    if (F.formula !== formula) { mark('bad'); lines.push(`${tag}: состав ${F.formula}, а нужен ${formula}.`); return; }
+    const idx = exp.findIndex(E => isoMaps(E.F.G, F.G, labFull, elabOrder, 1).length);
+    if (idx < 0) { mark('bad'); lines.push(`${tag}: это тоже изомер ${formula} (${F.cls}), но в задании нужны другие классы.`); return; }
+    let key = String(idx);
+    if (exp[idx].geo) {
+      const d = F.stereo.dbs[0];
+      if (!d || d.same == null) { mark('dup'); lines.push(`${tag}: у этого вещества есть цис- и транс-изомеры — нарисуйте заместители у двойной связи под углом, чтобы было видно, какой это.`); return; }
+      key += d.same ? ':cis' : ':trans';
+    }
+    if (found.has(key)) { mark('dup'); lines.push(`${tag}: это то же вещество, что и молекула ${found.get(key) + 1} — просто нарисовано по-другому.`); return; }
+    found.set(key, i); mark('ok');
+  });
+  const total = exp.reduce((s, E) => s + (E.geo ? 2 : 1), 0);
+  render();
+  const head = found.size === total && !lines.length ? `<b>Все ${total} изомеров найдены!</b> ✿` : `Найдено <b>${found.size} из ${total}</b>.`;
+  setMsg('#taskMsg', found.size === total && !lines.length ? 'ok' : lines.length ? 'err' : 'info', head + (lines.length ? '<ul>' + lines.map(l => `<li>${l}</li>`).join('') + '</ul>' : ''));
+  ui.taskFound = found;
+}
+function taskMissing() {
+  const t = ui.task; if (!t) return;
+  if (!ui.taskFound) taskCheck();
+  const exp = taskExpected(t), found = ui.taskFound || new Map(), miss = [];
+  exp.forEach((E, i) => {
+    const nm = (E.F.naming && E.F.naming.name) || E.F.cls;
+    if (E.geo) { if (!found.has(i + ':cis')) miss.push('цис-' + nm); if (!found.has(i + ':trans')) miss.push('транс-' + nm); }
+    else if (!found.has(String(i))) miss.push(nm + (E.F.naming && E.F.naming.alt ? ` (${E.F.naming.alt})` : ''));
+  });
+  setMsg('#taskMsg', 'info', miss.length ? 'Не найдены:<ol>' + miss.map(m => `<li>${m}</li>`).join('') + '</ol>' : 'Все изомеры найдены.');
+}
+
+/* =====================================================================
+   16. UI WIRING
+   ===================================================================== */
+function setMsg(sel, type, html) { const m = $(sel); m.className = 'msg ' + (type || ''); m.innerHTML = html; }
+let toastTimer;
+function toast(text, type) { const t = $('#toast'); t.textContent = text; t.className = 'toast show ' + (type || ''); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.className = 'toast', 2300); }
+const MODE_HINT = {
+  draw: 'Клик по листу — атом · тяните от атома — связь (через несколько атомов — цепочка) · +H: клик по атому дописывает H · правый клик — убрать H · клик по связи — сменить тип',
+  erase: 'Кликайте или проведите по атомам и связям, чтобы стереть их',
+  number: 'Щёлкайте атомы C главной цепи (или цикла) по порядку: 1, 2, 3… Повторный щелчок снимает номер',
+  move: 'Тяните молекулу, чтобы передвинуть её целиком; тяните фон, чтобы сдвинуть лист',
+};
+function setMode(m) { ui.mode = m; app.className = 'app mode-' + m; document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === m)); $('#modeHint').textContent = MODE_HINT[m]; }
+function setEl(el) { ui.el = el; document.querySelectorAll('[data-el]').forEach(b => b.classList.toggle('active', b.dataset.el === el)); if (ui.mode !== 'draw') setMode('draw'); }
+function setOrder(o) { ui.order = o; document.querySelectorAll('[data-order]').forEach(b => b.classList.toggle('active', +b.dataset.order === o)); if (ui.mode !== 'draw') setMode('draw'); }
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+document.querySelectorAll('[data-el]').forEach(b => b.onclick = () => setEl(b.dataset.el));
+document.querySelectorAll('[data-order]').forEach(b => b.onclick = () => setOrder(+b.dataset.order));
+$('#btnUndo').onclick = undo; $('#btnRedo').onclick = redo;
+$('#btnClear').onclick = () => { if (state.atoms.length) mutate(() => { state.atoms = []; state.bonds = []; }); };
+$('#btnCheck').onclick = check; $('#btnAnswer').onclick = showAnswer;
+$('#btnClearNums').onclick = () => mutate(() => state.atoms.forEach(a => a.num = null));
+$('#btnCompare').onclick = compareUI;
+$('#btnTaskCheck').onclick = taskCheck; $('#btnTaskMissing').onclick = taskMissing;
+$('#optAutoH').onchange = e => { ui.autoH = e.target.checked; render(); };
+$('#optUnder').onchange = e => { ui.showUnder = e.target.checked; render(); };
+$('#optStereo').onchange = e => { ui.stereoHints = e.target.checked; render(); };
+$('#zoomIn').onclick = () => { const r = svg.getBoundingClientRect(); zoomAt(ui.zoom * 1.2, r.width / 2, r.height / 2); };
+$('#zoomOut').onclick = () => { const r = svg.getBoundingClientRect(); zoomAt(ui.zoom / 1.2, r.width / 2, r.height / 2); };
+$('#zoomFit').onclick = fitView;
+const taskSel = $('#taskSel');
+TASKS.forEach((t, i) => { const o = document.createElement('option'); o.value = i; o.textContent = t.title; taskSel.appendChild(o); });
+taskSel.onchange = () => {
+  ui.task = TASKS[+taskSel.value] || null; ui.taskFound = null;
+  $('#taskBtns').style.display = ui.task ? '' : 'none';
+  $('#taskText').innerHTML = ui.task ? `${ui.task.text} Рисуйте молекулы отдельно друг от друга и не забудьте атомы H.` : '';
+  setMsg('#taskMsg', '', '');
+};
+document.addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('input,select,textarea')) return;
+  const mod = e.ctrlKey || e.metaKey;
+  if (mod && e.code === 'KeyZ') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }   // e.code: works in any keyboard layout
+  if (mod && e.code === 'KeyY') { e.preventDefault(); redo(); return; }
+  if (mod || e.altKey) return;
+  const hovered = hoverAtomId != null ? atomById(hoverAtomId) : null;
+  const map = { Digit1: () => setOrder(1), Digit2: () => setOrder(2), Digit3: () => setOrder(3), Numpad1: () => setOrder(1), Numpad2: () => setOrder(2), Numpad3: () => setOrder(3),
+    KeyC: () => setEl('C'), KeyO: () => setEl('O'), KeyN: () => setEl('N'), KeyH: () => setEl('H'), KeyX: () => setEl('xH'), KeyL: () => setEl('Cl'), KeyB: () => setEl('Br'), KeyK: () => setEl('COOH'),
+    KeyD: () => setMode('draw'), KeyE: () => setMode('erase'), KeyM: () => setMode('number'), KeyV: () => setMode('move'),
+    Equal: () => hovered && addH(hovered), NumpadAdd: () => hovered && addH(hovered), Minus: () => hovered && removeH(hovered), NumpadSubtract: () => hovered && removeH(hovered) };
+  if (e.code === 'Space') { spaceDown = true; e.preventDefault(); return; }
+  if (e.code === 'Escape') { if (drag) endDrag(null, true); clearGhost(); setMode('draw'); return; }
+  if (map[e.code]) { map[e.code](); e.preventDefault(); }
+});
+document.addEventListener('keyup', e => { if (e.code === 'Space') spaceDown = false; });
+window.addEventListener('blur', () => { spaceDown = false; if (drag) endDrag(null, true); });
+
+/* =====================================================================
+   17. EXAMPLES
+   ===================================================================== */
+const S = (atoms, bonds) => ({ atoms, bonds });
+const hexagon = (ox = 0, oy = 0) => [['C', ox, oy], ['C', ox + 1, oy - 1], ['C', ox + 2, oy - 1], ['C', ox + 3, oy], ['C', ox + 2, oy + 1], ['C', ox + 1, oy + 1]];
+const EXAMPLES = [
+  { name: 'Тренировка: бутан — допишите атомы H', skeleton: true, parts: [S([['C', 0, 0], ['C', 1, -1], ['C', 2, 0], ['C', 3, -1]], [[0, 1], [1, 2], [2, 3]])] },
+  { name: '2-метилбутан', parts: [S([['C', 0, 0], ['C', 1, -1], ['C', 2, 0], ['C', 3, -1], ['C', 1, -2]], [[0, 1], [1, 2], [2, 3], [1, 4]])] },
+  { name: 'бут-1-ен', parts: [S([['C', 0, 0], ['C', 1, -1], ['C', 2, 0], ['C', 3, -1]], [[0, 1, 2], [1, 2], [2, 3]])] },
+  { name: 'пент-1-ен-4-ин (двойная vs тройная)', parts: [S([['C', 0, 0], ['C', 1, -1], ['C', 2, 0], ['C', 3, -1], ['C', 4, -1]], [[0, 1, 2], [1, 2], [2, 3], [3, 4, 3]])] },
+  { name: '2-этилбут-1-ен (кратная связь важнее длины)', parts: [S([['C', 0, 0], ['C', 1, -1], ['C', 2, 0], ['C', 3, -1], ['C', 1, -2], ['C', 2, -3]], [[0, 1, 2], [1, 2], [2, 3], [1, 4], [4, 5]])] },
+  { name: 'бут-3-ен-2-ол (–OH старше двойной связи)', parts: [S([['C', 0, 0], ['C', 1, -1], ['C', 2, 0], ['C', 3, -1], ['O', 1, -2]], [[0, 1], [1, 2], [2, 3, 2], [1, 4]])] },
+  { name: '3-метилбутаналь', parts: [S([['C', 0, 0], ['C', 1, -1], ['C', 2, 0], ['C', 3, -1], ['O', 4, -1], ['C', 1, -2]], [[0, 1], [1, 2], [2, 3], [3, 4, 2], [1, 5]])] },
+  { name: 'уксусная кислота: C(=O)–OH нарисован вручную', parts: [S([['C', 0, 0], ['C', 1, -1], ['O', 1, -2], ['O', 2, 0]], [[0, 1], [1, 2, 2], [1, 3]])] },
+  { name: 'этилэтаноат (сложный эфир)', parts: [S([['C', 0, 0], ['C', 1, -1], ['O', 1, -2], ['O', 2, 0], ['C', 3, -1], ['C', 4, 0]], [[0, 1], [1, 2, 2], [1, 3], [3, 4], [4, 5]])] },
+  { name: 'циклогексан', parts: [S(hexagon(), [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0]])] },
+  { name: 'метилбензол (толуол)', parts: [S([...hexagon(), ['C', 4, 0]], [[0, 1, 2], [1, 2], [2, 3, 2], [3, 4], [4, 5, 2], [5, 0], [3, 6]])] },
+  { name: 'фенол', parts: [S([...hexagon(), ['O', 4, 0]], [[0, 1, 2], [1, 2], [2, 3, 2], [3, 4], [4, 5, 2], [5, 0], [3, 6]])] },
+  { name: 'Сравните: цис- и транс-бут-2-ен', parts: [S([['C', 0, 0], ['C', 1, -1], ['C', 2, -1], ['C', 3, 0]], [[0, 1], [1, 2, 2], [2, 3]]), S([['C', 5, 0], ['C', 6, -1], ['C', 7, -1], ['C', 8, -2]], [[0, 1], [1, 2, 2], [2, 3]])] },
+  { name: 'Сравните: пропан-1-ол и пропан-2-ол', parts: [S([['C', 0, 0], ['C', 1, -1], ['C', 2, 0], ['O', 3, -1]], [[0, 1], [1, 2], [2, 3]]), S([['C', 5, 0], ['C', 6, -1], ['C', 7, 0], ['O', 6, -2]], [[0, 1], [1, 2], [1, 3]])] },
+  { name: 'Сравните: этанол и диметиловый эфир', parts: [S([['C', 0, 0], ['C', 1, -1], ['O', 2, 0]], [[0, 1], [1, 2]]), S([['C', 4, 0], ['O', 5, -1], ['C', 6, 0]], [[0, 1], [1, 2]])] },
+  { name: 'Сравните: бутан и 2-метилпропан', parts: [S([['C', 0, 0], ['C', 1, -1], ['C', 2, 0], ['C', 3, -1]], [[0, 1], [1, 2], [2, 3]]), S([['C', 5, 0], ['C', 6, -1], ['C', 7, 0], ['C', 6, -2]], [[0, 1], [1, 2], [1, 3]])] },
+  { name: 'Фишер: D-глюкоза', parts: [LIB_SPECS[1][2]] },
+  { name: 'Фишер: L-аланин', parts: [LIB_SPECS[7][2]] },
+  { name: 'Сравните (Фишер): D- и L-глицериновый альдегид', parts: [LIB_SPECS[0][2], { atoms: LIB_SPECS[0][2].atoms.map(([el, x, y]) => [el, 4 - x, y]), bonds: LIB_SPECS[0][2].bonds }] },
+  { name: 'Сравните (Фишер): D-глюкоза и D-галактоза', parts: [LIB_SPECS[1][2], { atoms: LIB_SPECS[2][2].atoms.map(([el, x, y]) => [el, x + 4, y]), bonds: LIB_SPECS[2][2].bonds }] },
+  { name: 'Хеуорс: β-D-глюкопираноза', parts: [LIB_SPECS[10][2]] },
+  { name: 'Сравните (Хеуорс): α- и β-D-глюкопираноза', parts: [LIB_SPECS[11][2], { atoms: LIB_SPECS[10][2].atoms.map(([el, x, y]) => [el, x + 7, y]), bonds: LIB_SPECS[10][2].bonds }] },
+  { name: 'Хеуорс: β-D-рибофураноза', parts: [LIB_SPECS[16][2]] },
+  { name: 'Хеуорс: β-D-фруктофураноза', parts: [LIB_SPECS[20][2]] },
+];
+const exSel = $('#examples');
+EXAMPLES.forEach((ex, i) => { const o = document.createElement('option'); o.value = i; o.textContent = ex.name; exSel.appendChild(o); });
+function loadExample(ex) {
+  mutate(() => {
+    state.atoms = []; state.bonds = [];
+    for (const part of ex.parts) {
+      const { atoms, bonds, nextId } = specToAtoms(part, 0, 0, state.nextId, !ex.skeleton);
+      state.atoms.push(...atoms); state.bonds.push(...bonds); state.nextId = nextId;
+    }
+  });
+  fitView();
+}
+exSel.onchange = () => {
+  const ex = EXAMPLES[+exSel.value]; exSel.value = ''; if (!ex) return;
+  loadExample(ex);
+  setMsg('#msg', 'info', ex.parts.length > 1 ? 'Пример загружен — нажмите «Сравнить две молекулы» в блоке «Изомерия».' : ex.skeleton ? 'Допишите атомы H инструментом «+H» (клик по атому), затем пронумеруйте цепь и нажмите «Проверить».' : 'Пример загружен. Пронумеруйте главную цепь в режиме «Нумерация» и нажмите «Проверить».');
+};
+
+/* =====================================================================
+   18. START
+   ===================================================================== */
+setMode('draw'); fitView(); render();
+window.addEventListener('resize', applyView);
+window.MolLab = {
+  getState: () => JSON.parse(snapshot()),
+  setState: s => { mutate(() => { state = JSON.parse(JSON.stringify(s)); }); fitView(); },
+  loadExample: i => loadExample(EXAMPLES[i]),
+  examples: EXAMPLES.map(e => e.name),
+  frags: () => computeView().frags.map(F => ({ ok: F.ok, formula: F.formula, cls: F.cls, problems: F.problems, notes: F.notes, issues: F.issues,
+    name: F.naming && F.naming.name, alt: F.naming && F.naming.alt, note: F.naming && F.naming.note, recog: F.recog, centers: F.ok ? F.stereo.centers.length : 0,
+    dbs: F.ok ? F.stereo.dbs.map(d => d.same) : [], DL: F.ok ? F.stereo.DL : null, anomer: F.ok ? F.stereo.anomer : null, DLh: F.ok ? F.stereo.DLh : null })),
+  smiles: s => { const F = parseSmiles(s); return { name: F.naming && F.naming.name, alt: F.naming && F.naming.alt, cls: F.cls, formula: F.formula, issues: F.issues, centers: F.stereo && F.stereo.centers.length, dbs: F.stereo && F.stereo.dbs.length }; },
+  compare: () => { compareUI(); return $('#cmpMsg').textContent; },
+  check: () => { check(); return { msg: $('#msg').textContent, marks: Object.fromEntries(marks) }; },
+  task: (i) => { taskSel.value = i; taskSel.onchange(); taskCheck(); return $('#taskMsg').textContent; },
+  missing: () => { taskMissing(); return $('#taskMsg').textContent; },
+  tasks: TASKS.map(t => t.title),
+};
+})();
+
+</script>
+</body>
+</html>
