@@ -68,7 +68,7 @@ a.btn{color:inherit;text-decoration:none;display:inline-block}
 .arr small{font-size:11.5px;color:#8d74c9;font-weight:900;white-space:nowrap;margin-bottom:-2px}
 .arr b{font-size:20px;font-weight:900;letter-spacing:-1px}
 .mol-l{font-family:var(--font);font-weight:900;font-size:17px;fill:#3e4c6b}
-.mol-l.x{fill:#3f6b2c}.mol-l.br{fill:#8a4a22}
+.mol-l.x{fill:#3f6b2c}.mol-l.br{fill:#8a4a22}.mol-l.n{fill:#2f5f9e}
 .mol-b{stroke:#6d7ea3;stroke-width:2.2;stroke-linecap:round;fill:none}
 .mol-wash{fill:#cfdcf0;opacity:.35}
 </style>
@@ -81,7 +81,7 @@ a.btn{color:inherit;text-decoration:none;display:inline-block}
   </svg>
   <div>
     <h1>Алканы и циклоалканы</h1>
-    <p>Тренажёр к ЕНТ · карточки, «почему?», номенклатура, цепочки, задачи, игры · <a href="https://cchairmanmeow.github.io/organicmolecules/">конструктор молекул</a></p>
+    <p>Тренажёр к ЕНТ · карточки, «почему?», номенклатура, цепочки, задачи, игры, пробный ЕНТ · <a href="https://cchairmanmeow.github.io/organicmolecules/">конструктор молекул</a></p>
   </div>
 </header>
 
@@ -93,7 +93,7 @@ a.btn{color:inherit;text-decoration:none;display:inline-block}
   <button class="tab" data-p="chains">⛓ Цепочки</button>
   <button class="tab" data-p="tasks">🧮 Задачи</button>
   <button class="tab" data-p="games">🎲 Игры</button>
-  <button class="tab" data-p="ent">🎓 Мини-ЕНТ</button>
+  <button class="tab" data-p="ent">🎓 Пробный ЕНТ</button>
 </nav>
 
 <!-- ================= CARDS ================= -->
@@ -140,6 +140,7 @@ a.btn{color:inherit;text-decoration:none;display:inline-block}
 .opt.sel{box-shadow:inset 0 0 0 2px #a8bce3;background:#eef3fc}
 .opt.good{background:#e3f5e9;box-shadow:inset 0 0 0 2px #9fd5b3}
 .opt.bad{background:#fde7e7;box-shadow:inset 0 0 0 2px #f0b4b4}
+.opt .ex[hidden]{display:none}
 .opt .ex{display:block;margin-top:5px;font-size:13.5px;font-weight:700;color:#6b7391}
 .opt.good .ex{color:#2c7049}.opt.bad .ex{color:#913a3a}
 .progress{height:8px;border-radius:5px;background:#f0e8d8;overflow:hidden;margin:6px 0 12px}
@@ -165,7 +166,7 @@ a.btn{color:inherit;text-decoration:none;display:inline-block}
 </style>
 <section class="panel" id="p-name">
   <div class="card">
-    <div class="fc-top"><h2 style="margin:0">Назови вещество</h2><div class="seg" id="nmTopic"><button class="on" data-t="all">Все</button><button data-t="alk">Алканы</button><button data-t="cyc">Циклы</button><button data-t="hal">С галогенами</button></div></div>
+    <div class="fc-top"><h2 style="margin:0">Назови вещество</h2><div class="seg" id="nmTopic"><button class="on" data-t="all">Все</button><button data-t="alk">Алканы</button><button data-t="cyc">Циклы</button><button data-t="hal">С Cl, Br, NO₂</button></div></div>
     <p class="muted" style="margin:4px 0 0">Напишите название по ИЮПАК. Заместители — по русскому алфавиту (метил раньше этила).</p>
     <div class="molbox" id="nmMol"></div>
     <input class="ans" id="nmInput" placeholder="например: 2,3-диметилбутан" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -230,10 +231,11 @@ a.btn{color:inherit;text-decoration:none;display:inline-block}
 <section class="panel" id="p-tasks">
   <div class="card">
     <div class="fc-top"><h2 style="margin:0">Расчётные задачи</h2><span class="muted" id="tkScore"></span></div>
-    <div class="seg" id="tkType" style="flex-wrap:wrap"><button class="on" data-t="any">Любые</button><button data-t="M">По M</button><button data-t="D">По плотности</button><button data-t="w">По ω(C)</button><button data-t="O2">Горение</button></div>
-    <div class="qtext" id="tkQ" style="margin-top:12px"></div>
+    <div class="seg" id="tkLevel" style="flex-wrap:wrap"><button class="on" data-l="1">🌱 Лёгкие</button><button data-l="2">🌿 Средние</button><button data-l="3">🌳 Сложные</button><button data-l="0">Все</button></div>
+    <div style="margin-top:12px"><span class="tag" id="tkTag"></span></div>
+    <div class="qtext" id="tkQ"></div>
     <input class="ans" id="tkInput" autocomplete="off" autocapitalize="off" spellcheck="false">
-    <div class="row" style="margin-top:8px"><button class="btn pri" id="tkCheck">Проверить</button><button class="btn" id="tkSol">Решение</button><button class="btn" id="tkNext">Новая задача →</button></div>
+    <div class="row" style="margin-top:8px"><button class="btn pri" id="tkCheck">Проверить</button><button class="btn" id="tkHint">Подсказка</button><button class="btn" id="tkSol">Решение</button><button class="btn" id="tkNext">Новая задача →</button></div>
     <div class="msg" id="tkMsg"></div>
   </div>
 </section>
@@ -277,18 +279,42 @@ a.btn{color:inherit;text-decoration:none;display:inline-block}
 .ent-res div{padding:10px 12px;border-radius:14px 18px 12px 16px;background:#f6f1e6;font-weight:800;font-size:14px}
 .ent-res b{display:block;font-size:22px;color:#5a4a8a}
 .multi-note{font-size:12.5px;font-weight:900;color:#d488a8;margin-bottom:6px}
+.ent-plan{margin:8px 0 12px;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px}
+.ent-plan li{padding:7px 12px;border-radius:12px 15px 11px 14px;background:#f6f1e6;font-weight:800;font-size:14px}
+.ent-plan b{color:#5a4a8a}
+.ent-nav{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 10px}
+.ent-nav button{width:31px;height:31px;border:none;border-radius:9px;background:#f3ecde;font-weight:900;font-size:12.5px;color:var(--soft);padding:0}
+.ent-nav button.has{background:#dbe7fb;color:#3f4f78}
+.ent-nav button.cur{box-shadow:inset 0 0 0 2.5px #d488a8;color:var(--ink)}
+.ent-nav i{width:8px}
+.sec-label{font-size:12.5px;font-weight:900;color:#8d74c9;text-transform:uppercase;letter-spacing:.3px;margin-bottom:6px}
+.ctx{background:#f4f7fd;border-left:4px solid #a8bce3;padding:10px 14px;border-radius:6px 14px 14px 6px;margin-bottom:12px;font-weight:700;font-size:14.5px;line-height:1.6}
+.ctx .ctx-h{font-size:12px;font-weight:900;color:#6f8fcf;margin-bottom:4px}
+.mtab{width:100%;border-collapse:separate;border-spacing:0 6px}
+.mtab td{padding:9px 12px;background:#fffaf1;font-weight:800;font-size:15px;vertical-align:middle}
+.mtab td:first-child{border-radius:12px 0 0 12px;width:50%}
+.mtab td:last-child{border-radius:0 12px 12px 0}
+.mtab select{width:100%;padding:9px 10px;font-size:15px;font-weight:800;border-radius:10px;border:1.5px solid #d9cfbb;background:#fff;color:var(--ink)}
+.mtab .good{background:#e3f5e9}.mtab .bad{background:#fde7e7}
 </style>
 <section class="panel" id="p-ent">
   <div class="card" id="entStart">
-    <h2>Мини-ЕНТ: алканы и циклоалканы</h2>
-    <p class="muted">20 заданий за 25 минут: вопросы с одним верным ответом, с несколькими верными ответами, номенклатура и расчётные задачи. Ответы проверяются в конце, с разбором ошибок.</p>
-    <p class="muted">Баллы: 1 за задание с одним ответом; 2 за задание с несколькими ответами (1 — если одна ошибка).</p>
-    <button class="btn pri" id="entGo">Начать</button>
+    <h2>Пробный ЕНТ: алканы и циклоалканы</h2>
+    <p class="muted" style="margin:0">Структура как у профильного предмета на ЕНТ, но все вопросы — только по этой теме:</p>
+    <ul class="ent-plan">
+      <li><b>1–25.</b> Один правильный ответ из четырёх · 1 балл</li>
+      <li><b>26–30.</b> Задания на основе контекста (текст, формулы, рисунок) · 1 балл</li>
+      <li><b>31–35.</b> Установление соответствия · 2 балла (1 — если одна ошибка)</li>
+      <li><b>36–40.</b> Один или несколько правильных ответов (не больше трёх) из шести · 2 балла (1 — если одна ошибка)</li>
+    </ul>
+    <p class="muted">Ответы проверяются в конце, с разбором каждой ошибки. Между заданиями можно свободно переходить по номерам.</p>
+    <div class="row"><button class="btn pri" id="entFull">Полный вариант · 40 заданий · 80 мин</button><button class="btn" id="entShort">Короткий · 20 заданий · 40 мин</button></div>
     <div class="msg info" id="entLast"></div>
   </div>
   <div class="card" id="entRun" style="display:none">
-    <div class="fc-top"><span class="muted" id="entNum"></span><div class="timer" id="entTime">25:00</div></div>
-    <div class="progress"><i id="entBar"></i></div>
+    <div class="fc-top"><span class="muted" id="entNum"></span><div class="timer" id="entTime"></div></div>
+    <div class="ent-nav" id="entNav"></div>
+    <div class="sec-label" id="entSec"></div>
     <div id="entQ"></div>
     <div class="row" style="margin-top:12px"><button class="btn" id="entPrev">← Назад</button><button class="btn pri" id="entNext">Дальше →</button><button class="btn no" id="entFinish">Завершить</button></div>
   </div>
@@ -322,14 +348,14 @@ const ROOT = ['', 'мет', 'эт', 'проп', 'бут', 'пент', 'гекс'
    1. MOLECULE DRAWINGS (condensed structural formulas, SVG)
    spec: {c:n, s:[[pos,'Me'|'Et'|'Cl'|'Br'],...]} — chain;  {r:n, s:[...]} — ring
    ============================================================ */
-const GROUP = { Me: ['C'], Et: ['C', 'C'], Pr: ['C', 'C', 'C'], Cl: ['Cl'], Br: ['Br'] };
-const RLABEL = { Me: 'CH₃', Et: 'C₂H₅', Cl: 'Cl', Br: 'Br' };
+const GROUP = { Me: ['C'], Et: ['C', 'C'], Pr: ['C', 'C', 'C'], Cl: ['Cl'], Br: ['Br'], NO2: ['NO₂'] };
+const RLABEL = { Me: 'CH₃', Et: 'C₂H₅', Cl: 'Cl', Br: 'Br', NO2: 'NO₂' };
 const textW = t => [...t].reduce((s, ch) => s + (SUBD.includes(ch) ? 6.5 : /[A-ZА-Я]/.test(ch) ? 12 : 10), 0);
 function formulaOf(spec) {
-  let C = spec.c || spec.r, X = { Cl: 0, Br: 0 };
-  for (const [, g] of spec.s || []) { if (g === 'Cl' || g === 'Br') X[g]++; else C += GROUP[g].length; }
-  const hal = X.Cl + X.Br, H = 2 * C + 2 - (spec.r ? 2 : 0) - hal;
-  return fmt(C, H, (X.Cl ? 'Cl' + (X.Cl > 1 ? sub(X.Cl) : '') : '') + (X.Br ? 'Br' + (X.Br > 1 ? sub(X.Br) : '') : ''));
+  let C = spec.c || spec.r, X = { Cl: 0, Br: 0, NO2: 0 };
+  for (const [, g] of spec.s || []) { if (g in X) X[g]++; else C += GROUP[g].length; }
+  const H = 2 * C + 2 - (spec.r ? 2 : 0) - X.Cl - X.Br - X.NO2;
+  return fmt(C, H, (X.Br ? 'Br' + (X.Br > 1 ? sub(X.Br) : '') : '') + (X.Cl ? 'Cl' + (X.Cl > 1 ? sub(X.Cl) : '') : '') + (X.NO2 ? (X.NO2 > 1 ? 'N' + sub(X.NO2) + 'O' + sub(2 * X.NO2) : 'NO₂') : ''));
 }
 function molSVG(spec, scale = 1) { return spec.r ? ringSVG(spec, scale) : chainSVG(spec, scale); }
 function chainSVG(spec, scale) {
@@ -377,7 +403,7 @@ function draw(nodes, edges, scale, extra = '') {
   }
   const xs = nodes.flatMap(n => [n.x - n.w / 2, n.x + n.w / 2]), ys = nodes.flatMap(n => [n.y - 14, n.y + 14]);
   const minx = Math.min(...xs) - 10, maxx = Math.max(...xs) + 10, miny = Math.min(...ys) - 8, maxy = Math.max(...ys) + 8;
-  const labs = nodes.map(n => `<text class="mol-l${n.el === 'Cl' ? ' x' : n.el === 'Br' ? ' br' : ''}" x="${n.x}" y="${n.y}" dy=".36em" text-anchor="middle">${n.lab}</text>`).join('');
+  const labs = nodes.map(n => `<text class="mol-l${n.el === 'Cl' ? ' x' : n.el === 'Br' ? ' br' : n.el === 'NO₂' ? ' n' : ''}" x="${n.x}" y="${n.y}" dy=".36em" text-anchor="middle">${n.lab}</text>`).join('');
   const W = maxx - minx, H = maxy - miny;
   return `<svg viewBox="${minx} ${miny} ${W} ${H}" width="${W * scale}" height="${H * scale}" role="img" aria-label="структурная формула">${extra}${lines}${labs}</svg>`;
 }
@@ -623,6 +649,16 @@ const WHY = [
     ['π-связь', 0, 'π-связи есть только в кратных связях.'],
     ['Ионная', 0, 'Для ионной связи разница электроотрицательностей должна быть большой.'],
     ['Водородная', 0, 'Водородная связь — между молекулами (например, у воды), а не внутри алкана.']]),
+  W('alk', 'Почему по реакции Вюрца нельзя получить чистый 2,6-диметилгептан?', [
+    ['Его можно собрать только из двух разных радикалов — получится смесь трёх алканов', 1, 'Верно: цепь из 7 C не делится на две одинаковые половины, а смесь двух галогеналканов даёт R–R, R–R′ и R′–R′.'],
+    ['Натрий не реагирует с галогеналканами', 0, 'Реагирует — это и есть реакция Вюрца.'],
+    ['Разветвлённые алканы нельзя получить по Вюрцу', 0, 'Можно: из 2-бромпропана получается 2,3-диметилбутан.'],
+    ['Реакция Вюрца только укорачивает цепь', 0, 'Наоборот — цепь удлиняется.']]),
+  W('alk', 'Почему при нитровании бутана в газовой фазе (≈ 400 °C) образуются и нитрометан, и нитроэтан?', [
+    ['При высокой температуре рвутся связи C–C', 1, 'Верно: цепь частично «разрезается», поэтому получаются нитропроизводные с меньшим числом атомов C.'],
+    ['Нитрометан образуется из азотной кислоты', 0, 'Атом углерода может прийти только из алкана.'],
+    ['Бутан сначала превращается в циклобутан', 0, 'Такой реакции здесь нет.'],
+    ['Это реакция Вюрца', 0, 'В реакции Вюрца участвует натрий и галогеналкан.']]),
   W('cyc', 'Почему циклопропан реагирует с Br₂ с разрывом кольца, а циклогексан — нет?', [
     ['Угол в циклопропане 60° — кольцо напряжено и легко рвётся', 1, 'Верно: связи «согнуты», и разрыв кольца выгоден.'],
     ['В циклопропане есть двойная связь', 0, 'Нет, все связи одинарные — это циклоалкан.'],
@@ -682,7 +718,7 @@ function whyShow() {
     $('#whyBox').dataset.done = '1';
     const o = opts[+b.dataset.i];
     if (o[1]) whyOk++;
-    $$('#whyBox .opt').forEach((x, i) => { const oo = opts[i]; if (oo[1]) x.classList.add('good'); else if (x === b) x.classList.add('bad'); if (oo[1] || x === b) x.querySelector('.ex').hidden = false; });
+    $$('#whyBox .opt').forEach((x, i) => { const oo = opts[i]; if (oo[1]) x.classList.add('good'); else if (x === b) x.classList.add('bad'); x.querySelector('.ex').hidden = false; if (!oo[1] && x !== b) x.style.opacity = '.75'; });
     $('#whyNext').style.display = '';
     $('#whyScore').textContent = `${whyI + 1} / ${whyOrder.length} · верно ${whyOk}`;
   });
@@ -716,6 +752,13 @@ const NAMES = [
   N('hal', { c: 4, s: [[1, 'Br'], [3, 'Me']] }, '1-бром-3-метилбутан'),
   N('hal', { c: 4, s: [[2, 'Cl'], [3, 'Cl']] }, '2,3-дихлорбутан'),
   N('hal', { c: 3, s: [[1, 'Cl'], [3, 'Cl']] }, '1,3-дихлорпропан'),
+  N('hal', { c: 3, s: [[1, 'Br'], [2, 'Me'], [2, 'Me']] }, '1-бром-2,2-диметилпропан'),
+  N('hal', { c: 5, s: [[2, 'Br'], [3, 'Me'], [4, 'Me']] }, '2-бром-3,4-диметилпентан', [], 'Номера {2,3,4} с обоих концов — тогда меньший номер получает бром (он раньше по алфавиту).'),
+  N('hal', { c: 6, s: [[2, 'Me'], [2, 'Me'], [3, 'NO2']] }, '2,2-диметил-3-нитрогексан'),
+  N('hal', { c: 5, s: [[2, 'Me'], [2, 'Me'], [4, 'NO2']] }, '2,2-диметил-4-нитропентан'),
+  N('hal', { c: 5, s: [[2, 'Cl'], [3, 'Br']] }, '3-бром-2-хлорпентан'),
+  N('hal', { c: 7, s: [[2, 'Cl'], [3, 'Me'], [4, 'Cl']] }, '3-метил-2,4-дихлоргептан'),
+  N('hal', { c: 3, s: [[2, 'Me'], [2, 'NO2']] }, '2-метил-2-нитропропан'),
   N('cyc', { r: 3 }, 'циклопропан'),
   N('cyc', { r: 6 }, 'циклогексан'),
   N('cyc', { r: 4, s: [[1, 'Me']] }, 'метилциклобутан', ['1-метилциклобутан']),
@@ -732,7 +775,7 @@ function parseName(s) {
   s = norm(s);
   const m = s.match(/^(.*?)(цикло)?(мет|эт|проп|бут|пент|гекс|гепт|окт|нон|дек)ан$/);
   if (!m) return null;
-  const subs = [], re = /(\d+(?:,\d+)*)?-?(ди|три|тетра)?(метил|этил|пропил|хлор|бром)/g;
+  const subs = [], re = /(\d+(?:,\d+)*)?-?(ди|три|тетра)?(метил|этил|пропил|хлор|бром|нитро)/g;
   let t, rest = m[1].replace(re, (...a) => { subs.push({ locs: a[1] ? a[1].split(',').map(Number) : [], mult: a[2] || '', name: a[3] }); return ''; });
   return { subs, cyc: !!m[2], root: m[3], junk: rest.replace(/-/g, '') };
 }
@@ -748,7 +791,9 @@ function nameFeedback(ans, item) {
   const locs = x => x.subs.flatMap(s => s.locs).sort((p, q) => p - q).join(',');
   if (locs(a) !== locs(c)) return 'Цепь выбрана верно, но номера не наименьшие — пронумеруйте с другого конца' + (c.cyc ? ' (или в другую сторону по кольцу).' : '.');
   if (a.subs.some(s => s.locs.some((l, i) => i && l < s.locs[i - 1]))) return 'Номера одной группы пишут по возрастанию: 2,3-, а не 3,2-.';
-  if (a.subs.map(s => s.name).join() !== c.subs.map(s => s.name).join()) return 'Почти! Заместители пишут по алфавиту: метил раньше этила, бром раньше хлора.';
+  if (a.subs.map(s => s.name).join() !== c.subs.map(s => s.name).join()) return 'Почти! Заместители пишут по алфавиту: бром, метил, нитро, хлор, этил.';
+  const by = x => x.subs.map(s => s.name + ':' + s.locs.join(',')).sort().join(';');
+  if (by(a) !== by(c)) return 'Набор номеров одинаковый с обоих концов? Тогда меньший номер получает заместитель, который раньше по алфавиту.';
   return 'Проверьте написание (дефисы и запятые).';
 }
 let nmTopic = 'all', nmCur = null, nmTries = 0, nmOk = 0, nmAll = 0, nmLast = null;
@@ -778,7 +823,7 @@ $('#nmCheck').onclick = nmCheck;
 $('#nmInput').addEventListener('keydown', e => { if (e.key === 'Enter') nmCheck(); });
 $('#nmShow').onclick = () => { if (nmTries === 0) nmAll++; nmTries = 9; $('#nmMsg').className = 'msg info'; $('#nmMsg').innerHTML = `Ответ: <b>${nmCur.name}</b> (${nmCur.f}).${nmCur.hint ? ' ' + nmCur.hint : ''}`; $('#nmScore').textContent = `верно ${nmOk} из ${nmAll}`; };
 $('#nmNext').onclick = nmNew;
-['ди', 'три', 'метил', 'этил', 'хлор', 'бром', 'цикло', 'проп', 'бут', 'пент', 'гекс', 'ан', '-', ','].forEach(t => {
+['ди', 'три', 'метил', 'этил', 'хлор', 'бром', 'нитро', 'цикло', 'проп', 'бут', 'пент', 'гекс', 'ан', '-', ','].forEach(t => {
   const b = document.createElement('button'); b.className = 'chip'; b.textContent = t;
   b.onclick = () => { const i = $('#nmInput'); i.value += t; i.focus(); };
   $('#nmChips').appendChild(b);
@@ -828,6 +873,10 @@ const CH = [
     items: [{ s: 'BrCH₂CH₂CH₂Br' }, { r: 'Zn', o: ['Zn', 'H₂', 'NaOH'] }, { s: 'циклопропан' }, { r: 'HBr' }, { s: 'CH₃CH₂CH₂Br', o: ['CH₃CH₂CH₂Br', 'CH₃CHBrCH₃', 'бромциклопропан'] }, { r: 'Na' }, { s: 'C₆H₁₄', o: ['C₆H₁₄', 'C₃H₈', 'C₆H₁₂'] }] },
   { t: 'Изомеризация и галогенирование', e: 'CH₃CH₂CH₂CH₃ → (CH₃)₂CH–CH₃ (AlCl₃, t°);  изобутан + Br₂ → (CH₃)₃C–Br: легче всего замещается H у третичного атома C.',
     items: [{ s: 'бутан' }, { r: 'AlCl₃, t°', o: ['AlCl₃, t°', 'Pt, t°', 'Na'] }, { s: 'изобутан', o: ['изобутан', 'бутен', 'циклобутан'] }, { r: 'Br₂, hν' }, { s: '2-бром-2-метилпропан', o: ['2-бром-2-метилпропан', '1-бром-2-метилпропан', '1-бромбутан'] }] },
+  { t: 'Из ацетата натрия — до нитроэтана', e: 'CH₃COONa + NaOH → CH₄ + Na₂CO₃;  CH₄ + Br₂ → CH₃Br + HBr (свет);  2CH₃Br + 2Na → C₂H₆ + 2NaBr;  C₂H₆ + HNO₃ → C₂H₅NO₂ + H₂O (Коновалов: разб. HNO₃, 140 °C).',
+    items: [{ s: 'CH₃COONa' }, { r: 'NaOH, t°' }, { s: 'CH₄', o: ['CH₄', 'C₂H₆', 'CH₃OH'] }, { r: 'Br₂, hν' }, { s: 'CH₃Br' }, { r: 'Na', o: ['Na', 'NaOH', 'HBr'] }, { s: 'C₂H₆' }, { r: 'HNO₃ (разб.), 140 °C', o: ['HNO₃ (разб.), 140 °C', 'HNO₃ (конц.) + H₂SO₄', 'NaNO₃'] }, { s: 'C₂H₅NO₂', o: ['C₂H₅NO₂', 'CH₃NO₂', 'C₂H₅ONO'] }] },
+  { t: 'Из пропена — до углекислого газа', e: 'CH₂=CH–CH₃ + H₂ → CH₃–CH₂–CH₃ (Ni);  CH₃CH₂CH₃ + Br₂ → CH₃–CHBr–CH₃ + HBr (свет, замещается H у вторичного C);  2CH₃CHBrCH₃ + 2Na → (CH₃)₂CH–CH(CH₃)₂ + 2NaBr (2,3-диметилбутан);  2C₆H₁₄ + 19O₂ → 12CO₂ + 14H₂O.',
+    items: [{ s: 'CH₂=CH–CH₃' }, { r: 'H₂, Ni', o: ['H₂, Ni', 'H₂O', 'HBr'] }, { s: 'пропан' }, { r: 'Br₂, hν' }, { s: '2-бромпропан', o: ['2-бромпропан', '1-бромпропан', '1,2-дибромпропан'] }, { r: 'Na' }, { s: '2,3-диметилбутан', o: ['2,3-диметилбутан', 'гексан', '2-метилпентан'] }, { r: 'O₂', o: ['O₂', 'H₂', 'Br₂'] }, { s: 'CO₂' }] },
   { t: 'Крекинг и что дальше', e: 'C₈H₁₈ → C₄H₁₀ + C₄H₈ (крекинг: алкан + алкен);  C₄H₈ + H₂ → C₄H₁₀ (гидрирование алкена);  C₄H₁₀ → (CH₃)₃CH (изомеризация).',
     items: [{ s: 'C₈H₁₈' }, { r: 't° (крекинг)' }, { s: 'C₄H₈', o: ['C₄H₈', 'C₄H₉', 'C₈H₁₆'] }, { r: 'H₂, Ni', o: ['H₂, Ni', 'Cl₂, hν', 'O₂'] }, { s: 'C₄H₁₀' }, { r: 'AlCl₃, t°' }, { s: 'изобутан' }] },
 ];
@@ -861,42 +910,113 @@ $('#chPrev').onclick = () => chLoad(chI - 1);
 $('#chNext').onclick = () => chLoad(chI + 1);
 
 /* ============================================================
-   7. PROBLEM GENERATOR
+   7. PROBLEM GENERATOR (3 levels)
    ============================================================ */
-const r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100;
+const r2 = x => Math.round(x * 100) / 100;
 const numStr = x => String(r2(x)).replace('.', ',');
-const GEN = {
-  M() { const n = 2 + rnd(8), M = 14 * n + 2; return { kind: 'formula', n, cyc: false,
+const fstr = f => 'C' + (f.C > 1 ? sub(f.C) : '') + 'H' + (f.H > 1 ? sub(f.H) : '') + (f.Cl ? 'Cl' + (f.Cl > 1 ? sub(f.Cl) : '') : '') + (f.Br ? 'Br' + (f.Br > 1 ? sub(f.Br) : '') : '');
+const ALK = n => ({ C: n, H: 2 * n + 2 }), CYC = n => ({ C: n, H: 2 * n });
+const MW = f => 12 * f.C + f.H + 35.5 * (f.Cl || 0) + 80 * (f.Br || 0);
+const alkName = n => ROOT[n] + 'ан';
+const coef = x => Number.isInteger(x) ? String(x) : String(x).replace('.', ',');
+// each generator: {lv, title, make()} → {q, kind:'formula'|'num', f | ans+unit, hint, steps}
+const GENS = [
+  { lv: 1, title: 'Формула по молярной массе', make() { const n = 2 + rnd(8), f = ALK(n), M = MW(f); return { kind: 'formula', f,
     q: `Молярная масса алкана ${M} г/моль. Установите его молекулярную формулу.`,
-    steps: ['Общая формула алканов CₙH₂ₙ₊₂, значит M = 12n + 2n + 2 = 14n + 2.', `14n + 2 = ${M} → n = (${M} − 2) / 14 = ${n}.`, `Формула: ${fmt(n, 2 * n + 2)} (${ROOT[n] || ''}ан).`] }; },
-  D() {
-    if (Math.random() < .5) { const n = 1 + rnd(8), D = 7 * n + 1; return { kind: 'formula', n, cyc: false,
-      q: `Плотность паров алкана по водороду равна ${D}. Установите формулу алкана.`,
-      steps: [`M = 2 · D(H₂) = 2 · ${D} = ${2 * D} г/моль.`, `14n + 2 = ${2 * D} → n = ${n}.`, `Формула: ${fmt(n, 2 * n + 2)}.`] }; }
-    const n = 3 + rnd(4), D = r2(14 * n / 29); return { kind: 'formula', n, cyc: true,
-      q: `Плотность паров циклоалкана по воздуху равна ${numStr(D)}. Установите его формулу.`,
-      steps: [`M = 29 · D(возд.) = 29 · ${numStr(D)} ≈ ${Math.round(29 * D)} г/моль.`, `У циклоалканов CₙH₂ₙ: M = 14n → n = ${Math.round(29 * D)} / 14 ≈ ${n}.`, `Формула: ${fmt(n, 2 * n)} (цикло${ROOT[n]}ан).`] };
-  },
-  w() { const n = 2 + rnd(5), w = r1(1200 * n / (14 * n + 2)); return { kind: 'formula', n, cyc: false,
+    hint: 'Общая формула алканов CₙH₂ₙ₊₂, значит M = 14n + 2.',
+    steps: ['Общая формула алканов CₙH₂ₙ₊₂: M = 12n + 2n + 2 = 14n + 2.', `14n + 2 = ${M} → n = (${M} − 2) / 14 = ${n}.`, `Формула: ${fstr(f)} (${alkName(n)}).`] }; } },
+  { lv: 1, title: 'Формула по плотности по водороду', make() { const n = 1 + rnd(8), f = ALK(n), D = MW(f) / 2; return { kind: 'formula', f,
+    q: `Плотность паров алкана по водороду равна ${D}. Установите формулу алкана.`,
+    hint: 'M = 2 · D(H₂), затем M = 14n + 2.',
+    steps: [`M = 2 · D(H₂) = 2 · ${D} = ${2 * D} г/моль.`, `14n + 2 = ${2 * D} → n = ${n}.`, `Формула: ${fstr(f)}.`] }; } },
+  { lv: 1, title: 'Объём кислорода для горения', make() { const n = 1 + rnd(5), V = pick([2, 4, 5, 10, 11.2]), k = (3 * n + 1) / 2, ans = V * k; return { kind: 'num', ans, unit: 'л',
+    q: `Какой объём кислорода (н. у.) нужен для полного сгорания ${numStr(V)} л ${alkName(n)}а? Ответ — в литрах.`,
+    hint: 'Для газов объёмы относятся как коэффициенты в уравнении.',
+    steps: [`${fstr(ALK(n))} + ${coef(k)}O₂ → ${n}CO₂ + ${n + 1}H₂O.`, `V(O₂) = ${numStr(V)} · ${coef(k)} = ${numStr(ans)} л.`] }; } },
+  { lv: 1, title: 'Объём газа по массе', make() { const n = 1 + rnd(4), f = ALK(n), M = MW(f), x = pick([0.1, 0.25, 0.5, 1, 2]), m = x * M, ans = x * 22.4; return { kind: 'num', ans, unit: 'л',
+    q: `Какой объём (н. у.) занимают ${numStr(m)} г ${alkName(n)}а? Ответ — в литрах.`,
+    hint: 'ν = m / M, затем V = ν · 22,4.',
+    steps: [`M(${fstr(f)}) = ${M} г/моль; ν = ${numStr(m)} / ${M} = ${numStr(x)} моль.`, `V = ν · 22,4 = ${numStr(ans)} л.`] }; } },
+
+  { lv: 2, title: 'Формула по массовой доле углерода', make() { const n = 2 + rnd(5), f = ALK(n), w = Math.round(1200 * n / (14 * n + 2) * 10) / 10; return { kind: 'formula', f,
     q: `Массовая доля углерода в алкане равна ${String(w).replace('.', ',')} %. Установите формулу алкана.`,
-    steps: ['ω(C) = 12n / (14n + 2).', `${String(w / 100).replace('.', ',')} = 12n / (14n + 2) → 12n = ${String(w / 100).replace('.', ',')}·(14n + 2).`, `Выражаем n: n = 2ω / (1200 − 14ω) (ω в %) = ${(2 * w / (1200 - 14 * w)).toFixed(2).replace('.', ',')} ≈ ${n}.`, `Формула: ${fmt(n, 2 * n + 2)}.`] }; },
-  O2() {
-    if (Math.random() < .5) { const n = 1 + rnd(5), V = pick([2, 4, 5, 10, 11.2, 22.4]), ans = V * (3 * n + 1) / 2;
-      return { kind: 'num', ans, unit: 'л', q: `Какой объём кислорода (н. у.) нужен для полного сгорания ${numStr(V)} л ${ROOT[n]}ана? Ответ — в литрах.`,
-        steps: [`${fmt(n, 2 * n + 2)} + ${(3 * n + 1) % 2 ? (3 * n + 1) + '/2' : (3 * n + 1) / 2} O₂ → ${n}CO₂ + ${n + 1}H₂O.`, `Для газов объёмы относятся как коэффициенты: V(O₂) = ${numStr(V)} · ${String((3 * n + 1) / 2).replace('.', ',')} = ${numStr(ans)} л.`] }; }
-    const n = 1 + rnd(5), x = pick([0.1, 0.2, 0.25, 0.5, 1, 2]), M = 14 * n + 2, m = r2(x * M), ans = x * n * 44;
-    return { kind: 'num', ans, unit: 'г', q: `Сколько граммов CO₂ образуется при полном сгорании ${numStr(m)} г ${ROOT[n]}ана?`,
-      steps: [`M(${fmt(n, 2 * n + 2)}) = ${M} г/моль; ν = ${numStr(m)} / ${M} = ${numStr(x)} моль.`, `Из 1 моль ${fmt(n, 2 * n + 2)} получается ${n} моль CO₂ → ν(CO₂) = ${numStr(x * n)} моль.`, `m(CO₂) = ${numStr(x * n)} · 44 = ${numStr(ans)} г.`] };
-  },
-};
+    hint: 'ω(C) = 12n / (14n + 2). Выразите n.',
+    steps: ['ω(C) = 12n / (14n + 2).', `${String(w / 100).replace('.', ',')} · (14n + 2) = 12n.`, `n = 2ω / (1200 − 14ω), где ω в % → n = ${(2 * w / (1200 - 14 * w)).toFixed(2).replace('.', ',')} ≈ ${n}.`, `Формула: ${fstr(f)}.`] }; } },
+  { lv: 2, title: 'Циклоалкан по плотности по воздуху', make() { const n = 3 + rnd(4), f = CYC(n), D = r2(14 * n / 29); return { kind: 'formula', f,
+    q: `Плотность паров циклоалкана по воздуху равна ${numStr(D)}. Установите его формулу.`,
+    hint: 'M = 29 · D(возд.). У циклоалканов CₙH₂ₙ, значит M = 14n.',
+    steps: [`M = 29 · ${numStr(D)} ≈ ${Math.round(29 * D)} г/моль.`, `CₙH₂ₙ: M = 14n → n = ${Math.round(29 * D)} / 14 ≈ ${n}.`, `Формула: ${fstr(f)} (цикло${alkName(n)}).`] }; } },
+  { lv: 2, title: 'Масса CO₂ при горении', make() { const n = 1 + rnd(5), f = ALK(n), M = MW(f), x = pick([0.1, 0.2, 0.25, 0.5, 1, 2]), m = x * M, ans = x * n * 44; return { kind: 'num', ans, unit: 'г',
+    q: `Сколько граммов CO₂ образуется при полном сгорании ${numStr(m)} г ${alkName(n)}а?`,
+    hint: 'Из 1 моль CₙH₂ₙ₊₂ получается n моль CO₂.',
+    steps: [`ν(${fstr(f)}) = ${numStr(m)} / ${M} = ${numStr(x)} моль.`, `ν(CO₂) = ${n} · ${numStr(x)} = ${numStr(x * n)} моль.`, `m(CO₂) = ${numStr(x * n)} · 44 = ${numStr(ans)} г.`] }; } },
+  { lv: 2, title: 'Объём воздуха для горения', make() { const n = 1 + rnd(4), V = pick([1, 2, 5, 10]), k = (3 * n + 1) / 2, vo = V * k, ans = vo / 0.21; return { kind: 'num', ans, unit: 'л',
+    q: `Какой объём воздуха (н. у.) нужен для полного сгорания ${V} л ${alkName(n)}а? Объёмная доля кислорода в воздухе 21 %. Ответ — в литрах.`,
+    hint: 'Сначала найдите V(O₂) по уравнению, затем V(возд.) = V(O₂) / 0,21.',
+    steps: [`${fstr(ALK(n))} + ${coef(k)}O₂ → ${n}CO₂ + ${n + 1}H₂O.`, `V(O₂) = ${V} · ${coef(k)} = ${numStr(vo)} л.`, `V(возд.) = ${numStr(vo)} / 0,21 ≈ ${numStr(ans)} л.`] }; } },
+  { lv: 2, title: 'Хлоралкан по массовой доле хлора', make() { const n = 1 + rnd(5), f = { C: n, H: 2 * n + 1, Cl: 1 }, M = MW(f), w = Math.round(3550 / M * 10) / 10; return { kind: 'formula', f,
+    q: `Массовая доля хлора в монохлорпроизводном алкана равна ${String(w).replace('.', ',')} %. Установите формулу вещества.`,
+    hint: 'Формула CₙH₂ₙ₊₁Cl. В молекуле один атом Cl, поэтому M = 35,5 / ω(Cl).',
+    steps: ['Формула CₙH₂ₙ₊₁Cl, M = 14n + 36,5.', `M = 35,5 / ${String(w / 100).replace('.', ',')} ≈ ${Math.round(3550 / w * 10) / 10} г/моль.`, `14n + 36,5 = ${M} → n = ${n}.`, `Формула: ${fstr(f)}.`] }; } },
+  { lv: 2, title: 'Масса воды при горении', make() { const n = 1 + rnd(4), V = pick([2.24, 4.48, 11.2, 22.4]), x = V / 22.4, ans = x * (n + 1) * 18; return { kind: 'num', ans, unit: 'г',
+    q: `Сколько граммов воды образуется при полном сгорании ${numStr(V)} л (н. у.) ${alkName(n)}а?`,
+    hint: 'Из 1 моль CₙH₂ₙ₊₂ получается (n + 1) моль H₂O.',
+    steps: [`ν = ${numStr(V)} / 22,4 = ${numStr(x)} моль.`, `ν(H₂O) = ${n + 1} · ${numStr(x)} = ${numStr(x * (n + 1))} моль.`, `m(H₂O) = ${numStr(x * (n + 1))} · 18 = ${numStr(ans)} г.`] }; } },
+
+  { lv: 3, title: 'Формула по продуктам сгорания', make() { const cyc = Math.random() < .4, n = cyc ? 3 + rnd(4) : 2 + rnd(5), f = cyc ? CYC(n) : ALK(n), M = MW(f), x = pick([0.05, 0.1, 0.2]);
+    const m = x * M, mc = x * n * 44, mh = x * f.H / 2 * 18; return { kind: 'formula', f,
+    q: `При сгорании ${numStr(m)} г углеводорода получили ${numStr(mc)} г CO₂ и ${numStr(mh)} г воды. Плотность паров вещества по водороду ${numStr(M / 2)}. Установите молекулярную формулу.`,
+    hint: 'ν(C) = ν(CO₂), ν(H) = 2·ν(H₂O). Найдите соотношение C : H, затем сверьтесь с M = 2·D(H₂).',
+    steps: [`ν(C) = ν(CO₂) = ${numStr(mc)} / 44 = ${numStr(x * n)} моль.`, `ν(H) = 2 · ${numStr(mh)} / 18 = ${numStr(x * f.H)} моль.`, `C : H = ${numStr(x * n)} : ${numStr(x * f.H)} = 1 : ${numStr(f.H / n)} → простейшая формула ${f.H === 2 * n ? 'CH₂' : fstr(f)}.`, `M = 2 · ${numStr(M / 2)} = ${M} г/моль → ${fstr(f)}${cyc ? ` (CₙH₂ₙ, n = ${M}/14 = ${n})` : ''}.`] }; } },
+  { lv: 3, title: 'Состав смеси метана и этана', make() { const V = pick([5, 10, 20, 50]), p = pick([20, 30, 40, 50, 60, 70, 80]), vc = V * (p / 100 + 2 * (1 - p / 100)); return { kind: 'num', ans: p, unit: '%',
+    q: `При сгорании ${V} л смеси метана и этана образовалось ${numStr(vc)} л CO₂ (объёмы при одинаковых условиях). Найдите объёмную долю метана в смеси, %.`,
+    hint: 'Пусть V(CH₄) = x. Метан даёт x л CO₂, этан — 2·(V − x) л CO₂.',
+    steps: ['CH₄ → CO₂ (1 : 1); C₂H₆ → 2CO₂ (1 : 2).', `x + 2(${V} − x) = ${numStr(vc)} → x = ${2 * V} − ${numStr(vc)} = ${numStr(2 * V - vc)} л.`, `φ(CH₄) = ${numStr(2 * V - vc)} / ${V} · 100 % = ${p} %.`] }; } },
+  { lv: 3, title: 'Выход продукта', make() { const a = pick([0.25, 0.5, 1, 2]), m = a * 82, eta = pick([60, 65, 70, 75, 80, 85, 90, 95]), V = a * 22.4 * eta / 100; return { kind: 'num', ans: eta, unit: '%',
+    q: `При сплавлении ${numStr(m)} г ацетата натрия CH₃COONa с избытком NaOH получили ${numStr(V)} л метана (н. у.). Найдите выход метана, %.`,
+    hint: 'Найдите теоретический объём метана по уравнению, затем η = V(практ.) / V(теор.).',
+    steps: ['CH₃COONa + NaOH → CH₄ + Na₂CO₃; M(CH₃COONa) = 82 г/моль.', `ν(CH₃COONa) = ${numStr(m)} / 82 = ${numStr(a)} моль = ν(CH₄) теор.`, `V(теор.) = ${numStr(a)} · 22,4 = ${numStr(a * 22.4)} л.`, `η = ${numStr(V)} / ${numStr(a * 22.4)} · 100 % = ${eta} %.`] }; } },
+  { lv: 3, title: 'Реакция Вюрца с выходом', make() { const a = pick([0.5, 1, 2, 4]), m = a * 50.5, eta = pick([50, 60, 70, 80, 90]), ans = a / 2 * 30 * eta / 100; return { kind: 'num', ans, unit: 'г',
+    q: `Какую массу этана можно получить по реакции Вюрца из ${numStr(m)} г хлорметана, если выход составляет ${eta} %?`,
+    hint: '2CH₃Cl + 2Na → C₂H₆ + 2NaCl: из 2 моль CH₃Cl получается 1 моль этана.',
+    steps: ['2CH₃Cl + 2Na → C₂H₆ + 2NaCl; M(CH₃Cl) = 50,5 г/моль.', `ν(CH₃Cl) = ${numStr(m)} / 50,5 = ${numStr(a)} моль → ν(C₂H₆) = ${numStr(a / 2)} моль.`, `m(теор.) = ${numStr(a / 2)} · 30 = ${numStr(a / 2 * 30)} г.`, `m(практ.) = ${numStr(a / 2 * 30)} · ${numStr(eta / 100)} = ${numStr(ans)} г.`] }; } },
+  { lv: 3, title: 'Алкан по объёму CO₂', make() { const n = 2 + rnd(4), f = ALK(n), x = pick([0.1, 0.2, 0.5]), m = r2(x * MW(f)), V = x * n * 22.4; return { kind: 'formula', f,
+    q: `При полном сгорании ${numStr(m)} г алкана образовалось ${numStr(V)} л CO₂ (н. у.). Установите формулу алкана.`,
+    hint: 'ν(алкана) = m / (14n + 2), ν(CO₂) = n · ν(алкана). Составьте уравнение с n.',
+    steps: [`ν(CO₂) = ${numStr(V)} / 22,4 = ${numStr(x * n)} моль.`, `ν(CO₂) = n · m / (14n + 2): ${numStr(x * n)} = n · ${numStr(m)} / (14n + 2).`, `${numStr(x * n)}·(14n + 2) = ${numStr(m)}·n → n = ${n}.`, `Формула: ${fstr(f)}.`] }; } },
+  { lv: 3, title: 'Метан из угля → CO₂ → щёлочь', make() {
+    const Vs = pick([1, 2]), nNa = Vs * 2.75, carb = Math.random() < .5;
+    const nCO2 = (carb ? pick([0.5, 1, 1.25]) : pick([3, 3.5, 4])) * Vs, VH2 = nCO2 * 2 * 22.4;
+    const salt = carb ? 'Na₂CO₃' : 'NaHCO₃', Ms = carb ? 106 : 84, nS = carb ? nCO2 : nNa, ans = nS * Ms;
+    return { kind: 'num', ans, unit: 'г',
+      q: `${numStr(VH2)} л водорода (н. у.) пропустили над углём при 500 °C в присутствии никеля. Полученный газ полностью сожгли, продукты горения пропустили через ${Vs} л 10 %-го раствора NaOH (ρ = 1,1 г/мл). Какая соль образовалась? В ответ запишите её массу, г.`,
+      hint: 'Сравните ν(NaOH) и ν(CO₂): если NaOH хотя бы вдвое больше — Na₂CO₃; если CO₂ не меньше NaOH — NaHCO₃.',
+      steps: ['C + 2H₂ → CH₄;  CH₄ + 2O₂ → CO₂ + 2H₂O.', `ν(H₂) = ${numStr(VH2)} / 22,4 = ${numStr(2 * nCO2)} моль → ν(CH₄) = ν(CO₂) = ${numStr(nCO2)} моль.`,
+        `m(р-ра) = ${Vs * 1000} · 1,1 = ${Vs * 1100} г; m(NaOH) = ${Vs * 110} г; ν(NaOH) = ${Vs * 110} / 40 = ${numStr(nNa)} моль.`,
+        carb ? `ν(NaOH) : ν(CO₂) = ${numStr(nNa)} : ${numStr(nCO2)} > 2 → щёлочь в избытке, средняя соль: 2NaOH + CO₂ → Na₂CO₃ + H₂O.` : `ν(CO₂) = ${numStr(nCO2)} ≥ ν(NaOH) = ${numStr(nNa)} → CO₂ в избытке, кислая соль: NaOH + CO₂ → NaHCO₃.`,
+        `ν(${salt}) = ${numStr(nS)} моль; m = ${numStr(nS)} · ${Ms} = ${numStr(ans)} г.`] }; } },
+  { lv: 3, title: 'Смесь этана и пропана, известковая вода', make() {
+    const x = pick([0.1, 0.2, 0.3]), y = pick([0.1, 0.2, 0.3]), V = (x + y) * 22.4, nc = 2 * x + 3 * y, ans = y * 22.4;
+    return { kind: 'num', ans, unit: 'л',
+      q: `Продукты полного сгорания ${numStr(V)} л (н. у.) смеси этана и пропана пропустили через избыток известковой воды, выпало ${numStr(nc * 100)} г осадка. Найдите объём пропана в смеси, л.`,
+      hint: 'Осадок — CaCO₃, ν(CaCO₃) = ν(CO₂). Этан даёт 2CO₂, пропан — 3CO₂. Составьте систему из двух уравнений.',
+      steps: ['C₂H₆ → 2CO₂;  C₃H₈ → 3CO₂;  CO₂ + Ca(OH)₂ → CaCO₃↓ + H₂O.', `ν(смеси) = ${numStr(V)} / 22,4 = ${numStr(x + y)} моль; ν(CO₂) = ν(CaCO₃) = ${numStr(nc * 100)} / 100 = ${numStr(nc)} моль.`,
+        `ν(C₂H₆) = a, ν(C₃H₈) = b:  a + b = ${numStr(x + y)};  2a + 3b = ${numStr(nc)}.`, `b = ${numStr(nc)} − 2 · ${numStr(x + y)} = ${numStr(y)} моль → V(C₃H₈) = ${numStr(y)} · 22,4 = ${numStr(ans)} л (этана ${numStr(x * 22.4)} л).`] }; } },
+];
 function parseFormula(s) {
-  const t = s.replace(/\s/g, '').replace(/[₀-₉]/g, d => SUBD.indexOf(d)).replace(/[сС]/g, 'C').replace(/[нН]/g, 'H').toUpperCase();
-  const m = t.match(/^C(\d*)H(\d+)$/); return m ? { c: +(m[1] || 1), h: +m[2] } : null;
+  const t = s.replace(/\s/g, '').replace(/[₀-₉]/g, d => SUBD.indexOf(d)).replace(/с/gi, 'c').replace(/н/gi, 'h');
+  const re = /(cl|br|c|h)(\d*)/gi, f = {}; let pos = 0, m;
+  while ((m = re.exec(t))) { if (m.index !== pos) return null; const e = { cl: 'Cl', br: 'Br', c: 'C', h: 'H' }[m[1].toLowerCase()]; f[e] = (f[e] || 0) + (m[2] ? +m[2] : 1); pos = re.lastIndex; }
+  return pos && pos === t.length ? f : null;
 }
-let tkType = 'any', tkCur = null, tkOk = 0, tkAll = 0, tkTried = false;
+const sameF = (a, b) => ['C', 'H', 'Cl', 'Br'].every(k => (a[k] || 0) === (b[k] || 0));
+const LVN = { 1: 'лёгкая', 2: 'средняя', 3: 'сложная' };
+let tkLevel = 1, tkCur = null, tkGen = null, tkOk = 0, tkAll = 0, tkTried = false, tkLastT = '';
 function tkNew() {
-  const k = tkType === 'any' ? pick(Object.keys(GEN)) : tkType;
-  tkCur = GEN[k](); tkTried = false;
+  let pool = GENS.filter(g => !tkLevel || g.lv === tkLevel);
+  if (pool.length > 1) pool = pool.filter(g => g.title !== tkLastT);
+  tkGen = pick(pool); tkLastT = tkGen.title; tkCur = tkGen.make(); tkTried = false;
+  $('#tkTag').textContent = `${LVN[tkGen.lv]} · ${tkGen.title}`;
   $('#tkQ').textContent = tkCur.q;
   $('#tkInput').value = ''; $('#tkInput').placeholder = tkCur.kind === 'formula' ? 'формула, например C5H12' : `число, ${tkCur.unit}`;
   $('#tkInput').inputMode = tkCur.kind === 'formula' ? 'text' : 'decimal';
@@ -905,18 +1025,19 @@ function tkNew() {
 function tkCheck() {
   const v = $('#tkInput').value.trim(); if (!v) return;
   let ok;
-  if (tkCur.kind === 'formula') { const f = parseFormula(v); if (!f) { $('#tkMsg').className = 'msg info'; $('#tkMsg').textContent = 'Введите формулу в виде C5H12 (можно латиницей без индексов).'; return; } ok = f.c === tkCur.n && f.h === 2 * tkCur.n + (tkCur.cyc ? 0 : 2); }
-  else { const x = parseFloat(v.replace(',', '.')); ok = Math.abs(x - tkCur.ans) <= Math.max(0.02 * tkCur.ans, 0.05); }
+  if (tkCur.kind === 'formula') { const f = parseFormula(v); if (!f) { $('#tkMsg').className = 'msg info'; $('#tkMsg').textContent = 'Введите формулу в виде C5H12 или C2H5Cl (латиницей, цифры без индексов).'; return; } ok = sameF(f, tkCur.f); }
+  else { const x = parseFloat(v.replace(',', '.')); if (isNaN(x)) { $('#tkMsg').className = 'msg info'; $('#tkMsg').textContent = 'Введите число.'; return; } ok = Math.abs(x - tkCur.ans) <= Math.max(0.02 * tkCur.ans, 0.05); }
   if (!tkTried) { tkAll++; if (ok) tkOk++; tkTried = true; }
   $('#tkMsg').className = 'msg ' + (ok ? 'ok' : 'no');
-  $('#tkMsg').innerHTML = ok ? 'Верно! ✿' : 'Пока неверно. Попробуйте ещё или откройте решение.';
+  $('#tkMsg').innerHTML = ok ? 'Верно! ✿' : 'Пока неверно. Попробуйте ещё, возьмите подсказку или откройте решение.';
   $('#tkScore').textContent = `верно ${tkOk} из ${tkAll}`;
 }
 $('#tkCheck').onclick = tkCheck;
 $('#tkInput').addEventListener('keydown', e => { if (e.key === 'Enter') tkCheck(); });
+$('#tkHint').onclick = () => { $('#tkMsg').className = 'msg info'; $('#tkMsg').innerHTML = '💡 ' + tkCur.hint; };
 $('#tkSol').onclick = () => { if (!tkTried) { tkAll++; tkTried = true; $('#tkScore').textContent = `верно ${tkOk} из ${tkAll}`; } $('#tkMsg').className = 'msg info'; $('#tkMsg').innerHTML = '<b>Решение</b><ol class="steps">' + tkCur.steps.map(s => `<li>${s}</li>`).join('') + '</ol>'; };
 $('#tkNext').onclick = tkNew;
-$$('#tkType button').forEach(b => b.onclick = () => { $$('#tkType button').forEach(x => x.classList.toggle('on', x === b)); tkType = b.dataset.t; tkNew(); });
+$$('#tkLevel button').forEach(b => b.onclick = () => { $$('#tkLevel button').forEach(x => x.classList.toggle('on', x === b)); tkLevel = +b.dataset.l; tkNew(); });
 
 /* ============================================================
    8. GAMES: matching pairs, true / false
@@ -1016,79 +1137,220 @@ $$('#tfBtns button').forEach(b => b.onclick = () => {
 });
 
 /* ============================================================
-   9. MINI-ENT
+   9. ENT-STYLE TEST
    ============================================================ */
+// single answer: [question, right, [wrong×3], explanation]
+const S1 = (t, q, r, w, ex = '') => ({ t, q, r, w, ex });
+const SINGLE = [
+  S1('cyc', 'Общая формула циклоалканов', 'CₙH₂ₙ', ['CₙH₂ₙ₊₂', 'CₙH₂ₙ₋₂', 'CₙH₂ₙ₋₆'], 'Кольцо «забирает» 2 атома H по сравнению с алканом.'),
+  S1('alk', 'Гомологическая разность', 'CH₂', ['CH₃', 'CH', 'C₂H₄'], 'Соседние гомологи различаются на одну группу CH₂.'),
+  S1('alk', 'Алкан состава C₅H₁₂ с четвертичным атомом углерода', '2,2-диметилпропан', ['2-метилбутан', 'пентан', '2,2-диметилбутан'], '2,2-диметилбутан — это C₆H₁₄.'),
+  S1('alk', 'Реагент в реакции Вюрца', 'металлический натрий', ['гидроксид натрия', 'хлор на свету', 'разбавленная HNO₃'], '2R–Hal + 2Na → R–R + 2NaHal.'),
+  S1('alk', 'Условия реакции Коновалова', 'разбавленная HNO₃, 140 °C', ['концентрированная HNO₃ и H₂SO₄', 'Cl₂, свет', 'Ni, 300 °C'], 'Смесь HNO₃ + H₂SO₄ — для нитрования бензола.'),
+  S1('alk', 'Катализатор изомеризации алканов', 'AlCl₃', ['Ni', 'Pt', 'H₂SO₄ (конц.)'], 'Ni и Pt — катализаторы гидрирования и дегидрирования.'),
+  S1('alk', 'Формула хлороформа', 'CHCl₃', ['CH₃Cl', 'CH₂Cl₂', 'CCl₄'], 'Хлороформ — трихлорметан.'),
+  S1('alk', 'Продукт дегидрирования этана', 'этен C₂H₄', ['этин C₂H₂', 'метан CH₄', 'бутан C₄H₁₀'], 'C₂H₆ → C₂H₄ + H₂.'),
+  S1('alk', 'Число σ-связей в молекуле пропана', '10', ['8', '11', '3'], '2 связи C–C + 8 связей C–H.'),
+  S1('cyc', 'Число σ-связей в молекуле циклопропана', '9', ['6', '8', '12'], '3 связи C–C + 6 связей C–H.'),
+  S1('alk', 'Масса 1 л метана (н. у.)', '0,71 г', ['1,43 г', '16 г', '0,36 г'], 'm = 16 / 22,4 ≈ 0,71 г.'),
+  S1('alk', 'Основной продукт монохлорирования 2-метилпропана на свету', '2-метил-2-хлорпропан', ['2-метил-1-хлорпропан', '1-хлорбутан', '2-хлорбутан'], 'Легче всего замещается H у третичного атома C.'),
+  S1('alk', 'Объём 2 моль метана (н. у.)', '44,8 л', ['22,4 л', '32 л', '11,2 л'], 'V = 2 · 22,4.'),
+  S1('alk', 'Основной компонент природного газа', 'метан', ['этан', 'пропан', 'бутан']),
+  S1('cyc', 'Первый член гомологического ряда циклоалканов', 'циклопропан', ['циклобутан', 'циклопентан', 'циклогексан']),
+  S1('cyc', 'Число атомов водорода в молекуле циклогексана', '12', ['14', '6', '10'], 'C₆H₁₂ — формула CₙH₂ₙ.'),
+  S1('alk', 'Изомер 2-метилбутана', 'пентан', ['бутан', '2-метилпентан', 'циклопентан'], 'Оба — C₅H₁₂.'),
+  S1('alk', 'Молярная масса гексана', '86 г/моль', ['84 г/моль', '72 г/моль', '100 г/моль'], 'C₆H₁₄: 14·6 + 2 = 86.'),
+  S1('alk', 'Алкан C₅H₁₂, который при бромировании и при нитровании по Коновалову даёт в основном третичные производные', '2-метилбутан', ['пентан', '2,2-диметилпропан', 'циклопентан'], 'Третичный атом C есть только в 2-метилбутане.'),
+  S1('alk', 'Основной продукт нитрования 2-метилпропана по Коновалову', '2-метил-2-нитропропан', ['2-метил-1-нитропропан', '1-нитробутан', 'нитрометан'], 'Нитрогруппа замещает H у третичного атома C.'),
+  S1('alk', 'Гексан из 1-бромпропана получают реакцией', 'Вюрца', ['Коновалова', 'гидрирования', 'крекинга'], '2CH₃CH₂CH₂Br + 2Na → C₆H₁₄ + 2NaBr.'),
+  S1('alk', 'Гексан из гексена-1 получают', 'гидрированием (H₂, Ni)', ['дегидрированием', 'изомеризацией', 'гидратацией'], 'CH₂=CH–C₄H₉ + H₂ → C₆H₁₄.'),
+  S1('alk', 'Сколько монохлорпроизводных образует 2,2,3-триметилпентан?', '5', ['3', '4', '6'], 'Разные положения: три CH₃ у C2 (одинаковые), C3, CH₃ у C3, C4, C5.'),
+  S1('alk', 'Какой галогеналкан нужен, чтобы по реакции Вюрца получить только 3,4-диметилгексан?', '2-бромбутан', ['1-бромбутан', '2-бромпропан', '1-бром-2-метилпропан'], 'Две «половинки» CH₃–CH₂–CH(CH₃)– соединяются по C, связанному с Br.'),
+  S1('alk', 'Число третичных атомов углерода в 2,3-диметилбутане', '2', ['1', '0', '4'], 'C2 и C3 связаны с тремя атомами C каждый.'),
+  S1('alk', 'При крекинге гексана может образоваться пара веществ', 'C₃H₈ и C₃H₆', ['C₃H₈ и C₃H₈', 'C₆H₁₂ и H₂', 'C₆H₆ и H₂'], 'Крекинг: алкан → алкан + алкен.'),
+];
+// context blocks: 5 questions each, [text, ok, explanation]
+const CTX = [
+  { t: 'alk', title: 'Природный газ', pic: 'tetra',
+    text: 'Природный газ на 90–98 % состоит из метана. В быту его сжигают в плитах и котлах: CH₄ + 2O₂ → CO₂ + 2H₂O + 890 кДж. Метан не имеет цвета и запаха, поэтому к бытовому газу добавляют пахучие вещества, чтобы утечку можно было заметить.',
+    qs: [
+      ['Сколько теплоты выделится при сгорании 11,2 л метана (н. у.)?', [['445 кДж', 1, '11,2 л = 0,5 моль; 0,5 · 890 = 445 кДж.'], ['890 кДж', 0], ['1780 кДж', 0], ['222,5 кДж', 0]]],
+      ['Объём кислорода (н. у.), необходимый для сжигания 5 л метана', [['10 л', 1, 'По уравнению O₂ в 2 раза больше.'], ['5 л', 0], ['15 л', 0], ['2,5 л', 0]]],
+      ['Где правильно установить датчик утечки бытового газа?', [['под потолком', 1, 'M(CH₄) = 16 < 29 — метан легче воздуха и поднимается вверх.'], ['у пола', 0], ['в подвале', 0], ['место не важно', 0]]],
+      ['Пространственное строение молекулы метана', [['тетраэдр', 1, 'sp³-гибридизация, угол 109°28′.'], ['плоский квадрат', 0], ['линейное', 0], ['плоский треугольник', 0]]],
+      ['Объём CO₂ (н. у.), который образуется при сгорании 2 моль метана', [['44,8 л', 1, 'ν(CO₂) = ν(CH₄) = 2 моль.'], ['22,4 л', 0], ['89,6 л', 0], ['11,2 л', 0]]],
+    ] },
+  { t: 'alk', title: 'Октановое число бензина', pic: { m: { c: 5, s: [[2, 'Me'], [2, 'Me'], [4, 'Me']] } },
+    text: 'Качество бензина оценивают октановым числом. Изооктану (его формула на рисунке) приписали октановое число 100, н-гептану — 0. Октановое число бензина равно процентному содержанию изооктана в такой смеси с н-гептаном, которая сгорает в двигателе так же, как этот бензин. Разветвлённые алканы повышают октановое число.',
+    qs: [
+      ['Молекулярная формула изооктана', [['C₈H₁₈', 1, '5 атомов C в цепи + 3 метила = 8.'], ['C₈H₁₆', 0], ['C₅H₁₂', 0], ['C₇H₁₆', 0]]],
+      ['Число третичных атомов углерода в молекуле изооктана', [['1', 1, 'Только C4 (группа CH) связан с тремя атомами C. C2 — четвертичный.'], ['2', 0], ['3', 0], ['0', 0]]],
+      ['Изооктан и н-октан являются', [['структурными изомерами', 1, 'Оба C₈H₁₈, строение разное.'], ['гомологами', 0], ['одним веществом', 0], ['цис-транс-изомерами', 0]]],
+      ['Процесс, с помощью которого из н-алканов получают разветвлённые', [['изомеризация', 1, 'Катализатор AlCl₃.'], ['крекинг', 0], ['гидрирование', 0], ['горение', 0]]],
+      ['Бензин АИ-92 ведёт себя в двигателе как смесь изооктана и н-гептана, в которой изооктана', [['92 %', 1, 'Октановое число = % изооктана.'], ['8 %', 0], ['50 %', 0], ['100 %', 0]]],
+    ] },
+  { t: 'cyc', title: 'Циклопропан в медицине', pic: 'strain',
+    text: 'С 1930-х годов циклопропан применяли для общего наркоза. Это бесцветный газ, который в смеси с воздухом взрывоопасен, — поэтому позже от него отказались. Из-за малого угла в кольце циклопропан по свойствам похож на алкены: он вступает в реакции присоединения с разрывом кольца.',
+    qs: [
+      ['Угол C–C–C в молекуле циклопропана', [['60°', 1, 'Атомы C образуют правильный треугольник.'], ['90°', 0], ['109°28′', 0], ['120°', 0]]],
+      ['Продукт взаимодействия циклопропана с HBr', [['1-бромпропан', 1, 'Кольцо раскрывается: H и Br — на концах цепи.'], ['2-бромпропан', 0], ['бромциклопропан', 0], ['1,3-дибромпропан', 0]]],
+      ['Межклассовый изомер циклопропана', [['пропен', 1, 'Оба C₃H₆.'], ['пропан', 0], ['циклобутан', 0], ['пропин', 0]]],
+      ['Объём воздуха (н. у., 21 % O₂) для полного сгорания 2 л циклопропана — примерно', [['42,9 л', 1, '2C₃H₆ + 9O₂ → 6CO₂ + 6H₂O; V(O₂) = 9 л; 9 / 0,21 ≈ 42,9 л.'], ['9 л', 0], ['18 л', 0], ['21,4 л', 0]]],
+      ['Массовая доля углерода в циклопропане', [['85,7 %', 1, '36 / 42 = 0,857. У всех CₙH₂ₙ одинаково!'], ['81,8 %', 0], ['75,0 %', 0], ['92,3 %', 0]]],
+    ] },
+  { t: 'alk', title: 'Хлорирование метана', pic: 'chainrx',
+    text: 'На свету метан реагирует с хлором, атомы водорода по очереди замещаются атомами хлора: CH₄ → CH₃Cl → CH₂Cl₂ → CHCl₃ → CCl₄. Хлороформ CHCl₃ раньше применяли для наркоза, а тетрахлорметан CCl₄ — как растворитель и для тушения пожаров.',
+    qs: [
+      ['Механизм реакции хлорирования метана', [['радикальное замещение', 1, 'Цепная реакция с участием радикалов Cl• и CH₃•.'], ['электрофильное присоединение', 0], ['нуклеофильное замещение', 0], ['ионный обмен', 0]]],
+      ['Частица, с которой начинается рост цепи', [['Cl•', 1, 'Образуется на свету: Cl₂ → 2Cl•.'], ['Cl⁻', 0], ['H⁺', 0], ['CH₃⁺', 0]]],
+      ['Название вещества CH₂Cl₂', [['дихлорметан', 1], ['хлорметан', 0], ['трихлорметан', 0], ['тетрахлорметан', 0]]],
+      ['Массовая доля хлора в хлороформе', [['89,1 %', 1, 'M(CHCl₃) = 119,5; 106,5 / 119,5 = 0,891.'], ['83,5 %', 0], ['70,3 %', 0], ['92,2 %', 0]]],
+      ['Объём хлора (н. у.), нужный для получения 1 моль CCl₄ из метана', [['89,6 л', 1, 'CH₄ + 4Cl₂ → CCl₄ + 4HCl; 4 · 22,4 = 89,6 л.'], ['22,4 л', 0], ['44,8 л', 0], ['67,2 л', 0]]],
+    ] },
+  { t: 'alk', title: 'Крекинг нефти', pic: { e: 'C₁₆H₃₄ →{t°} C₈H₁₈ + C₈H₁₆' },
+    text: 'Из нефти бензиновой фракции получается мало. Поэтому длинные молекулы тяжёлых фракций расщепляют при нагревании (термический крекинг) или с катализатором (каталитический крекинг). Например, из гексадекана образуются октан и октен.',
+    qs: [
+      ['Вещество C₈H₁₆ в этой реакции относится к', [['алкенам', 1, 'Продукты крекинга — алкан и алкен.'], ['алканам', 0], ['алкинам', 0], ['аренам', 0]]],
+      ['Какая связь разрывается при крекинге?', [['C–C', 1, 'Длинная цепь «разрезается».'], ['C–H', 0], ['C=C', 0], ['H–H', 0]]],
+      ['Чем можно отличить октан от октена?', [['бромной водой', 1, 'Октен обесцвечивает её, октан — нет.'], ['лакмусом', 0], ['водой', 0], ['фенолфталеином', 0]]],
+      ['Масса октана, которую можно получить из 452 г гексадекана', [['228 г', 1, 'M(C₁₆H₃₄) = 226; 2 моль → 2 моль C₈H₁₈ · 114 = 228 г.'], ['114 г', 0], ['226 г', 0], ['456 г', 0]]],
+      ['При крекинге бутана могут образоваться', [['CH₄ и C₃H₆', 1, 'Алкан + алкен.'], ['CH₄ и C₃H₈', 0, 'Не хватает атомов H: нужно 10.'], ['C₄H₈ и H₂', 0, 'Это дегидрирование.'], ['C₂H₆ и C₂H₆', 0]]],
+    ] },
+];
+// matching: rows [left, right]; extra — distractor options
+const MT = (t, q, rows, extra, pic) => ({ t, q, rows, extra, pic });
+const MATCH = [
+  MT('alk', 'Установите соответствие между названием вещества и его молекулярной формулой', [['2-метилбутан', 'C₅H₁₂'], ['метилциклопентан', 'C₆H₁₂']], ['C₅H₁₀', 'C₆H₁₄']),
+  MT('alk', 'Установите соответствие между реагентами и органическим продуктом реакции', [['CH₃COONa + NaOH (t°)', 'CH₄'], ['C₂H₅Cl + Na', 'C₄H₁₀']], ['C₂H₆', 'C₂H₄']),
+  MT('alk', 'Установите соответствие между превращением и типом реакции', [['C₆H₁₄ → C₆H₆ + 4H₂', 'дегидроциклизация'], ['бутан → 2-метилпропан', 'изомеризация']], ['крекинг', 'гидрирование']),
+  MT('alk', 'Установите соответствие между формулой и числом изомерных алканов этого состава', [['C₅H₁₂', '3'], ['C₆H₁₄', '5']], ['2', '9']),
+  MT('cyc', 'Установите соответствие между реагентами и продуктом', [['циклопропан + H₂ (Ni, t°)', 'пропан'], ['циклобутан + H₂ (Ni, t°)', 'бутан']], ['циклопентан', 'реакция не идёт']),
+  MT('cyc', 'Установите соответствие между веществом и углом C–C–C в его молекуле', [['циклопропан', '60°'], ['пропан', '109°28′']], ['90°', '120°']),
+  MT('alk', 'Установите соответствие между веществом и его молярной массой (г/моль)', [['пропан', '44'], ['циклогексан', '84']], ['42', '86']),
+  MT('alk', 'Установите соответствие между веществом и относительной плотностью его паров по водороду', [['этан', '15'], ['бутан', '29']], ['30', '58']),
+  MT('alk', 'Установите соответствие между атомом углерода в 2-метилбутане и его типом', [['C1', 'первичный'], ['C2', 'третичный']], ['вторичный', 'четвертичный'], { c: 4, s: [[2, 'Me']] }),
+  MT('alk', 'Установите соответствие между алканом и основным продуктом его монохлорирования на свету', [['пропан', '2-хлорпропан'], ['2-метилпропан', '2-метил-2-хлорпропан']], ['1-хлорпропан', '2-метил-1-хлорпропан']),
+  MT('alk', 'Установите соответствие между исходным веществом и продуктом дегидрирования', [['этан (Ni, t°)', 'этен'], ['циклогексан (Pt, t°)', 'бензол']], ['этин', 'гексан']),
+  MT('alk', 'Установите соответствие между алканом и числом его монохлорпроизводных', [['пентан', '3'], ['2-метилбутан', '4']], ['1', '2']),
+  MT('alk', 'Установите соответствие между алканом и числом его монохлорпроизводных', [['2,2-диметилпропан', '1'], ['2,2,3-триметилпентан', '5']], ['2', '3']),
+  MT('alk', 'Установите соответствие между превращением гексана и продуктами', [['крекинг', 'C₃H₈ + C₃H₆'], ['дегидроциклизация', 'C₆H₆ + 4H₂']], ['C₆H₁₂ + H₂', '2-метилпентан']),
+  MT('alk', 'Установите соответствие между превращением гексана и продуктом', [['дегидрирование', 'C₆H₁₂ + H₂'], ['изомеризация', '2-метилпентан']], ['C₃H₈ + C₃H₆', 'C₆H₆ + 4H₂']),
+  MT('alk', 'Установите соответствие между галогеналканом и продуктом реакции Вюрца (с Na)', [['бромэтан', 'бутан'], ['2-бромпропан', '2,3-диметилбутан']], ['гексан', '2-метилпентан']),
+  MT('alk', 'Установите соответствие между галогеналканом и продуктом реакции Вюрца (с Na)', [['1-бромбутан', 'октан'], ['2-бромбутан', '3,4-диметилгексан']], ['2,5-диметилгексан', '2-метилгептан']),
+];
+// multiple answers: 6 options, 1–3 correct
+const MULTI6 = [
+  W('alk', 'Выберите изомеры гексана C₆H₁₄', [['2-метилпентан', 1], ['2,3-диметилбутан', 1], ['3-метилпентан', 1], ['циклогексан', 0, 'C₆H₁₂'], ['2-метилгексан', 0, 'C₇H₁₆'], ['3-этилпентан', 0, 'C₇H₁₆']]),
+  W('alk', 'Выберите реакции, характерные для алканов', [['галогенирование', 1], ['крекинг', 1], ['нитрование', 1], ['гидрирование', 0, 'присоединять H₂ некуда'], ['гидратация', 0, 'присоединение воды — для алкенов'], ['полимеризация', 0, 'нет кратных связей']]),
+  W('alk', 'Выберите способы получения метана', [['Al₄C₃ + H₂O', 1], ['CH₃COONa + NaOH (сплавление)', 1], ['C + 2H₂ (Ni, t°)', 1], ['C₂H₅Cl + Na', 0, 'получится бутан'], ['CaC₂ + H₂O', 0, 'получится ацетилен'], ['C₂H₅COONa + NaOH', 0, 'получится этан']]),
+  W('cyc', 'Выберите циклоалканы, которые присоединяют водород с разрывом кольца', [['циклопропан', 1], ['циклобутан', 1], ['циклопентан', 0, 'устойчивое кольцо'], ['циклогексан', 0, '«кресло» — без напряжения'], ['метилциклогексан', 0, 'кольцо C₆ устойчиво'], ['этилциклопентан', 0, 'кольцо C₅ устойчиво']]),
+  W('alk', 'Выберите вещества, в которых все атомы углерода в sp³-гибридизации', [['метан', 1], ['циклогексан', 1], ['2-метилпропан', 1], ['этилен', 0, 'C=C — sp²'], ['бензол', 0, 'sp²'], ['ацетилен', 0, 'sp']]),
+  W('alk', 'Выберите верные утверждения о метане', [['легче воздуха', 1], ['главный компонент природного газа', 1], ['молекула — тетраэдр', 1], ['хорошо растворим в воде', 0, 'неполярный — не растворяется'], ['обесцвечивает бромную воду', 0, 'нет кратных связей'], ['жидкость при н. у.', 0, 'газ']]),
+  W('cyc', 'Выберите вещества, которые обесцвечивают бромную воду', [['циклопропан', 1], ['пропен', 1], ['пропан', 0], ['циклогексан', 0, 'устойчивое кольцо'], ['бутан', 0], ['циклопентан', 0]]),
+  W('cyc', 'Выберите межклассовые изомеры циклобутана', [['бутен-1', 1], ['бутен-2', 1], ['2-метилпропен', 1], ['бутан', 0, 'C₄H₁₀'], ['бутин-1', 0, 'C₄H₆'], ['метилциклопропан', 0, 'тот же класс — циклоалканы']]),
+  W('alk', 'Выберите вещество с четвертичным атомом углерода', [['2,2-диметилпропан', 1], ['2-метилбутан', 0], ['пентан', 0], ['2,3-диметилбутан', 0], ['3-метилпентан', 0], ['циклогексан', 0]]),
+  W('alk', 'Выберите продукты полного сгорания алканов', [['CO₂', 1], ['H₂O', 1], ['CO', 0, 'только при нехватке O₂'], ['C', 0], ['H₂', 0], ['CH₃OH', 0]]),
+  W('alk', 'Выберите алканы C₇H₁₆, главная цепь которых состоит из 5 атомов углерода', [['2,2-диметилпентан', 1], ['3-этилпентан', 1], ['2,4-диметилпентан', 1], ['2-метилгексан', 0, 'цепь из 6 C'], ['3-метилгексан', 0, 'цепь из 6 C'], ['2,2,3-триметилбутан', 0, 'цепь из 4 C']]),
+  W('alk', 'Выберите алканы, которые дают только одно монохлорпроизводное', [['метан', 1], ['этан', 1], ['2,2-диметилпропан', 1, 'все 12 атомов H равноценны'], ['пропан', 0, '1- и 2-хлорпропан'], ['бутан', 0], ['2-метилпропан', 0]]),
+  W('alk', 'Выберите изомеры C₆H₁₄, в молекулах которых есть третичный атом углерода', [['2-метилпентан', 1], ['3-метилпентан', 1], ['2,3-диметилбутан', 1], ['гексан', 0], ['2,2-диметилбутан', 0, 'там четвертичный, а не третичный'], ['циклогексан', 0, 'не C₆H₁₄']]),
+];
+const SECS = { one: 'Один правильный ответ из четырёх', ctx: 'Задание на основе контекста · один ответ', match: 'Установите соответствие', multi: 'Один или несколько правильных ответов (не более трёх)' };
 let ent = null, entTimer = null;
-function entBuild() {
-  const Q = [];
-  shuffle(WHY).slice(0, 8).forEach(w => Q.push({ type: 'one', t: w.t, q: w.q, opts: shuffle(w.opts).map(o => ({ text: o[0], ok: !!o[1], ex: o[2] })) }));
-  shuffle(MULTI).slice(0, 4).forEach(w => Q.push({ type: 'multi', t: w.t, q: w.q, opts: shuffle(w.opts).map(o => ({ text: o[0], ok: !!o[1], ex: o[2] || '' })) }));
-  shuffle(NAMES).slice(0, 4).forEach(n => {
-    const ds = distractors(n, 3).map(d => d.name);
-    Q.push({ type: 'one', t: n.t === 'cyc' ? 'cyc' : 'alk', q: 'Назовите вещество по ИЮПАК:', pic: n.m, opts: shuffle([n.name, ...ds]).map(x => ({ text: x, ok: x === n.name, ex: x === n.name ? (n.hint || '') : '' })) });
-  });
-  for (let i = 0; i < 4; i++) {
-    const g = GEN[pick(['M', 'D', 'w', 'O2'])]();
-    let right, wrong;
-    if (g.kind === 'formula') {
-      const h = n => 2 * n + (g.cyc ? 0 : 2);
-      right = fmt(g.n, h(g.n)); wrong = [fmt(g.n + 1, h(g.n + 1)), fmt(Math.max(1, g.n - 1), h(Math.max(1, g.n - 1))), fmt(g.n, g.cyc ? h(g.n) + 2 : h(g.n) - 2)];
-    } else {
-      right = numStr(g.ans) + ' ' + g.unit; wrong = [g.ans * 2, g.ans / 2, g.ans * 1.5].map(x => numStr(x) + ' ' + g.unit);
-    }
-    wrong = [...new Set(wrong)].filter(x => x !== right).slice(0, 3);
-    Q.push({ type: 'one', t: 'calc', q: g.q, opts: shuffle([right, ...wrong]).map(x => ({ text: x, ok: x === right, ex: '' })), sol: g.steps });
-  }
-  return { Q: shuffle(Q), i: 0, ans: Q.map(() => new Set()), t0: Date.now(), limit: 25 * 60 };
+function calcMCQ() {
+  const g = pick(GENS.filter(x => x.lv < 3 || Math.random() < .5)).make();
+  let right, wrong;
+  if (g.kind === 'formula') {
+    const f = g.f; right = fstr(f);
+    wrong = [{ ...f, C: f.C + 1, H: f.H + 2 }, { ...f, C: Math.max(1, f.C - 1), H: Math.max(2, f.H - 2) }, { ...f, H: f.H - 2 }, { ...f, H: f.H + 2 }].map(fstr);
+  } else if (g.unit === '%') {
+    right = g.ans + ' %'; wrong = [100 - g.ans, g.ans + 10, g.ans - 10, g.ans + 15].filter(x => x > 0 && x < 100).map(x => x + ' %');
+  } else { right = numStr(g.ans) + ' ' + g.unit; wrong = [g.ans * 2, g.ans / 2, g.ans * 1.5, g.ans * 3].map(x => numStr(x) + ' ' + g.unit); }
+  wrong = [...new Set(wrong)].filter(x => x !== right).slice(0, 3);
+  return { type: 'one', sec: 'one', t: 'calc', q: g.q, opts: shuffle([right, ...wrong]).map(x => ({ text: x, ok: x === right, ex: '' })), sol: g.steps };
 }
+function entBuild(full) {
+  const one = [], N = full ? { s: 10, why: 6, nm: 4, calc: 5, match: 5, multi: 5 } : { s: 4, why: 3, nm: 1, calc: 2, match: 2, multi: 3 };
+  shuffle(SINGLE).slice(0, N.s).forEach(s => one.push({ type: 'one', sec: 'one', t: s.t, q: s.q, opts: shuffle([[s.r, 1, s.ex], ...s.w.map(w => [w, 0])]).map(o => ({ text: o[0], ok: !!o[1], ex: o[2] || '' })) }));
+  shuffle(WHY).slice(0, N.why).forEach(w => one.push({ type: 'one', sec: 'one', t: w.t, q: w.q, opts: shuffle(w.opts).map(o => ({ text: o[0], ok: !!o[1], ex: o[2] })) }));
+  shuffle(NAMES).slice(0, N.nm).forEach(n => {
+    const ds = distractors(n, 3).map(d => d.name);
+    one.push({ type: 'one', sec: 'one', t: n.t === 'cyc' ? 'cyc' : 'alk', q: 'Назовите вещество по международной номенклатуре:', pic: { m: n.m }, opts: shuffle([n.name, ...ds]).map(x => ({ text: x, ok: x === n.name, ex: x === n.name ? (n.hint || '') : '' })) });
+  });
+  for (let i = 0; i < N.calc; i++) one.push(calcMCQ());
+  const c = pick(CTX);
+  const ctx = c.qs.map(([q, o]) => ({ type: 'one', sec: 'ctx', t: c.t, ctx: c, q, opts: shuffle(o).map(x => ({ text: x[0], ok: !!x[1], ex: x[2] || '' })) }));
+  const match = shuffle(MATCH).slice(0, N.match).map(m => ({ type: 'match', sec: 'match', t: m.t, q: m.q, pic: m.pic ? { m: m.pic } : null, rows: m.rows, choices: shuffle([...m.rows.map(r => r[1]), ...m.extra]) }));
+  const multi = shuffle(MULTI6).slice(0, N.multi).map(w => ({ type: 'multi', sec: 'multi', t: w.t, q: w.q, opts: shuffle(w.opts).map(o => ({ text: o[0], ok: !!o[1], ex: o[2] || '' })) }));
+  const Q = [...shuffle(one), ...ctx, ...match, ...multi];
+  return { Q, i: 0, ans: Q.map(q => q.type === 'match' ? q.rows.map(() => -1) : new Set()), t0: Date.now(), limit: (full ? 80 : 40) * 60, full };
+}
+const hasAns = (q, a) => q.type === 'match' ? a.some(x => x >= 0) : a.size > 0;
+function ctxHTML(c) { return `<div class="ctx"><div class="ctx-h">ДОПОЛНИТЕЛЬНЫЙ МАТЕРИАЛ К ЗАДАНИЮ · ${c.title}</div>${c.text}${visHTML(c.pic)}</div>`; }
 function entShowQ() {
   const q = ent.Q[ent.i], a = ent.ans[ent.i];
   $('#entNum').textContent = `Задание ${ent.i + 1} из ${ent.Q.length}`;
-  $('#entBar').style.width = ((ent.i + 1) / ent.Q.length * 100) + '%';
-  $('#entQ').innerHTML = (q.type === 'multi' ? '<div class="multi-note">Несколько верных ответов</div>' : '') + `<div class="qtext">${q.q}</div>` + (q.pic ? `<div class="molbox">${molSVG(q.pic)}</div>` : '') +
-    `<div class="opts">${q.opts.map((o, k) => `<button class="opt${a.has(k) ? ' sel' : ''}" data-k="${k}">${q.type === 'multi' ? (a.has(k) ? '☑ ' : '☐ ') : ''}${o.text}</button>`).join('')}</div>`;
-  $$('#entQ .opt').forEach(b => b.onclick = () => { const k = +b.dataset.k; if (q.type === 'multi') { a.has(k) ? a.delete(k) : a.add(k); } else { a.clear(); a.add(k); } entShowQ(); });
+  let prev = null;
+  $('#entNav').innerHTML = ent.Q.map((x, k) => { const gap = prev && prev !== x.sec ? '<i></i>' : ''; prev = x.sec; return `${gap}<button data-k="${k}" class="${hasAns(x, ent.ans[k]) ? 'has' : ''}${k === ent.i ? ' cur' : ''}">${k + 1}</button>`; }).join('');
+  $$('#entNav button').forEach(b => b.onclick = () => { ent.i = +b.dataset.k; entShowQ(); });
+  $('#entSec').textContent = SECS[q.sec];
+  let body = (q.ctx ? ctxHTML(q.ctx) : '') + `<div class="qtext">${q.q}</div>` + (q.pic ? visHTML(q.pic) : '');
+  if (q.type === 'match') {
+    body += `<table class="mtab">${q.rows.map((r, k) => `<tr><td>${'ABCD'[k]}) ${r[0]}</td><td><select data-k="${k}"><option value="-1">— выберите —</option>${q.choices.map((c, j) => `<option value="${j}"${a[k] === j ? ' selected' : ''}>${c}</option>`).join('')}</select></td></tr>`).join('')}</table>`;
+  } else {
+    body += `<div class="opts">${q.opts.map((o, k) => `<button class="opt${a.has(k) ? ' sel' : ''}" data-k="${k}">${q.type === 'multi' ? (a.has(k) ? '☑ ' : '☐ ') : ''}${'ABCDEF'[k]}) ${o.text}</button>`).join('')}</div>`;
+  }
+  $('#entQ').innerHTML = body;
+  if (q.type === 'match') $$('#entQ select').forEach(s => s.onchange = () => { a[+s.dataset.k] = +s.value; entShowQ(); });
+  else $$('#entQ .opt').forEach(b => b.onclick = () => { const k = +b.dataset.k; if (q.type === 'multi') { a.has(k) ? a.delete(k) : a.add(k); } else { a.clear(); a.add(k); } entShowQ(); });
   $('#entPrev').disabled = ent.i === 0;
   $('#entNext').textContent = ent.i === ent.Q.length - 1 ? 'К началу ↺' : 'Дальше →';
 }
 function entScore(q, a) {
   if (q.type === 'one') return { got: [...a].some(k => q.opts[k].ok) ? 1 : 0, max: 1 };
-  const errs = q.opts.reduce((e, o, k) => e + (o.ok !== a.has(k) ? 1 : 0), 0);
+  let errs;
+  if (q.type === 'match') errs = q.rows.reduce((e, r, k) => e + (a[k] >= 0 && q.choices[a[k]] === r[1] ? 0 : 1), 0);
+  else errs = q.opts.reduce((e, o, k) => e + (o.ok !== a.has(k) ? 1 : 0), 0);
   return { got: errs === 0 ? 2 : errs === 1 ? 1 : 0, max: 2 };
+}
+function reviewHTML(q, a, n) {
+  let h = `<div class="card" style="background:#fff"><span class="tag">№ ${n} · ${SECS[q.sec]}</span>` + (q.ctx ? `<div class="muted" style="margin-bottom:4px">Контекст: ${q.ctx.title}</div>` : '') + `<div class="qtext" style="font-size:15.5px">${q.q}</div>` + (q.pic ? visHTML(q.pic) : '');
+  if (q.type === 'match') h += `<table class="mtab">${q.rows.map((r, k) => { const mine = a[k] >= 0 ? q.choices[a[k]] : '—', ok = mine === r[1]; return `<tr><td>${'ABCD'[k]}) ${r[0]}</td><td class="${ok ? 'good' : 'bad'}">${ok ? '✓ ' + r[1] : `ваш ответ: ${mine}<br>верно: <b>${r[1]}</b>`}</td></tr>`; }).join('')}</table>`;
+  else h += `<div class="opts">${q.opts.map((o, k) => `<div class="opt ${o.ok ? 'good' : a.has(k) ? 'bad' : ''}" style="cursor:default">${o.text}${(o.ok || a.has(k)) && o.ex ? `<span class="ex">${o.ex}</span>` : ''}</div>`).join('')}</div>`;
+  if (q.sol) h += `<ol class="steps muted">${q.sol.map(s => `<li>${s}</li>`).join('')}</ol>`;
+  return h + '</div>';
 }
 function entFinish() {
   clearInterval(entTimer);
-  const TOP = { alk: 'Алканы', cyc: 'Циклоалканы', calc: 'Задачи' };
-  let got = 0, max = 0; const by = {};
-  const wrong = [];
-  ent.Q.forEach((q, i) => { const s = entScore(q, ent.ans[i]); got += s.got; max += s.max; const b = by[q.t] = by[q.t] || { got: 0, max: 0 }; b.got += s.got; b.max += s.max; if (s.got < s.max) wrong.push([q, ent.ans[i]]); });
+  let got = 0, max = 0; const by = {}, wrong = [];
+  ent.Q.forEach((q, i) => { const s = entScore(q, ent.ans[i]); got += s.got; max += s.max; const b = by[q.sec] = by[q.sec] || { got: 0, max: 0 }; b.got += s.got; b.max += s.max; if (s.got < s.max) wrong.push([q, ent.ans[i], i + 1]); });
   const mins = Math.round((Date.now() - ent.t0) / 60000);
   store.set('ent_last', { got, max, date: new Date().toLocaleDateString('ru-RU') });
   $('#entRun').style.display = 'none';
   const d = $('#entDone'); d.style.display = '';
+  const SN = { one: 'Один ответ', ctx: 'Контекст', match: 'Соответствие', multi: 'Несколько ответов' };
   d.innerHTML = `<h2>Результат: ${got} из ${max} баллов</h2><p class="muted">Время: ${mins} мин.</p>
-    <div class="ent-res">${Object.entries(by).map(([k, v]) => `<div>${TOP[k]}<b>${v.got} / ${v.max}</b></div>`).join('')}</div>
+    <div class="ent-res">${['one', 'ctx', 'match', 'multi'].filter(k => by[k]).map(k => `<div>${SN[k]}<b>${by[k].got} / ${by[k].max}</b></div>`).join('')}</div>
     ${wrong.length ? '<h2 style="font-size:16px">Разбор ошибок</h2>' : '<div class="msg ok">Без ошибок! ✿</div>'}
-    ${wrong.map(([q, a]) => `<div class="card" style="background:#fff"><div class="qtext" style="font-size:15.5px">${q.q}</div>${q.pic ? `<div class="molbox">${molSVG(q.pic, .8)}</div>` : ''}
-      <div class="opts">${q.opts.map((o, k) => `<div class="opt ${o.ok ? 'good' : a.has(k) ? 'bad' : ''}" style="cursor:default">${o.text}${(o.ok || a.has(k)) && o.ex ? `<span class="ex">${o.ex}</span>` : ''}</div>`).join('')}</div>
-      ${q.sol ? `<ol class="steps muted">${q.sol.map(s => `<li>${s}</li>`).join('')}</ol>` : ''}</div>`).join('')}
-    <button class="btn pri" id="entAgain">Новый вариант</button>`;
-  $('#entAgain').onclick = entGo;
+    ${wrong.map(([q, a, n]) => reviewHTML(q, a, n)).join('')}
+    <div class="row"><button class="btn pri" id="entAgain">Новый вариант</button><button class="btn" id="entMenu">К выбору варианта</button></div>`;
+  $('#entAgain').onclick = () => entGo(ent.full);
+  $('#entMenu').onclick = () => { d.style.display = 'none'; $('#entStart').style.display = ''; };
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-function entGo() {
-  ent = entBuild();
+function entGo(full) {
+  ent = entBuild(full);
   $('#entStart').style.display = 'none'; $('#entDone').style.display = 'none'; $('#entRun').style.display = '';
   entShowQ();
   clearInterval(entTimer);
   entTimer = setInterval(() => { const left = ent.limit - Math.floor((Date.now() - ent.t0) / 1000); $('#entTime').textContent = tfmt(Math.max(0, left)); if (left <= 0) entFinish(); }, 1000);
   $('#entTime').textContent = tfmt(ent.limit);
 }
-$('#entGo').onclick = entGo;
+$('#entFull').onclick = () => entGo(true);
+$('#entShort').onclick = () => entGo(false);
 $('#entPrev').onclick = () => { if (ent.i > 0) { ent.i--; entShowQ(); } };
 $('#entNext').onclick = () => { ent.i = (ent.i + 1) % ent.Q.length; entShowQ(); };
 $('#entFinish').onclick = () => {
-  const empty = ent.ans.filter(a => !a.size).length;
+  const empty = ent.Q.filter((q, k) => !hasAns(q, ent.ans[k])).length;
   if (empty && !$('#entFinish').dataset.sure) { $('#entFinish').dataset.sure = '1'; $('#entFinish').textContent = `Без ответа: ${empty}. Точно завершить?`; setTimeout(() => { delete $('#entFinish').dataset.sure; $('#entFinish').textContent = 'Завершить'; }, 4000); return; }
   delete $('#entFinish').dataset.sure; $('#entFinish').textContent = 'Завершить';
   entFinish();
@@ -1111,7 +1373,7 @@ $$('.tab').forEach(t => t.onclick = () => openTab(t.dataset.p));
 const h = location.hash.slice(1);
 openTab(INIT[h] ? h : 'cards');
 window.addEventListener('hashchange', () => { const k = location.hash.slice(1); if (INIT[k]) openTab(k); });
-window.Trainer = { NAMES, CARDS, WHY, parseName, nameFeedback, GEN, openTab, visHTML };
+window.Trainer = { NAMES, CARDS, WHY, parseName, nameFeedback, GENS, parseFormula, openTab, visHTML, entBuild, MATCH, SINGLE, CTX, MULTI6 };
 })();
 </script>
 </body>
