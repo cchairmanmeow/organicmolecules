@@ -94,7 +94,7 @@ a.btn{color:inherit;text-decoration:none;display:inline-block}
   </svg>
   <div>
     <h1>Органическая химия</h1>
-    <p>Тренажёр к ЕНТ · выберите раздел и тему · <a href="https://cchairmanmeow.github.io/organicmolecules/">конструктор молекул</a></p>
+    <p>Тренажёр к ЕНТ · выберите раздел и тему · <a href="https://cchairmanmeow.github.io/organicmolecules/shpargalka.html">шпаргалка</a> · <a href="https://cchairmanmeow.github.io/organicmolecules/reakcii.html">реакции</a> · <a href="https://cchairmanmeow.github.io/organicmolecules/">конструктор</a></p>
   </div>
 </header>
 
@@ -352,7 +352,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('org1.' + k); return v ? JSON.parse(v) : d; } catch (_) { return d; } },
   set(k, v) { try { localStorage.setItem('org1.' + k, JSON.stringify(v)); } catch (_) {} },
 };
-const eqHTML = s => s.replace(/→\{([^}]*)\}/g, '<span class="arr"><small>$1</small><b>→</b></span>').replace(/→(?!<)/g, '<span class="arr"><small>&nbsp;</small><b>→</b></span>');
+const eqHTML = s => s.replace(/⇄\{([^}]*)\}/g, '<span class="arr"><small>$1</small><b>⇄</b></span>').replace(/→\{([^}]*)\}/g, '<span class="arr"><small>$1</small><b>→</b></span>').replace(/→(?!<)/g, '<span class="arr"><small>&nbsp;</small><b>→</b></span>');
 const ROOT = ['', 'мет', 'эт', 'проп', 'бут', 'пент', 'гекс', 'гепт', 'окт', 'нон', 'дек'];
 const r2 = x => Math.round(x * 100) / 100;
 const numStr = x => String(r2(x)).replace('.', ',');
@@ -1154,7 +1154,7 @@ add('cyc', 'gens', classGens('cyc'));
 
 /* ===== HYDROCARBONS: alkenes, dienes, alkynes, arenes (+ extras for alkanes/cycloalkanes) ===== */
 Object.assign(ILL, {
-  pi: `<svg viewBox="0 0 280 150" width="280" height="150">
+  pi: `<svg viewBox="0 0 310 150" width="310" height="150">
     <ellipse cx="95" cy="45" rx="16" ry="34" fill="#f8cfdc" opacity=".8"/><ellipse cx="95" cy="105" rx="16" ry="34" fill="#cfdcf0" opacity=".8"/>
     <ellipse cx="185" cy="45" rx="16" ry="34" fill="#f8cfdc" opacity=".8"/><ellipse cx="185" cy="105" rx="16" ry="34" fill="#cfdcf0" opacity=".8"/>
     <path d="M95 22 Q140 2 185 22" fill="none" stroke="#d488a8" stroke-width="2.5" stroke-dasharray="5 4"/><path d="M95 128 Q140 148 185 128" fill="none" stroke="#7f9fd6" stroke-width="2.5" stroke-dasharray="5 4"/>
@@ -1548,6 +1548,659 @@ add('cyc', 'ctx', [{ title: 'Углеводород C₆H₁₂', pic: { e: 'А 
     ['К какому классу относится В?', [['алкены', 1], ['алканы', 0], ['арены', 0], ['алкины', 0]]],
     ['Наиболее устойчивая конформация молекулы А', [['кресло', 1], ['ванна', 0], ['плоский шестиугольник', 0], ['тетраэдр', 0]]]] }]);
 
+/* ===== OXYGEN-CONTAINING: calculation generators ===== */
+const RAD = n => n === 0 ? 'H' : n === 1 ? 'CH₃' : `C${sub(n)}H${sub(2 * n + 1)}`;
+const OX = {
+  ol: { f: n => ({ C: n, H: 2 * n + 2, O: 1 }), lab: n => RAD(n) + 'OH', gen: 'CₙH₂ₙ₊₁OH', ml: 'M = 14n + 18', word: 'предельного одноатомного спирта' },
+  ald: { f: n => ({ C: n, H: 2 * n, O: 1 }), lab: n => n === 1 ? 'HCHO' : RAD(n - 1) + 'CHO', gen: 'CₙH₂ₙO', ml: 'M = 14n + 16', word: 'предельного альдегида' },
+  acid: { f: n => ({ C: n, H: 2 * n, O: 2 }), lab: n => n === 1 ? 'HCOOH' : RAD(n - 1) + 'COOH', gen: 'CₙH₂ₙO₂', ml: 'M = 14n + 32', word: 'предельной одноосновной карбоновой кислоты' },
+};
+const oM = (c, n) => MW(OX[c].f(n));
+const burnO = f => f.C + f.H / 4 - (f.O || 0) / 2;
+const burnEqO = (lab, f) => `${lab} + ${coef(burnO(f))}O₂ → ${f.C === 1 ? '' : f.C}CO₂ + ${coef(f.H / 2) === '1' ? '' : coef(f.H / 2)}H₂O`;
+const pk = a => a[rnd(a.length)];
+const nn = (lo, hi) => lo + rnd(hi - lo + 1);
+const ETA = () => pk([60, 70, 75, 80, 85, 90]);
+const XX = () => pk([0.1, 0.2, 0.25, 0.5]);
+function fByM(c, lo, hi, what) { return G(1, `Формула ${what} по молярной массе`, () => { const n = nn(lo, hi), f = OX[c].f(n), M = MW(f), air = Math.random() < .4, D = air ? r2(M / 29) : M / 2;
+  const q = Math.random() < .5 ? `Молярная масса ${OX[c].word} равна ${M} г/моль. Установите его молекулярную формулу.` : `Относительная плотность паров ${OX[c].word} по ${air ? 'воздуху' : 'водороду'} равна ${numStr(D)}. Установите его молекулярную формулу.`;
+  return { kind: 'formula', f, q, hint: `Общая формула ${OX[c].gen}, поэтому ${OX[c].ml}.`, steps: [q.includes('плотность') ? `M = ${air ? 29 : 2} · ${numStr(D)} ≈ ${M} г/моль.` : `M = ${M} г/моль.`, `${OX[c].ml.slice(4)} = ${M} ⇒ n = ${n}.`, `Формула: ${fstr(f)} (${OX[c].lab(n)}).`] }; }); }
+
+/* ---------- alcohols ---------- */
+add('ol', 'gens', [
+  fByM('ol', 1, 5, 'спирта'),
+  G(1, 'Спирт и натрий', () => { const n = nn(1, 4), x = XX(), m = x * oM('ol', n), L = OX.ol.lab(n);
+    return { kind: 'num', ans: x / 2 * 22.4, unit: 'л', q: `Какой объём водорода (н. у.) выделится при действии избытка натрия на ${numStr(m)} г ${L}?`, hint: '2ROH + 2Na → 2RONa + H₂: из 2 моль спирта — 1 моль H₂.', steps: [`2${L} + 2Na → 2${RAD(n)}ONa + H₂↑.`, `ν(спирта) = ${numStr(m)} / ${oM('ol', n)} = ${numStr(x)} моль ⇒ ν(H₂) = ${numStr(x / 2)} моль.`, `V(H₂) = ${numStr(x / 2)} · 22,4 = ${numStr(x / 2 * 22.4)} л.`] }; }),
+  G(1, 'Кислород для горения спирта', () => { const n = nn(1, 4), f = OX.ol.f(n), x = XX(), m = x * MW(f), k = burnO(f), L = OX.ol.lab(n);
+    return { kind: 'num', ans: x * k * 22.4, unit: 'л', q: `Какой объём кислорода (н. у.) нужен для полного сгорания ${numStr(m)} г ${L}?`, hint: 'Составьте уравнение горения: продукты — CO₂ и H₂O. Кислород самого спирта уменьшает расход O₂.', steps: [burnEqO(L, f) + '.', `ν(спирта) = ${numStr(m)} / ${MW(f)} = ${numStr(x)} моль ⇒ ν(O₂) = ${numStr(x)} · ${coef(k)} = ${numStr(x * k)} моль.`, `V(O₂) = ${numStr(x * k)} · 22,4 = ${numStr(x * k * 22.4)} л.`] }; }),
+  G(1, 'Этанол из этилена', () => { const V = pk([2.24, 5.6, 11.2, 22.4, 44.8]), x = V / 22.4;
+    return { kind: 'num', ans: x * 46, unit: 'г', q: `Какую массу этанола можно получить гидратацией ${numStr(V)} л этилена (н. у.)?`, hint: 'C₂H₄ + H₂O → C₂H₅OH (1 : 1).', steps: ['C₂H₄ + H₂O →{H⁺, t°, p} C₂H₅OH.', `ν(C₂H₄) = ${numStr(V)} / 22,4 = ${numStr(x)} моль = ν(C₂H₅OH).`, `m = ${numStr(x)} · 46 = ${numStr(x * 46)} г.`] }; }),
+  G(2, 'Формула спирта по реакции с натрием', () => { const n = nn(1, 5), x = pk([0.1, 0.2, 0.4]), m = r2(x * oM('ol', n)), f = OX.ol.f(n);
+    return { kind: 'formula', f, q: `При действии избытка натрия на ${numStr(m)} г предельного одноатомного спирта выделилось ${numStr(x / 2 * 22.4)} л водорода (н. у.). Установите молекулярную формулу спирта.`, hint: 'ν(спирта) = 2 · ν(H₂); M = m / ν; затем 14n + 18 = M.', steps: ['2CₙH₂ₙ₊₁OH + 2Na → 2CₙH₂ₙ₊₁ONa + H₂.', `ν(H₂) = ${numStr(x / 2 * 22.4)} / 22,4 = ${numStr(x / 2)} моль ⇒ ν(спирта) = ${numStr(x)} моль.`, `M = ${numStr(m)} / ${numStr(x)} = ${MW(f)} г/моль; 14n + 18 = ${MW(f)} ⇒ n = ${n}.`, `Формула: ${fstr(f)} (${OX.ol.lab(n)}).`] }; }),
+  G(2, 'Формула спирта по массовой доле кислорода', () => { const n = nn(1, 5), f = OX.ol.f(n), w = Math.round(1600 / MW(f) * 10) / 10;
+    return { kind: 'formula', f, q: `Массовая доля кислорода в предельном одноатомном спирте равна ${numStr(w)} %. Установите формулу спирта.`, hint: 'В молекуле один атом O: ω(O) = 16 / M ⇒ M = 16 / ω.', steps: [`M = 16 / ${numStr(w / 100)} ≈ ${MW(f)} г/моль.`, `14n + 18 = ${MW(f)} ⇒ n = ${n}.`, `Формула: ${fstr(f)}.`] }; }),
+  G(2, 'Дегидратация спирта: выход', () => { const n = nn(2, 4), x = XX(), m = x * oM('ol', n), eta = ETA(), V = x * 22.4 * eta / 100, L = OX.ol.lab(n), E = `C${sub(n)}H${sub(2 * n)}`;
+    return { kind: 'num', ans: eta, unit: '%', q: `При нагревании ${numStr(m)} г ${L} с концентрированной серной кислотой получили ${numStr(V)} л алкена (н. у.). Найдите выход алкена, %.`, hint: 'Внутримолекулярная дегидратация: из 1 моль спирта — 1 моль алкена.', steps: [`${L} →{H₂SO₄ (конц.), t > 140 °C} ${E} + H₂O.`, `ν(спирта) = ${numStr(m)} / ${oM('ol', n)} = ${numStr(x)} моль ⇒ V(теор.) = ${numStr(x * 22.4)} л.`, `η = ${numStr(V)} / ${numStr(x * 22.4)} · 100 % = ${eta} %.`] }; }),
+  G(2, 'Окисление спирта оксидом меди(II)', () => { const n = nn(1, 3), x = XX(), m = x * oM('ol', n), eta = ETA(), A = oM('ald', n), ans = x * A * eta / 100;
+    return { kind: 'num', ans, unit: 'г', q: `Какая масса альдегида получится при окислении ${numStr(m)} г ${OX.ol.lab(n)} оксидом меди(II), если выход ${eta} %?`, hint: 'RCH₂OH + CuO → RCHO + Cu + H₂O (1 : 1).', steps: [`${OX.ol.lab(n)} + CuO →{t°} ${OX.ald.lab(n)} + Cu + H₂O.`, `ν = ${numStr(m)} / ${oM('ol', n)} = ${numStr(x)} моль = ν(альдегида) теор.`, `m = ${numStr(x)} · ${A} · ${numStr(eta / 100)} = ${numStr(ans)} г.`] }; }),
+  G(2, 'Многоатомные спирты и натрий', () => { const gl = Math.random() < .5, x = pk([0.1, 0.2, 0.4]), M = gl ? 92 : 62, k = gl ? 1.5 : 1;
+    return { kind: 'num', ans: x * k * 22.4, unit: 'л', q: `Какой объём водорода (н. у.) выделится при действии избытка натрия на ${numStr(x * M)} г ${gl ? 'глицерина' : 'этиленгликоля'}?`, hint: gl ? 'В глицерине три группы OH: 2 моль глицерина дают 3 моль H₂.' : 'В этиленгликоле две группы OH: 1 моль даёт 1 моль H₂.', steps: [gl ? '2C₃H₅(OH)₃ + 6Na → 2C₃H₅(ONa)₃ + 3H₂↑.' : 'C₂H₄(OH)₂ + 2Na → C₂H₄(ONa)₂ + H₂↑.', `ν = ${numStr(x * M)} / ${M} = ${numStr(x)} моль ⇒ ν(H₂) = ${numStr(x * k)} моль.`, `V = ${numStr(x * k)} · 22,4 = ${numStr(x * k * 22.4)} л.`] }; }),
+  G(3, 'Смесь метанола и этанола с натрием', () => { const x = pk([0.1, 0.2, 0.3]), y = pk([0.1, 0.2, 0.4]), m = r2(32 * x + 46 * y), V = (x + y) / 2 * 22.4;
+    return { kind: 'num', ans: y * 46, unit: 'г', q: `${numStr(m)} г смеси метанола и этанола обработали избытком натрия; выделилось ${numStr(V)} л водорода (н. у.). Найдите массу этанола в смеси.`, hint: 'Оба спирта реагируют одинаково: ν(спиртов) = 2 · ν(H₂). Составьте систему: 32a + 46b = m; a + b = ν.', steps: ['2ROH + 2Na → 2RONa + H₂ ⇒ ν(спиртов) = 2 · ν(H₂).', `ν(H₂) = ${numStr(V)} / 22,4 = ${numStr((x + y) / 2)} моль ⇒ a + b = ${numStr(x + y)} моль.`, `32a + 46b = ${numStr(m)}. Подставляем a = ${numStr(x + y)} − b: 14b = ${numStr(m - 32 * (x + y))} ⇒ b = ${numStr(y)} моль.`, `m(C₂H₅OH) = ${numStr(y)} · 46 = ${numStr(y * 46)} г.`] }; }),
+  G(3, 'Формула спирта по продуктам сгорания', () => { const n = nn(1, 4), f = OX.ol.f(n), x = pk([0.1, 0.2]), m = x * MW(f), mc = x * n * 44, mh = x * (n + 1) * 18, mo = m - x * n * 12 - x * (2 * n + 2);
+    return { kind: 'formula', f, q: `При сгорании ${numStr(m)} г органического вещества получили ${numStr(mc)} г CO₂ и ${numStr(mh)} г воды. Плотность паров вещества по водороду ${numStr(MW(f) / 2)}. Установите молекулярную формулу.`, hint: 'Найдите массы C и H; если их сумма меньше массы вещества — остальное кислород.', steps: [`ν(C) = ${numStr(mc)} / 44 = ${numStr(x * n)} моль (${numStr(x * n * 12)} г); ν(H) = 2 · ${numStr(mh)} / 18 = ${numStr(x * (2 * n + 2))} моль (${numStr(x * (2 * n + 2))} г).`, `m(O) = ${numStr(m)} − ${numStr(x * n * 12)} − ${numStr(x * (2 * n + 2))} = ${numStr(mo)} г ⇒ ν(O) = ${numStr(mo / 16)} моль.`, `C : H : O = ${numStr(x * n)} : ${numStr(x * (2 * n + 2))} : ${numStr(mo / 16)} = ${n} : ${2 * n + 2} : 1; M = 2 · ${numStr(MW(f) / 2)} = ${MW(f)} — совпадает.`, `Формула: ${fstr(f)}.`] }; }),
+]);
+
+/* ---------- phenol ---------- */
+add('phenol', 'gens', [
+  G(1, 'Фенол и бромная вода', () => { const x = pk([0.01, 0.02, 0.05, 0.1]);
+    return { kind: 'num', ans: x * 331, unit: 'г', q: `Какая масса осадка образуется при действии избытка бромной воды на ${numStr(x * 94)} г фенола?`, hint: 'C₆H₅OH + 3Br₂ → C₆H₂Br₃OH↓ + 3HBr; M(C₆H₂Br₃OH) = 331.', steps: ['C₆H₅OH + 3Br₂ → C₆H₂Br₃OH↓ + 3HBr (2,4,6-трибромфенол).', `ν(C₆H₅OH) = ${numStr(x * 94)} / 94 = ${numStr(x)} моль = ν(осадка).`, `m = ${numStr(x)} · 331 = ${numStr(x * 331)} г.`] }; }),
+  G(1, 'Фенол и щёлочь', () => { const x = pk([0.1, 0.2, 0.5]), s = Math.random() < .5;
+    return { kind: 'num', ans: s ? x * 116 : x * 40, unit: 'г', q: s ? `Какая масса фенолята натрия образуется при взаимодействии ${numStr(x * 94)} г фенола с избытком гидроксида натрия?` : `Какая масса гидроксида натрия нужна для реакции с ${numStr(x * 94)} г фенола?`, hint: 'C₆H₅OH + NaOH → C₆H₅ONa + H₂O (1 : 1).', steps: ['C₆H₅OH + NaOH → C₆H₅ONa + H₂O.', `ν(C₆H₅OH) = ${numStr(x * 94)} / 94 = ${numStr(x)} моль.`, s ? `m(C₆H₅ONa) = ${numStr(x)} · 116 = ${numStr(x * 116)} г.` : `m(NaOH) = ${numStr(x)} · 40 = ${numStr(x * 40)} г.`] }; }),
+  G(1, 'Фенол и натрий', () => { const x = pk([0.1, 0.2, 0.4]);
+    return { kind: 'num', ans: x / 2 * 22.4, unit: 'л', q: `Какой объём водорода (н. у.) выделится при действии натрия на ${numStr(x * 94)} г фенола?`, hint: '2C₆H₅OH + 2Na → 2C₆H₅ONa + H₂.', steps: ['2C₆H₅OH + 2Na → 2C₆H₅ONa + H₂↑.', `ν(C₆H₅OH) = ${numStr(x)} моль ⇒ ν(H₂) = ${numStr(x / 2)} моль.`, `V = ${numStr(x / 2)} · 22,4 = ${numStr(x / 2 * 22.4)} л.`] }; }),
+  G(2, 'Масса бромной воды для фенола', () => { const x = pk([0.01, 0.02]), w = pk([2, 3.2, 4, 5]), mb = x * 3 * 160, ans = mb / w * 100;
+    return { kind: 'num', ans, unit: 'г', q: `Какая масса бромной воды с массовой долей брома ${numStr(w)} % нужна для реакции с ${numStr(x * 94)} г фенола?`, hint: '1 моль фенола реагирует с 3 моль Br₂. Найдите массу брома, затем массу раствора: m(р-ра) = m(Br₂) / ω.', steps: ['C₆H₅OH + 3Br₂ → C₆H₂Br₃OH↓ + 3HBr.', `ν(C₆H₅OH) = ${numStr(x)} моль ⇒ ν(Br₂) = ${numStr(3 * x)} моль; m(Br₂) = ${numStr(3 * x)} · 160 = ${numStr(mb)} г.`, `m(бромной воды) = ${numStr(mb)} / ${numStr(w / 100)} = ${numStr(ans)} г.`] }; }),
+  G(2, 'Нитрование фенола', () => { const x = pk([0.1, 0.2, 0.5]), eta = ETA(), ans = x * 229 * eta / 100;
+    return { kind: 'num', ans, unit: 'г', q: `Какая масса 2,4,6-тринитрофенола (пикриновой кислоты) получится из ${numStr(x * 94)} г фенола, если выход ${eta} %?`, hint: 'C₆H₅OH + 3HNO₃ → C₆H₂(NO₂)₃OH + 3H₂O; M(продукта) = 229.', steps: ['C₆H₅OH + 3HNO₃ →{H₂SO₄} C₆H₂(NO₂)₃OH + 3H₂O.', `ν(C₆H₅OH) = ${numStr(x)} моль = ν(продукта) теор.`, `m = ${numStr(x)} · 229 · ${numStr(eta / 100)} = ${numStr(ans)} г.`] }; }),
+  G(2, 'Смесь фенола и этанола', () => { const x = pk([0.01, 0.02, 0.05]), y = pk([0.1, 0.2, 0.3]), mp = x * 331, V = (x + y) / 2 * 22.4;
+    return { kind: 'num', ans: y * 46, unit: 'г', q: `Смесь фенола и этанола обработали бромной водой и получили ${numStr(mp)} г осадка. Такая же порция смеси с избытком натрия дала ${numStr(V)} л водорода (н. у.). Найдите массу этанола в смеси.`, hint: 'С бромной водой реагирует только фенол. С натрием — оба вещества: ν(фенола) + ν(этанола) = 2 · ν(H₂).', steps: [`C₆H₅OH + 3Br₂ → C₆H₂Br₃OH↓ + 3HBr: ν(фенола) = ${numStr(mp)} / 331 = ${numStr(x)} моль.`, `ν(H₂) = ${numStr(V)} / 22,4 = ${numStr((x + y) / 2)} моль ⇒ ν(фенола) + ν(этанола) = ${numStr(x + y)} моль.`, `ν(C₂H₅OH) = ${numStr(x + y)} − ${numStr(x)} = ${numStr(y)} моль; m = ${numStr(y)} · 46 = ${numStr(y * 46)} г.`] }; }),
+  G(3, 'Смесь фенола и бензола', () => { const x = pk([0.1, 0.2]), y = pk([0.1, 0.2, 0.3]), m = r2(94 * x + 78 * y), wn = pk([10, 20]), ms = x * 40 / wn * 100, ans = Math.round(78 * y / m * 1000) / 10;
+    return { kind: 'num', ans, unit: '%', q: `На нейтрализацию ${numStr(m)} г смеси фенола и бензола израсходовали ${numStr(ms)} г ${wn} %-го раствора NaOH. Найдите массовую долю бензола в смеси, %.`, hint: 'Со щёлочью реагирует только фенол (1 : 1). Бензол — нет.', steps: [`m(NaOH) = ${numStr(ms)} · ${numStr(wn / 100)} = ${numStr(x * 40)} г; ν(NaOH) = ${numStr(x)} моль = ν(фенола).`, `m(фенола) = ${numStr(x)} · 94 = ${numStr(94 * x)} г; m(бензола) = ${numStr(m)} − ${numStr(94 * x)} = ${numStr(78 * y)} г.`, `ω(бензола) = ${numStr(78 * y)} / ${numStr(m)} · 100 % ≈ ${numStr(ans)} %.`] }; }),
+  G(3, 'Бензол → хлорбензол → фенол', () => { const x = pk([0.5, 1, 2]), e1 = pk([60, 70, 80]), e2 = pk([70, 80, 90]), ans = x * e1 / 100 * e2 / 100 * 94;
+    return { kind: 'num', ans, unit: 'г', q: `Из ${numStr(x * 78)} г бензола получили хлорбензол с выходом ${e1} %, а из него — фенол с выходом ${e2} %. Какая масса фенола получена?`, hint: 'C₆H₆ → C₆H₅Cl → C₆H₅OH, всё 1 : 1. Выходы перемножаются.', steps: ['C₆H₆ + Cl₂ →{FeCl₃} C₆H₅Cl + HCl;  C₆H₅Cl + NaOH →{t°, p} C₆H₅OH + NaCl.', `ν(C₆H₆) = ${numStr(x)} моль ⇒ ν(C₆H₅Cl) = ${numStr(x)} · ${numStr(e1 / 100)} = ${numStr(x * e1 / 100)} моль.`, `ν(C₆H₅OH) = ${numStr(x * e1 / 100)} · ${numStr(e2 / 100)} = ${numStr(x * e1 * e2 / 10000)} моль; m = · 94 = ${numStr(ans)} г.`] }; }),
+]);
+
+/* ---------- aldehydes & ketones ---------- */
+add('ald', 'gens', [
+  fByM('ald', 1, 5, 'альдегида'),
+  G(1, 'Реакция «серебряного зеркала»', () => { const n = nn(2, 4), x = pk([0.05, 0.1, 0.2]), M = oM('ald', n), L = OX.ald.lab(n);
+    return { kind: 'num', ans: 2 * x * 108, unit: 'г', q: `Какая масса серебра выделится при окислении ${numStr(x * M)} г ${L} аммиачным раствором оксида серебра?`, hint: 'RCHO + Ag₂O → RCOOH + 2Ag: из 1 моль альдегида — 2 моль серебра.', steps: [`${L} + Ag₂O →{NH₃, t°} ${OX.acid.lab(n)} + 2Ag↓.`, `ν(альдегида) = ${numStr(x * M)} / ${M} = ${numStr(x)} моль ⇒ ν(Ag) = ${numStr(2 * x)} моль.`, `m(Ag) = ${numStr(2 * x)} · 108 = ${numStr(2 * x * 108)} г.`] }; }),
+  G(1, 'Гидрирование альдегида', () => { const n = nn(1, 4), x = XX(), M = oM('ald', n), L = OX.ald.lab(n);
+    return { kind: 'num', ans: x * 22.4, unit: 'л', q: `Какой объём водорода (н. у.) нужен для восстановления ${numStr(x * M)} г ${L} до спирта?`, hint: 'RCHO + H₂ → RCH₂OH (1 : 1).', steps: [`${L} + H₂ →{Ni, t°} ${OX.ol.lab(n)}.`, `ν = ${numStr(x * M)} / ${M} = ${numStr(x)} моль = ν(H₂).`, `V = ${numStr(x)} · 22,4 = ${numStr(x * 22.4)} л.`] }; }),
+  G(2, 'Формула альдегида по массе серебра', () => { const n = nn(2, 5), x = pk([0.05, 0.1, 0.2]), f = OX.ald.f(n), m = r2(x * MW(f));
+    return { kind: 'formula', f, q: `При окислении ${numStr(m)} г предельного альдегида аммиачным раствором оксида серебра выделилось ${numStr(2 * x * 108)} г серебра. Установите формулу альдегида (это не формальдегид).`, hint: 'ν(альдегида) = ν(Ag) / 2; M = m / ν; 14n + 16 = M.', steps: ['RCHO + Ag₂O → RCOOH + 2Ag.', `ν(Ag) = ${numStr(2 * x * 108)} / 108 = ${numStr(2 * x)} моль ⇒ ν(альдегида) = ${numStr(x)} моль.`, `M = ${numStr(m)} / ${numStr(x)} = ${MW(f)} г/моль; 14n + 16 = ${MW(f)} ⇒ n = ${n}.`, `Формула: ${fstr(f)} (${OX.ald.lab(n)}).`] }; }),
+  G(2, 'Альдегид и гидроксид меди(II)', () => { const n = nn(2, 3), x = pk([0.05, 0.1, 0.2]), M = oM('ald', n), L = OX.ald.lab(n);
+    return { kind: 'num', ans: x * 144, unit: 'г', q: `Какая масса красного осадка оксида меди(I) образуется при нагревании ${numStr(x * M)} г ${L} с избытком гидроксида меди(II)?`, hint: 'RCHO + 2Cu(OH)₂ → RCOOH + Cu₂O↓ + 2H₂O; M(Cu₂O) = 144.', steps: [`${L} + 2Cu(OH)₂ →{t°} ${OX.acid.lab(n)} + Cu₂O↓ + 2H₂O.`, `ν(альдегида) = ${numStr(x)} моль = ν(Cu₂O).`, `m(Cu₂O) = ${numStr(x)} · 144 = ${numStr(x * 144)} г.`] }; }),
+  G(2, 'Реакция Кучерова: выход', () => { const V = pk([2.24, 4.48, 11.2, 22.4]), x = V / 22.4, eta = ETA(), mp = x * 44 * eta / 100;
+    return { kind: 'num', ans: eta, unit: '%', q: `Из ${numStr(V)} л ацетилена (н. у.) по реакции Кучерова получили ${numStr(mp)} г уксусного альдегида. Найдите выход, %.`, hint: 'C₂H₂ + H₂O → CH₃CHO (1 : 1), M = 44.', steps: ['HC≡CH + H₂O →{Hg²⁺, H⁺} CH₃CHO.', `ν(C₂H₂) = ${numStr(x)} моль ⇒ m(теор.) = ${numStr(x)} · 44 = ${numStr(x * 44)} г.`, `η = ${numStr(mp)} / ${numStr(x * 44)} · 100 % = ${eta} %.`] }; }),
+  G(3, 'Формалин и серебро', () => { const w = pk([37, 40]), x = pk([0.1, 0.2, 0.25]), ms = r2(x * 30 / w * 100);
+    return { kind: 'num', ans: 4 * x * 108, unit: 'г', q: `Какая масса серебра выделится при действии избытка аммиачного раствора оксида серебра на ${numStr(ms)} г формалина с массовой долей формальдегида ${w} %?`, hint: 'Формальдегид — особый случай: окисляется до CO₂ и даёт 4 моль серебра.', steps: [`m(HCHO) = ${numStr(ms)} · ${numStr(w / 100)} = ${numStr(x * 30)} г; ν = ${numStr(x * 30)} / 30 = ${numStr(x)} моль.`, 'HCHO + 2Ag₂O →{NH₃} CO₂ + H₂O + 4Ag↓.', `ν(Ag) = 4 · ${numStr(x)} = ${numStr(4 * x)} моль; m = ${numStr(4 * x)} · 108 = ${numStr(4 * x * 108)} г.`] }; }),
+  G(3, 'Смесь этаналя и этанола', () => { const x = pk([0.1, 0.2]), y = pk([0.1, 0.2, 0.3]), m = r2(44 * x + 46 * y), ans = Math.round(46 * y / m * 1000) / 10;
+    return { kind: 'num', ans, unit: '%', q: `${numStr(m)} г смеси уксусного альдегида и этанола обработали избытком аммиачного раствора оксида серебра; выделилось ${numStr(216 * x)} г серебра. Найдите массовую долю этанола в смеси, %.`, hint: 'Серебро даёт только альдегид: ν(CH₃CHO) = ν(Ag) / 2.', steps: [`ν(Ag) = ${numStr(216 * x)} / 108 = ${numStr(2 * x)} моль ⇒ ν(CH₃CHO) = ${numStr(x)} моль; m = ${numStr(44 * x)} г.`, `m(C₂H₅OH) = ${numStr(m)} − ${numStr(44 * x)} = ${numStr(46 * y)} г.`, `ω = ${numStr(46 * y)} / ${numStr(m)} · 100 % ≈ ${numStr(ans)} %.`] }; }),
+]);
+
+/* ---------- carboxylic acids ---------- */
+add('acid', 'gens', [
+  fByM('acid', 1, 5, 'кислоты'),
+  G(1, 'Нейтрализация кислоты щёлочью', () => { const n = nn(1, 4), x = XX(), M = oM('acid', n), L = OX.acid.lab(n), s = Math.random() < .5, sM = M + 22;
+    return { kind: 'num', ans: s ? x * sM : x * 40, unit: 'г', q: s ? `Какая масса соли образуется при нейтрализации ${numStr(x * M)} г ${L} гидроксидом натрия?` : `Какая масса гидроксида натрия нужна для нейтрализации ${numStr(x * M)} г ${L}?`, hint: 'RCOOH + NaOH → RCOONa + H₂O (1 : 1).', steps: [`${L} + NaOH → ${L.replace('COOH', 'COONa')} + H₂O.`, `ν = ${numStr(x * M)} / ${M} = ${numStr(x)} моль.`, s ? `M(соли) = ${sM} г/моль; m = ${numStr(x)} · ${sM} = ${numStr(x * sM)} г.` : `m(NaOH) = ${numStr(x)} · 40 = ${numStr(x * 40)} г.`] }; }),
+  G(1, 'Кислота и карбонат натрия', () => { const n = nn(1, 3), x = pk([0.1, 0.2, 0.4, 1]), M = oM('acid', n), L = OX.acid.lab(n);
+    return { kind: 'num', ans: x / 2 * 22.4, unit: 'л', q: `Какой объём углекислого газа (н. у.) выделится при действии ${numStr(x * M)} г ${L} на избыток карбоната натрия?`, hint: '2RCOOH + Na₂CO₃ → 2RCOONa + H₂O + CO₂: 2 моль кислоты дают 1 моль CO₂.', steps: [`2${L} + Na₂CO₃ → 2${L.replace('COOH', 'COONa')} + H₂O + CO₂↑.`, `ν(кислоты) = ${numStr(x)} моль ⇒ ν(CO₂) = ${numStr(x / 2)} моль.`, `V = ${numStr(x / 2)} · 22,4 = ${numStr(x / 2 * 22.4)} л.`] }; }),
+  G(1, 'Уксусная кислота и магний', () => { const x = pk([0.2, 0.4, 1]);
+    return { kind: 'num', ans: x / 2 * 22.4, unit: 'л', q: `Какой объём водорода (н. у.) выделится при действии избытка магния на ${numStr(x * 60)} г уксусной кислоты?`, hint: '2CH₃COOH + Mg → (CH₃COO)₂Mg + H₂.', steps: ['2CH₃COOH + Mg → (CH₃COO)₂Mg + H₂↑.', `ν(CH₃COOH) = ${numStr(x * 60)} / 60 = ${numStr(x)} моль ⇒ ν(H₂) = ${numStr(x / 2)} моль.`, `V = ${numStr(x / 2 * 22.4)} л.`] }; }),
+  G(2, 'Формула кислоты по массе щёлочи', () => { const n = nn(1, 5), x = pk([0.1, 0.2, 0.25]), f = OX.acid.f(n), m = r2(x * MW(f)), koh = Math.random() < .5;
+    return { kind: 'formula', f, q: `На нейтрализацию ${numStr(m)} г предельной одноосновной карбоновой кислоты израсходовано ${numStr(x * (koh ? 56 : 40))} г ${koh ? 'гидроксида калия' : 'гидроксида натрия'}. Установите формулу кислоты.`, hint: 'Кислота и щёлочь реагируют 1 : 1. M(кислоты) = m / ν, затем 14n + 32 = M.', steps: [`ν(${koh ? 'KOH' : 'NaOH'}) = ${numStr(x * (koh ? 56 : 40))} / ${koh ? 56 : 40} = ${numStr(x)} моль = ν(кислоты).`, `M = ${numStr(m)} / ${numStr(x)} = ${MW(f)} г/моль; 14n + 32 = ${MW(f)} ⇒ n = ${n}.`, `Формула: ${fstr(f)} (${OX.acid.lab(n)}).`] }; }),
+  G(2, 'Столовый уксус и щёлочь', () => { const wv = pk([6, 9]), ms = pk([50, 100, 200]), x = ms * wv / 100 / 60, wn = pk([10, 20]), ans = x * 40 / wn * 100;
+    return { kind: 'num', ans, unit: 'г', q: `Какая масса ${wn} %-го раствора гидроксида натрия нужна для нейтрализации ${ms} г столового уксуса с массовой долей уксусной кислоты ${wv} %?`, hint: 'Найдите массу и количество уксусной кислоты, затем NaOH (1 : 1), затем массу раствора щёлочи.', steps: [`m(CH₃COOH) = ${ms} · ${numStr(wv / 100)} = ${numStr(ms * wv / 100)} г; ν = ${numStr(ms * wv / 100)} / 60 = ${numStr(x)} моль.`, `CH₃COOH + NaOH → CH₃COONa + H₂O ⇒ ν(NaOH) = ${numStr(x)} моль; m = ${numStr(x * 40)} г.`, `m(р-ра NaOH) = ${numStr(x * 40)} / ${numStr(wn / 100)} = ${numStr(ans)} г.`] }; }),
+  G(2, 'Этерификация: выход эфира', () => { const x = pk([0.1, 0.2, 0.5]), eta = ETA(), me = Math.random() < .5, E = me ? 74 : 88, mp = x * E * eta / 100;
+    return { kind: 'num', ans: eta, unit: '%', q: `При нагревании ${numStr(x * 60)} г уксусной кислоты с избытком ${me ? 'метанола' : 'этанола'} в присутствии H₂SO₄ получили ${numStr(mp)} г сложного эфира. Найдите выход эфира, %.`, hint: `CH₃COOH + ${me ? 'CH₃OH' : 'C₂H₅OH'} ⇄ ${me ? 'CH₃COOCH₃' : 'CH₃COOC₂H₅'} + H₂O; M(эфира) = ${E}.`, steps: [`CH₃COOH + ${me ? 'CH₃OH' : 'C₂H₅OH'} ⇄{H₂SO₄, t°} ${me ? 'CH₃COOCH₃' : 'CH₃COOC₂H₅'} + H₂O.`, `ν(кислоты) = ${numStr(x)} моль ⇒ m(эфира) теор. = ${numStr(x)} · ${E} = ${numStr(x * E)} г.`, `η = ${numStr(mp)} / ${numStr(x * E)} · 100 % = ${eta} %.`] }; }),
+  G(3, 'Этерификация: избыток и выход', () => { const a = pk([0.2, 0.3, 0.5]), b = pk([0.2, 0.4, 0.6]), lim = Math.min(a, b), eta = ETA(), ans = lim * 88 * eta / 100;
+    return { kind: 'num', ans, unit: 'г', q: `Смешали ${numStr(a * 60)} г уксусной кислоты и ${numStr(b * 46)} г этанола и нагрели с серной кислотой. Какая масса этилацетата получится, если выход ${eta} %?`, hint: 'Реагируют 1 : 1. Найдите вещество в недостатке и считайте по нему.', steps: ['CH₃COOH + C₂H₅OH ⇄{H₂SO₄, t°} CH₃COOC₂H₅ + H₂O.', `ν(CH₃COOH) = ${numStr(a)} моль; ν(C₂H₅OH) = ${numStr(b)} моль.`, a === b ? `Вещества взяты поровну: ${numStr(lim)} моль.` : `В недостатке ${a < b ? 'кислота' : 'спирт'}: ${numStr(lim)} моль.`, `m(эфира) = ${numStr(lim)} · 88 · ${numStr(eta / 100)} = ${numStr(ans)} г.`] }; }),
+  G(3, 'Смесь муравьиной и уксусной кислот', () => { const x = pk([0.1, 0.2]), y = pk([0.1, 0.2, 0.3]);
+    return { kind: 'num', ans: y * 60, unit: 'г', q: `Смесь муравьиной и уксусной кислот при действии избытка аммиачного раствора оксида серебра дала ${numStr(216 * x)} г серебра. На нейтрализацию такой же порции смеси израсходовали ${numStr((x + y) * 40)} г NaOH. Найдите массу уксусной кислоты в смеси.`, hint: '«Серебряное зеркало» даёт только муравьиная кислота (у неё есть альдегидная группа): HCOOH → 2Ag. Щёлочь нейтрализует обе кислоты.', steps: [`HCOOH + Ag₂O →{NH₃} CO₂ + H₂O + 2Ag ⇒ ν(HCOOH) = ${numStr(216 * x)} / 108 / 2 = ${numStr(x)} моль.`, `ν(NaOH) = ${numStr((x + y) * 40)} / 40 = ${numStr(x + y)} моль = ν(HCOOH) + ν(CH₃COOH).`, `ν(CH₃COOH) = ${numStr(y)} моль; m = ${numStr(y)} · 60 = ${numStr(y * 60)} г.`] }; }),
+]);
+
+/* ---------- esters & fats ---------- */
+const ESTERS = [['метилформиат', 'HCOOCH₃', 60, 'HCOONa', 68, 'CH₃OH', 32], ['этилформиат', 'HCOOC₂H₅', 74, 'HCOONa', 68, 'C₂H₅OH', 46], ['метилацетат', 'CH₃COOCH₃', 74, 'CH₃COONa', 82, 'CH₃OH', 32], ['этилацетат', 'CH₃COOC₂H₅', 88, 'CH₃COONa', 82, 'C₂H₅OH', 46]];
+const FATS = [['тристеарин', '(C₁₇H₃₅COO)₃C₃H₅', 890, 'C₁₇H₃₅COONa', 306, 'стеарата натрия'], ['трипальмитин', '(C₁₅H₃₁COO)₃C₃H₅', 806, 'C₁₅H₃₁COONa', 278, 'пальмитата натрия']];
+add('ester', 'gens', [
+  G(1, 'Формула сложного эфира по молярной массе', () => { const n = nn(2, 5), f = { C: n, H: 2 * n, O: 2 }, M = MW(f);
+    return { kind: 'formula', f, q: `Молярная масса предельного сложного эфира (образован одноосновной кислотой и одноатомным спиртом) равна ${M} г/моль. Установите молекулярную формулу.`, hint: 'Общая формула таких эфиров CₙH₂ₙO₂ (как у кислот!) ⇒ M = 14n + 32.', steps: [`14n + 32 = ${M} ⇒ n = ${n}.`, `Формула: ${fstr(f)}.`] }; }),
+  G(1, 'Щелочной гидролиз эфира', () => { const E = pk(ESTERS), x = XX(), s = Math.random() < .5;
+    return { kind: 'num', ans: s ? x * E[4] : x * 40, unit: 'г', q: s ? `Какая масса соли образуется при гидролизе ${numStr(x * E[2])} г ${E[0]}а раствором гидроксида натрия?` : `Какая масса гидроксида натрия нужна для полного гидролиза ${numStr(x * E[2])} г ${E[0]}а?`, hint: 'RCOOR′ + NaOH → RCOONa + R′OH (1 : 1).', steps: [`${E[1]} + NaOH →{t°} ${E[3]} + ${E[5]}.`, `ν(эфира) = ${numStr(x * E[2])} / ${E[2]} = ${numStr(x)} моль.`, s ? `m(${E[3]}) = ${numStr(x)} · ${E[4]} = ${numStr(x * E[4])} г.` : `m(NaOH) = ${numStr(x)} · 40 = ${numStr(x * 40)} г.`] }; }),
+  G(2, 'Спирт из эфира с выходом', () => { const E = pk(ESTERS), x = XX(), eta = ETA(), ans = x * E[6] * eta / 100;
+    return { kind: 'num', ans, unit: 'г', q: `Какая масса спирта получится при гидролизе ${numStr(x * E[2])} г ${E[0]}а, если выход ${eta} %?`, hint: `${E[0]} — эфир спирта ${E[5]}; из 1 моль эфира — 1 моль спирта.`, steps: [`${E[1]} + H₂O ⇄{H⁺} ${E[3].replace('Na', 'H')} + ${E[5]}.`, `ν = ${numStr(x)} моль ⇒ m(${E[5]}) теор. = ${numStr(x)} · ${E[6]} = ${numStr(x * E[6])} г.`, `m(практ.) = ${numStr(x * E[6])} · ${numStr(eta / 100)} = ${numStr(ans)} г.`] }; }),
+  G(2, 'Глицерин из жира', () => { const F = pk(FATS), x = pk([0.1, 0.2, 0.5, 1]), eta = pk([75, 80, 90, 100]), ans = x * 92 * eta / 100;
+    return { kind: 'num', ans, unit: 'г', q: `Какая масса глицерина получится при омылении ${numStr(x * F[2])} г ${F[0]}а раствором NaOH${eta < 100 ? `, если выход ${eta} %` : ''}?`, hint: `Жир — эфир глицерина: из 1 моль жира — 1 моль глицерина (M = 92). M(${F[0]}а) = ${F[2]}.`, steps: [`${F[1]} + 3NaOH → C₃H₅(OH)₃ + 3${F[3]}.`, `ν(жира) = ${numStr(x * F[2])} / ${F[2]} = ${numStr(x)} моль = ν(глицерина).`, `m = ${numStr(x)} · 92${eta < 100 ? ' · ' + numStr(eta / 100) : ''} = ${numStr(ans)} г.`] }; }),
+  G(2, 'Мыло из жира', () => { const F = pk(FATS), x = pk([0.1, 0.2, 0.5]), eta = ETA(), ans = 3 * x * F[4] * eta / 100;
+    return { kind: 'num', ans, unit: 'г', q: `Какую массу мыла (${F[5]}) можно получить из ${numStr(x * F[2])} г ${F[0]}а, если выход ${eta} %?`, hint: 'Из 1 моль жира получается 3 моль соли (мыла).', steps: [`${F[1]} + 3NaOH → C₃H₅(OH)₃ + 3${F[3]}.`, `ν(жира) = ${numStr(x)} моль ⇒ ν(мыла) = ${numStr(3 * x)} моль.`, `m = ${numStr(3 * x)} · ${F[4]} · ${numStr(eta / 100)} = ${numStr(ans)} г.`] }; }),
+  G(3, 'Гидрирование жидкого жира', () => { const x = pk([0.1, 0.2, 0.5]);
+    return { kind: 'num', ans: 3 * x * 22.4, unit: 'л', q: `Какой объём водорода (н. у.) нужен для гидрирования ${numStr(x * 884)} г триолеина (C₁₇H₃₃COO)₃C₃H₅ в твёрдый жир?`, hint: 'В каждом остатке олеиновой кислоты одна двойная связь C=C — всего три. M(триолеина) = 884.', steps: ['(C₁₇H₃₃COO)₃C₃H₅ + 3H₂ →{Ni, t°} (C₁₇H₃₅COO)₃C₃H₅.', `ν(триолеина) = ${numStr(x * 884)} / 884 = ${numStr(x)} моль ⇒ ν(H₂) = ${numStr(3 * x)} моль.`, `V = ${numStr(3 * x)} · 22,4 = ${numStr(3 * x * 22.4)} л.`] }; }),
+  G(3, 'Формула эфира по массе щёлочи', () => { const n = nn(2, 5), x = pk([0.1, 0.2, 0.25]), f = { C: n, H: 2 * n, O: 2 }, m = r2(x * MW(f));
+    return { kind: 'formula', f, q: `На гидролиз ${numStr(m)} г предельного сложного эфира израсходовано ${numStr(x * 40)} г NaOH. Установите молекулярную формулу эфира.`, hint: 'Эфир и NaOH реагируют 1 : 1; M = m / ν; 14n + 32 = M.', steps: [`ν(NaOH) = ${numStr(x * 40)} / 40 = ${numStr(x)} моль = ν(эфира).`, `M = ${numStr(m)} / ${numStr(x)} = ${MW(f)} г/моль; 14n + 32 = ${MW(f)} ⇒ n = ${n}.`, `Формула: ${fstr(f)}.`] }; }),
+]);
+
+/* ---------- carbohydrates ---------- */
+add('carb', 'gens', [
+  G(1, 'Спиртовое брожение глюкозы', () => { const x = pk([0.1, 0.2, 0.5, 1]), co2 = Math.random() < .5;
+    return { kind: 'num', ans: co2 ? 2 * x * 22.4 : 2 * x * 46, unit: co2 ? 'л' : 'г', q: co2 ? `Какой объём углекислого газа (н. у.) выделится при спиртовом брожении ${numStr(x * 180)} г глюкозы?` : `Какая масса этанола образуется при спиртовом брожении ${numStr(x * 180)} г глюкозы?`, hint: 'C₆H₁₂O₆ → 2C₂H₅OH + 2CO₂: из 1 моль глюкозы — по 2 моль спирта и CO₂.', steps: ['C₆H₁₂O₆ →{дрожжи} 2C₂H₅OH + 2CO₂↑.', `ν(глюкозы) = ${numStr(x * 180)} / 180 = ${numStr(x)} моль ⇒ ν(${co2 ? 'CO₂' : 'C₂H₅OH'}) = ${numStr(2 * x)} моль.`, co2 ? `V = ${numStr(2 * x)} · 22,4 = ${numStr(2 * x * 22.4)} л.` : `m = ${numStr(2 * x)} · 46 = ${numStr(2 * x * 46)} г.`] }; }),
+  G(1, 'Фотосинтез', () => { const x = pk([0.1, 0.5, 1, 2]);
+    return { kind: 'num', ans: 6 * x * 22.4, unit: 'л', q: `Какой объём кислорода (н. у.) выделяется при образовании в листьях ${numStr(x * 180)} г глюкозы?`, hint: '6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂.', steps: ['6CO₂ + 6H₂O →{hν, хлорофилл} C₆H₁₂O₆ + 6O₂.', `ν(глюкозы) = ${numStr(x)} моль ⇒ ν(O₂) = ${numStr(6 * x)} моль.`, `V = ${numStr(6 * x)} · 22,4 = ${numStr(6 * x * 22.4)} л.`] }; }),
+  G(2, 'Глюкоза: «серебряное зеркало»', () => { const x = pk([0.05, 0.1, 0.2]);
+    return { kind: 'num', ans: 2 * x * 108, unit: 'г', q: `Какая масса серебра выделится при окислении ${numStr(x * 180)} г глюкозы аммиачным раствором оксида серебра?`, hint: 'У глюкозы есть альдегидная группа: 1 моль глюкозы → 2 моль Ag.', steps: ['C₆H₁₂O₆ + Ag₂O →{NH₃, t°} C₆H₁₂O₇ (глюконовая кислота) + 2Ag↓.', `ν(глюкозы) = ${numStr(x)} моль ⇒ ν(Ag) = ${numStr(2 * x)} моль.`, `m = ${numStr(2 * x)} · 108 = ${numStr(2 * x * 108)} г.`] }; }),
+  G(2, 'Гидролиз крахмала', () => { const k = pk([0.5, 1, 2]), eta = ETA(), ans = k * 180 * eta / 100;
+    return { kind: 'num', ans, unit: 'г', q: `Какую массу глюкозы можно получить из ${numStr(k * 162)} г крахмала, если выход ${eta} %?`, hint: '(C₆H₁₀O₅)ₙ + nH₂O → nC₆H₁₂O₆: каждое звено (M = 162) даёт 1 молекулу глюкозы (M = 180).', steps: ['(C₆H₁₀O₅)ₙ + nH₂O →{H⁺, t°} nC₆H₁₂O₆.', `ν(звеньев) = ${numStr(k * 162)} / 162 = ${numStr(k)} моль = ν(глюкозы) теор.`, `m = ${numStr(k)} · 180 · ${numStr(eta / 100)} = ${numStr(ans)} г.`] }; }),
+  G(2, 'Гидролиз сахарозы', () => { const x = pk([0.1, 0.2, 0.5, 1]);
+    return { kind: 'num', ans: x * 180, unit: 'г', q: `Какая масса глюкозы образуется при гидролизе ${numStr(x * 342)} г сахарозы?`, hint: 'C₁₂H₂₂O₁₁ + H₂O → C₆H₁₂O₆ (глюкоза) + C₆H₁₂O₆ (фруктоза); M(сахарозы) = 342.', steps: ['C₁₂H₂₂O₁₁ + H₂O →{H⁺} C₆H₁₂O₆ (глюкоза) + C₆H₁₂O₆ (фруктоза).', `ν(сахарозы) = ${numStr(x * 342)} / 342 = ${numStr(x)} моль = ν(глюкозы).`, `m = ${numStr(x)} · 180 = ${numStr(x * 180)} г.`] }; }),
+  G(3, 'Крахмал → глюкоза → этанол', () => { const k = pk([1, 2, 5]), e1 = pk([70, 80, 90]), e2 = pk([60, 75, 80]), ans = 2 * k * e1 / 100 * e2 / 100 * 46;
+    return { kind: 'num', ans, unit: 'г', q: `Из ${numStr(k * 162)} г крахмала получили глюкозу с выходом ${e1} %, а её подвергли спиртовому брожению с выходом ${e2} %. Какая масса этанола получена?`, hint: 'Звено крахмала → 1 глюкоза → 2 этанола. Выходы перемножаются.', steps: ['(C₆H₁₀O₅)ₙ + nH₂O → nC₆H₁₂O₆;  C₆H₁₂O₆ → 2C₂H₅OH + 2CO₂.', `ν(глюкозы) = ${numStr(k)} · ${numStr(e1 / 100)} = ${numStr(k * e1 / 100)} моль.`, `ν(C₂H₅OH) = 2 · ${numStr(k * e1 / 100)} · ${numStr(e2 / 100)} = ${numStr(2 * k * e1 * e2 / 10000)} моль; m = · 46 = ${numStr(ans)} г.`] }; }),
+  G(3, 'Брожение и известковая вода', () => { const x = pk([0.1, 0.25, 0.5]);
+    return { kind: 'num', ans: 2 * x * 100, unit: 'г', q: `Газ, выделившийся при спиртовом брожении ${numStr(x * 180)} г глюкозы, пропустили через избыток известковой воды. Какая масса осадка образовалась?`, hint: 'Глюкоза → 2CO₂; CO₂ + Ca(OH)₂ → CaCO₃↓ + H₂O; M(CaCO₃) = 100.', steps: ['C₆H₁₂O₆ → 2C₂H₅OH + 2CO₂;  CO₂ + Ca(OH)₂ → CaCO₃↓ + H₂O.', `ν(глюкозы) = ${numStr(x)} моль ⇒ ν(CO₂) = ${numStr(2 * x)} моль = ν(CaCO₃).`, `m = ${numStr(2 * x)} · 100 = ${numStr(200 * x)} г.`] }; }),
+  G(3, 'Тринитрат целлюлозы', () => { const k = pk([0.5, 1, 2]), s = Math.random() < .5;
+    return { kind: 'num', ans: s ? k * 297 : k * 3 * 63, unit: 'г', q: s ? `Какая масса тринитрата целлюлозы получится из ${numStr(k * 162)} г целлюлозы (выход 100 %)?` : `Какая масса азотной кислоты нужна для получения тринитрата целлюлозы из ${numStr(k * 162)} г целлюлозы?`, hint: 'В каждом звене целлюлозы три группы OH: [C₆H₇O₂(OH)₃]ₙ + 3nHNO₃ → [C₆H₇O₂(ONO₂)₃]ₙ + 3nH₂O. M(звена продукта) = 297.', steps: ['[C₆H₇O₂(OH)₃]ₙ + 3nHNO₃ →{H₂SO₄} [C₆H₇O₂(ONO₂)₃]ₙ + 3nH₂O.', `ν(звеньев) = ${numStr(k * 162)} / 162 = ${numStr(k)} моль.`, s ? `m = ${numStr(k)} · 297 = ${numStr(k * 297)} г.` : `ν(HNO₃) = 3 · ${numStr(k)} = ${numStr(3 * k)} моль; m = ${numStr(3 * k)} · 63 = ${numStr(k * 189)} г.`] }; }),
+]);
+
+/* ===== OXYGEN-CONTAINING (1): alcohols, phenol, aldehydes & ketones ===== */
+const MEOH = { a: ['C', 'O'] }, ETOH = { a: ['C', 'C', 'O'] }, PR1OL = { a: ['C', 'C', 'C', 'O'] }, PR2OL = { c: 3, s: [[2, 'OH']] };
+const EGLY = { c: 2, s: [[1, 'OH'], [2, 'OH']] }, GLYC = { c: 3, s: [[1, 'OH'], [2, 'OH'], [3, 'OH']] }, DME = { a: ['C', 'O', 'C'] }, DEE = { a: ['C', 'C', 'O', 'C', 'C'] };
+const PHOH = { r: 6, ar: true, s: [[1, 'OH']] }, TBP = { r: 6, ar: true, s: [[1, 'OH'], [2, 'Br'], [4, 'Br'], [6, 'Br']] }, TNP = { r: 6, ar: true, s: [[1, 'OH'], [2, 'NO2'], [4, 'NO2'], [6, 'NO2']] };
+const HCHO = { c: 1, s: [[1, '=O']] }, MECHO = { c: 2, s: [[1, '=O']] }, PRCHO = { c: 3, s: [[1, '=O']] }, ACETONE = { c: 3, s: [[2, '=O']] };
+const HCOOH = { c: 1, s: [[1, '=O'], [1, 'OH']] }, ACOH = { c: 2, s: [[1, '=O'], [1, 'OH']] }, PRCOOH = { c: 3, s: [[1, '=O'], [1, 'OH']] };
+const ETAC = { a: ['C', 'C', 'O', 'C', 'C'], s: [[2, '=O']] }, MEAC = { a: ['C', 'C', 'O', 'C'], s: [[2, '=O']] }, MEFORM = { a: ['C', 'O', 'C'], s: [[1, '=O']] }, ETFORM = { a: ['C', 'O', 'C', 'C'], s: [[1, '=O']] };
+const GLU = { c: 6, s: [[1, '=O'], [2, 'OH'], [3, 'OH'], [4, 'OH'], [5, 'OH'], [6, 'OH']] }, FRU = { c: 6, s: [[1, 'OH'], [2, '=O'], [3, 'OH'], [4, 'OH'], [5, 'OH'], [6, 'OH']] };
+Object.assign(ILL, {
+  hbond: `<svg viewBox="0 0 330 140" width="330" height="140">
+    <text x="40" y="40" dy=".35em" text-anchor="middle" class="mol-l">C₂H₅</text><line x1="66" y1="40" x2="88" y2="40" class="mol-b"/><text x="100" y="40" dy=".35em" text-anchor="middle" class="mol-l o">O</text><line x1="112" y1="40" x2="134" y2="40" class="mol-b"/><text x="146" y="40" dy=".35em" text-anchor="middle" class="mol-l">H</text>
+    <line x1="156" y1="48" x2="190" y2="74" stroke="#d488a8" stroke-width="2.6" stroke-dasharray="3 4"/>
+    <text x="200" y="82" dy=".35em" text-anchor="middle" class="mol-l o">O</text><line x1="212" y1="82" x2="234" y2="82" class="mol-b"/><text x="246" y="82" dy=".35em" text-anchor="middle" class="mol-l">H</text>
+    <line x1="200" y1="94" x2="200" y2="110" class="mol-b"/><text x="200" y="124" dy=".35em" text-anchor="middle" class="mol-l">C₂H₅</text>
+    <text x="100" y="16" text-anchor="middle" font-size="12" font-weight="900" fill="#b0402f">δ−</text><text x="146" y="16" text-anchor="middle" font-size="12" font-weight="900" fill="#5b7fc7">δ+</text>
+    <text x="104" y="92" text-anchor="middle" font-size="12" font-weight="800" fill="#b0507a">водородная связь</text><line x1="150" y1="88" x2="170" y2="66" stroke="#d488a8" stroke-width="1.2"/></svg>`,
+  carbonyl: `<svg viewBox="0 0 300 110" width="300" height="110">
+    <text x="70" y="70" dy=".35em" text-anchor="middle" class="mol-l">R</text><line x1="82" y1="70" x2="118" y2="70" class="mol-b"/><text x="130" y="70" dy=".35em" text-anchor="middle" class="mol-l">C</text>
+    <line x1="127" y1="56" x2="127" y2="30" class="mol-b"/><line x1="133" y1="56" x2="133" y2="30" class="mol-b"/><text x="130" y="18" dy=".35em" text-anchor="middle" class="mol-l o">O</text>
+    <line x1="142" y1="70" x2="178" y2="70" class="mol-b"/><text x="190" y="70" dy=".35em" text-anchor="middle" class="mol-l">H</text>
+    <text x="150" y="20" font-size="12" font-weight="900" fill="#b0402f">δ−</text><text x="140" y="96" font-size="12" font-weight="900" fill="#5b7fc7">δ+</text>
+    <text x="255" y="50" text-anchor="middle" font-size="12" font-weight="800" fill="#8089a3">альдегидная</text><text x="255" y="66" text-anchor="middle" font-size="12" font-weight="800" fill="#8089a3">группа –CHO</text></svg>`,
+});
+
+/* ================= ALCOHOLS ================= */
+add('ol', 'cards', [
+  Cd('Общая формула предельных одноатомных спиртов', 'CₙH₂ₙ₊₁OH (или CₙH₂ₙ₊₂O)', 'Функциональная группа –OH — гидроксильная (гидроксогруппа). Она стоит при sp³-атоме углерода.', { m: ETOH }),
+  Cd('Как называют спирты?', 'Суффикс -ол + номер атома C, при котором стоит OH', 'Главная цепь должна содержать атом C с группой OH; нумеруют с того конца, к которому ближе OH.', { m: PR2OL }),
+  Cd('Назови вещество', 'пропанол-2 (пропан-2-ол)', 'OH у среднего атома C. Тривиальное название — изопропиловый спирт.', { m: PR2OL }, true),
+  Cd('Первичные, вторичные и третичные спирты', 'По тому, со сколькими атомами C связан атом C с группой OH: 1, 2 или 3', 'Пропанол-1 — первичный, пропанол-2 — вторичный, 2-метилпропанол-2 — третичный.', { m2: [PR1OL, PR2OL] }),
+  Cd('Одноатомные и многоатомные спирты', 'По числу групп OH: этанол — одноатомный, этиленгликоль — двухатомный, глицерин — трёхатомный', 'Две группы OH у одного атома C не бывают устойчивыми.', { m2: [EGLY, GLYC] }),
+  Cd('Почему спирты кипят при высокой температуре?', 'Между молекулами образуются водородные связи', 'Этанол (M = 46) кипит при 78 °C, а пропан (M = 44) — газ. Низшие спирты хорошо растворяются в воде по той же причине.', 'hbond'),
+  Cd('Виды изомерии спиртов', 'Углеродного скелета, положения группы OH, межклассовая — с простыми эфирами', 'C₂H₆O — это этанол CH₃–CH₂–OH и диметиловый эфир CH₃–O–CH₃.', { m2: [ETOH, DME] }),
+  Cd('Спирт + натрий', '2C₂H₅OH + 2Na → 2C₂H₅ONa + H₂↑', 'Получается этилат натрия (алкоголят). Это проявление слабых кислотных свойств.', { e: '2C₂H₅OH + 2Na → 2C₂H₅ONa + H₂↑' }),
+  Cd('Реагируют ли спирты со щелочами?', 'Нет', 'Кислотные свойства спиртов слабее, чем у воды. Алкоголяты водой полностью разлагаются: C₂H₅ONa + H₂O → C₂H₅OH + NaOH.', { b: 'C₂H₅OH + NaOH ✗' }),
+  Cd('Спирт + галогеноводород', 'C₂H₅OH + HBr → C₂H₅Br + H₂O', 'Группа OH замещается галогеном. Обычно берут NaBr + H₂SO₄ (конц.).', { e: 'C₂H₅OH + HBr →{t°} C₂H₅Br + H₂O' }),
+  Cd('Внутримолекулярная дегидратация', 'Выше 140 °C с H₂SO₄ (конц.) → алкен', 'C₂H₅OH → CH₂=CH₂ + H₂O. Для несимметричных спиртов — по правилу Зайцева.', { e: 'C₂H₅OH →{H₂SO₄, t > 140 °C} CH₂=CH₂ + H₂O' }),
+  Cd('Межмолекулярная дегидратация', 'Ниже 140 °C → простой эфир', 'Две молекулы спирта отщепляют одну молекулу воды: 2C₂H₅OH → C₂H₅–O–C₂H₅ + H₂O (диэтиловый эфир).', { e: '2C₂H₅OH →{H₂SO₄, t < 140 °C} C₂H₅–O–C₂H₅ + H₂O' }),
+  Cd('Окисление спиртов оксидом меди(II)', 'Первичный спирт → альдегид, вторичный → кетон', 'Чёрный CuO превращается в красную медь. Третичные спирты так не окисляются.', { e: 'C₂H₅OH + CuO →{t°} CH₃CHO + Cu + H₂O' }),
+  Cd('Горение этанола', 'C₂H₅OH + 3O₂ → 2CO₂ + 3H₂O', 'Пламя голубоватое, почти не коптит.', { e: 'C₂H₅OH + 3O₂ → 2CO₂ + 3H₂O' }),
+  Cd('Этерификация', 'Спирт + карбоновая кислота ⇄ сложный эфир + вода', 'Катализатор — H₂SO₄ (конц.).', { e: 'CH₃COOH + C₂H₅OH ⇄{H₂SO₄} CH₃COOC₂H₅ + H₂O' }),
+  Cd('Получение этанола', 'Гидратация этилена (промышленность), спиртовое брожение глюкозы, гидролиз хлорэтана', 'C₂H₅Cl + NaOH (водный раствор) → C₂H₅OH + NaCl. Спиртовой раствор KOH дал бы этилен!', { e: 'C₂H₄ + H₂O →{H₃PO₄, t°, p} C₂H₅OH' }),
+  Cd('Метанол', 'CH₃OH — сильный яд (слепота, смерть)', 'Промышленный синтез из синтез-газа: CO + 2H₂ → CH₃OH (кат., t°, p). По запаху от этанола не отличить.', { e: 'CO + 2H₂ →{кат., t°, p} CH₃OH' }),
+  Cd('Качественная реакция на многоатомные спирты', 'Свежий Cu(OH)₂ → ярко-синий раствор', 'Этиленгликоль и глицерин растворяют голубой осадок Cu(OH)₂. Одноатомные спирты этого не делают.', { m: GLYC }),
+  Cd('Глицерин', 'Пропантриол-1,2,3 — вязкая сладкая жидкость', 'Получают омылением жиров. Применение: косметика, нитроглицерин, антифризы.', { m: GLYC }),
+  Cd('Этиленгликоль', 'Этандиол-1,2 — ядовитая сладкая жидкость', 'Основа антифризов. Получают окислением этилена водным KMnO₄ (реакция Вагнера).', { m: EGLY }),
+]);
+add('ol', 'why', [
+  Wq('Почему этанол (M = 46) — жидкость с t кип. 78 °C, а пропан (M = 44) — газ?', [['Между молекулами спирта образуются водородные связи', 1, 'Верно: связи O–H···O удерживают молекулы друг около друга.'], ['Этанол тяжелее пропана', 0, 'Массы почти одинаковые — дело не в этом.'], ['В этаноле есть двойная связь', 0, 'Все связи в этаноле одинарные.'], ['Пропан — циклическое вещество', 0, 'Нет, пропан — алкан с открытой цепью.']], 'hbond'),
+  Wq('Почему этанол реагирует с натрием, но не реагирует с гидроксидом натрия?', [['Кислотные свойства спиртов очень слабые — слабее, чем у воды', 1, 'Верно: вытеснить водород активным металлом можно, а нейтрализовать щёлочью — нет.'], ['Этанол — основание', 0, 'Основных свойств у спиртов практически нет.'], ['NaOH не растворяется в спирте', 0, 'Растворяется — дело в кислотности.'], ['Натрий не реагирует с водой', 0, 'Реагирует, и бурно.']]),
+  Wq('Что образуется при нагревании этанола с концентрированной H₂SO₄ выше 140 °C?', [['этилен', 1, 'Верно: внутримолекулярная дегидратация.'], ['диэтиловый эфир', 0, 'Эфир получается ниже 140 °C (межмолекулярная дегидратация).'], ['уксусная кислота', 0, 'Это окисление, а не дегидратация.'], ['этилат натрия', 0, 'Он получается с натрием.']]),
+  Wq('Какой спирт при окислении оксидом меди(II) образует кетон?', [['пропанол-2', 1, 'Верно: вторичный спирт → кетон (ацетон).'], ['пропанол-1', 0, 'Первичный спирт → альдегид (пропаналь).'], ['этанол', 0, 'Даёт уксусный альдегид.'], ['метанол', 0, 'Даёт формальдегид.']], { m: PR2OL }),
+  Wq('Как отличить глицерин от этанола?', [['Свежим Cu(OH)₂: глицерин даёт ярко-синий раствор', 1, 'Верно: это качественная реакция на многоатомные спирты.'], ['Натрием', 0, 'Оба выделяют водород.'], ['Лакмусом', 0, 'Оба нейтральны.'], ['Бромной водой', 0, 'Оба с ней не реагируют.']]),
+  Wq('Почему этанол и диметиловый эфир — изомеры?', [['У них одинаковая формула C₂H₆O, но разное строение', 1, 'Верно: это межклассовая изомерия.'], ['Они оба спирты', 0, 'Диметиловый эфир — простой эфир, не спирт.'], ['Они гомологи', 0, 'Гомологи отличаются на CH₂.'], ['У них одинаковые свойства', 0, 'Свойства как раз разные: эфир — газ, не реагирует с Na.']], { m2: [ETOH, DME] }),
+  Wq('Почему метанол и этанол хорошо растворяются в воде, а высшие спирты — нет?', [['Группа OH образует водородные связи с водой, а длинный углеводородный радикал мешает растворению', 1, 'Верно: чем длиннее радикал, тем хуже растворимость.'], ['Высшие спирты — газы', 0, 'Высшие спирты — твёрдые вещества.'], ['В высших спиртах нет группы OH', 0, 'Есть.'], ['Метанол реагирует с водой', 0, 'Он просто растворяется.']]),
+  Wq('Что получится при действии водного раствора NaOH на хлорэтан?', [['этанол', 1, 'Верно: гидролиз — OH замещает Cl.'], ['этилен', 0, 'Этилен получится со спиртовым раствором щёлочи.'], ['этан', 0, 'Водород не присоединяется.'], ['этилат натрия', 0, 'Он получается из этанола и натрия.']]),
+]);
+add('ol', 'names', [
+  Nm(MEOH, 'метанол', ['метиловый спирт']), Nm(ETOH, 'этанол', ['этиловый спирт']),
+  Nm(PR1OL, 'пропанол-1', ['пропан-1-ол', 'пропиловый спирт']), Nm(PR2OL, 'пропанол-2', ['пропан-2-ол', 'изопропиловый спирт']),
+  Nm({ a: ['C', 'C', 'C', 'C', 'O'] }, 'бутанол-1', ['бутан-1-ол']), Nm({ c: 4, s: [[2, 'OH']] }, 'бутанол-2', ['бутан-2-ол']),
+  Nm({ a: ['C', 'C', 'C', 'O'], s: [[2, 'Me']] }, '2-метилпропанол-1', ['2-метилпропан-1-ол']),
+  Nm({ c: 3, s: [[2, 'OH'], [2, 'Me']] }, '2-метилпропанол-2', ['2-метилпропан-2-ол']),
+  Nm({ c: 5, s: [[2, 'OH']] }, 'пентанол-2', ['пентан-2-ол']),
+  Nm({ c: 5, s: [[4, 'OH']] }, 'пентанол-2', ['пентан-2-ол'], 'Ловушка! Нумеруют с того конца, к которому ближе группа OH.'),
+  Nm({ a: ['C', 'C', 'C', 'C', 'O'], s: [[2, 'Me']] }, '3-метилбутанол-1', ['3-метилбутан-1-ол']),
+  Nm({ c: 4, s: [[2, 'OH'], [3, 'Me']] }, '3-метилбутанол-2', ['3-метилбутан-2-ол']),
+  Nm(EGLY, 'этандиол-1,2', ['этан-1,2-диол', 'этиленгликоль']), Nm(GLYC, 'пропантриол-1,2,3', ['пропан-1,2,3-триол', 'глицерин']),
+]);
+add('ol', 'chains', [
+  Ch('Метан → … → формальдегид', 'CH₄ + Cl₂ → CH₃Cl + HCl (hν);  CH₃Cl + NaOH (водн.) → CH₃OH + NaCl;  CH₃OH + CuO → HCHO + Cu + H₂O (t°).',
+    [S('CH₄'), R('Cl₂, hν', ['Cl₂, hν', 'Cl₂, FeCl₃', 'HCl']), S('CH₃Cl'), R('NaOH (водн.)', ['NaOH (водн.)', 'KOH (спирт.)', 'Na']), S('CH₃OH', ['CH₃OH', 'CH₃ONa', 'C₂H₆']), R('CuO, t°'), S('HCHO', ['HCHO', 'HCOOH', 'CO₂'])]),
+  Ch('Этилен → этанол → …', 'C₂H₄ + H₂O → C₂H₅OH (H⁺);  2C₂H₅OH + 2Na → 2C₂H₅ONa + H₂;  C₂H₅OH + HBr → C₂H₅Br + H₂O;  C₂H₅OH → C₂H₅–O–C₂H₅ (t < 140 °C).',
+    [S('C₂H₄'), R('H₂O, H⁺', ['H₂O, H⁺', 'H₂, Ni', 'KMnO₄']), S('C₂H₅OH'), R('Na', ['Na', 'NaOH', 'NaCl']), S('C₂H₅ONa', ['C₂H₅ONa', 'CH₃COONa', 'C₂H₅Na'])]),
+  Ch('Пропен → пропанол-2 → ацетон', 'CH₂=CH–CH₃ + H₂O → CH₃–CH(OH)–CH₃ (Марковников);  CH₃–CH(OH)–CH₃ + CuO → CH₃–CO–CH₃ + Cu + H₂O.',
+    [S('пропен'), R('H₂O, H⁺'), S('пропанол-2', ['пропанол-2', 'пропанол-1', 'пропаналь']), R('CuO, t°', ['CuO, t°', 'H₂SO₄, t > 140 °C', 'Na']), S('ацетон', ['ацетон', 'пропаналь', 'пропионовая кислота'])]),
+  Ch('Этанол → этилен → этиленгликоль', 'C₂H₅OH → C₂H₄ + H₂O (H₂SO₄, t > 140 °C);  3C₂H₄ + 2KMnO₄ + 4H₂O → 3C₂H₄(OH)₂ + 2MnO₂ + 2KOH.',
+    [S('C₂H₅OH'), R('H₂SO₄ (конц.), t > 140 °C', ['H₂SO₄ (конц.), t > 140 °C', 'H₂SO₄ (конц.), t < 140 °C', 'CuO, t°']), S('C₂H₄', ['C₂H₄', 'C₂H₅–O–C₂H₅', 'CH₃CHO']), R('KMnO₄, H₂O'), S('этиленгликоль', ['этиленгликоль', 'глицерин', 'этанол'])]),
+]);
+add('ol', 'tf', [Tf('Общая формула предельных одноатомных спиртов CₙH₂ₙ₊₁OH', 1), Tf('Спирты реагируют с растворами щелочей', 0, 'Кислотные свойства спиртов слабее, чем у воды.'), Tf('Между молекулами спиртов образуются водородные связи', 1), Tf('Этанол и диметиловый эфир — изомеры', 1), Tf('При окислении первичного спирта CuO образуется кетон', 0, 'Альдегид; кетон — из вторичного спирта.'), Tf('Глицерин — трёхатомный спирт', 1), Tf('Метанол безопасен для питья в малых количествах', 0, 'Метанол — сильный яд.'), Tf('Этиленгликоль растворяет свежий осадок Cu(OH)₂', 1), Tf('При нагревании этанола с H₂SO₄ выше 140 °C образуется диэтиловый эфир', 0, 'Этилен; эфир — ниже 140 °C.'), Tf('Этанол получают брожением глюкозы', 1), Tf('Пропанол-2 — вторичный спирт', 1), Tf('С натрием этанол образует этилат натрия и водород', 1)]);
+add('ol', 'pairs', [Pr('CH₃OH', 'метанол'), Pr('C₂H₅OH', 'этанол'), Pr('C₂H₄(OH)₂', 'этиленгликоль'), Pr('C₃H₅(OH)₃', 'глицерин'), Pr('C₂H₅OH + Na', 'C₂H₅ONa + H₂'), Pr('C₂H₅OH, t > 140 °C', 'этилен'), Pr('C₂H₅OH, t < 140 °C', 'диэтиловый эфир'), Pr('C₂H₅OH + CuO', 'уксусный альдегид'), Pr('пропанол-2 + CuO', 'ацетон'), Pr('CO + 2H₂', 'метанол')]);
+add('ol', 'single', [
+  Sg('Общая формула предельных одноатомных спиртов', 'CₙH₂ₙ₊₁OH', ['CₙH₂ₙOH', 'CₙH₂ₙO₂', 'CₙH₂ₙ₋₁OH']), Sg('Функциональная группа спиртов', '–OH', ['–CHO', '–COOH', '–NH₂']),
+  Sg('Межклассовый изомер этанола', 'диметиловый эфир', ['этаналь', 'этиленгликоль', 'метанол']), Sg('Вещество, которое реагирует с этанолом', 'натрий', ['гидроксид натрия', 'бромная вода', 'гидроксид меди(II)']),
+  Sg('Продукт окисления пропанола-2 оксидом меди(II)', 'ацетон', ['пропаналь', 'пропионовая кислота', 'пропен']), Sg('Реактив на многоатомные спирты', 'Cu(OH)₂', ['FeCl₃', 'Ag₂O (NH₃)', 'Br₂ (водн.)']),
+  Sg('Ядовитый спирт, который нельзя отличить от этанола по запаху', 'метанол', ['глицерин', 'пропанол-2', 'бутанол-1']), Sg('Число изомерных спиртов состава C₃H₈O', '2', ['1', '3', '4'], 'Пропанол-1 и пропанол-2 (третий изомер — метилэтиловый эфир — не спирт).'),
+  Sg('Тип реакции C₂H₅OH → C₂H₄ + H₂O', 'дегидратация', ['дегидрирование', 'гидратация', 'гидрирование']), Sg('Объём водорода (н. у.) при действии Na на 2 моль этанола', '22,4 л', ['11,2 л', '44,8 л', '67,2 л']),
+  Sg('Третичный спирт', '2-метилпропанол-2', ['бутанол-2', 'пропанол-1', '2-метилпропанол-1']),
+]);
+add('ol', 'ctx', [
+  { title: 'Вещество из винограда', pic: { e: 'В →{дрожжи} 2А + 2Б;  А →{H₂SO₄, t > 140 °C} Г' }, text: 'При брожении виноградного сахара В образуются жидкость А и газ Б. Газ Б вызывает помутнение известковой воды. Жидкость А горит голубоватым пламенем и реагирует с натрием с выделением водорода. При нагревании А с концентрированной серной кислотой выше 140 °C образуется газ Г, обесцвечивающий бромную воду.',
+    qs: [['Вещество А', [['этанол', 1, 'Спиртовое брожение глюкозы: C₆H₁₂O₆ → 2C₂H₅OH + 2CO₂.'], ['метанол', 0], ['уксусная кислота', 0], ['глицерин', 0]]],
+      ['Вещество Б', [['CO₂', 1], ['CO', 0], ['H₂', 0], ['O₂', 0]]],
+      ['Вещество Г', [['этилен', 1, 'Внутримолекулярная дегидратация.'], ['диэтиловый эфир', 0, 'Эфир — ниже 140 °C.'], ['этан', 0], ['ацетилен', 0]]],
+      ['Объём газа Б (н. у.) из 90 г вещества В', [['22,4 л', 1, '90 / 180 = 0,5 моль глюкозы → 1 моль CO₂.'], ['11,2 л', 0], ['44,8 л', 0], ['5,6 л', 0]]],
+      ['Класс вещества А', [['одноатомные спирты', 1], ['многоатомные спирты', 0], ['альдегиды', 0], ['простые эфиры', 0]]]] },
+  { title: 'Два изомера C₃H₈O', pic: { m2: [PR1OL, PR2OL] }, text: 'Вещества А и Б имеют состав C₃H₈O и реагируют с натрием. При окислении оксидом меди(II) вещество А превращается в альдегид В, а вещество Б — в кетон Г, который используют как растворитель лака для ногтей.',
+    qs: [['Вещество А', [['пропанол-1', 1, 'Первичный спирт окисляется до альдегида.'], ['пропанол-2', 0], ['метилэтиловый эфир', 0, 'Эфир не реагирует с натрием.'], ['пропаналь', 0]]],
+      ['Вещество Г', [['ацетон', 1], ['пропаналь', 0], ['пропионовая кислота', 0], ['пропен', 0]]],
+      ['Вид изомерии между А и Б', [['положения функциональной группы', 1], ['углеродного скелета', 0], ['межклассовая', 0], ['цис-транс', 0]]],
+      ['Вещество Б по строению — спирт', [['вторичный', 1], ['первичный', 0], ['третичный', 0], ['многоатомный', 0]]],
+      ['Масса Б, которая с натрием даёт 2,24 л H₂ (н. у.)', [['12 г', 1, 'ν(H₂) = 0,1 моль → ν(спирта) = 0,2 моль · 60 = 12 г.'], ['6 г', 0], ['24 г', 0], ['3 г', 0]]]] },
+]);
+add('ol', 'match', [
+  Mt('Установите соответствие между условиями дегидратации этанола и продуктом', [['H₂SO₄ (конц.), t > 140 °C', 'этилен'], ['H₂SO₄ (конц.), t < 140 °C', 'диэтиловый эфир']], ['этан', 'уксусный альдегид']),
+  Mt('Установите соответствие между спиртом и продуктом его окисления CuO', [['этанол', 'этаналь'], ['пропанол-2', 'ацетон']], ['уксусная кислота', 'пропаналь']),
+  Mt('Установите соответствие между спиртом и его атомностью', [['этиленгликоль', 'двухатомный'], ['глицерин', 'трёхатомный']], ['одноатомный', 'четырёхатомный']),
+  Mt('Установите соответствие между реагентом и продуктом реакции с этанолом', [['Na', 'этилат натрия'], ['HBr', 'бромэтан']], ['этилен', 'этилацетат']),
+]);
+add('ol', 'multi', [
+  Wq('Выберите вещества, которые реагируют с этанолом', [['натрий', 1], ['бромоводород', 1], ['оксид меди(II)', 1], ['гидроксид натрия', 0, 'Спирты не реагируют со щелочами.'], ['бромная вода', 0], ['гидроксид меди(II)', 0, 'Только многоатомные спирты.']]),
+  Wq('Выберите многоатомные спирты', [['этиленгликоль', 1], ['глицерин', 1], ['этанол', 0], ['фенол', 0, 'Это фенол, а не спирт.'], ['пропанол-2', 0], ['метанол', 0]]),
+  Wq('Выберите способы получения этанола', [['гидратация этилена', 1], ['брожение глюкозы', 1], ['гидролиз хлорэтана водным раствором щёлочи', 1], ['дегидратация этилена', 0], ['окисление ацетальдегида', 0, 'Даёт уксусную кислоту.'], ['горение этана', 0]]),
+  Wq('Выберите изомеры бутанола-1', [['бутанол-2', 1], ['2-метилпропанол-2', 1], ['диэтиловый эфир', 1], ['бутаналь', 0, 'C₄H₈O'], ['бутан', 0], ['пропанол-1', 0, 'Гомолог']]),
+]);
+
+/* ================= PHENOL ================= */
+add('phenol', 'cards', [
+  Cd('Что такое фенолы?', 'Вещества, у которых группа OH связана прямо с бензольным кольцом', 'Простейший — фенол C₆H₅OH. C₆H₅–CH₂OH (бензиловый спирт) — не фенол: OH не при кольце.', { m: PHOH }),
+  Cd('Взаимное влияние в молекуле фенола', 'Кольцо усиливает кислотные свойства OH, а OH облегчает замещение в кольце', 'Поэтому фенол реагирует со щелочами (в отличие от спиртов) и бромируется без катализатора (в отличие от бензола).', { m: PHOH }),
+  Cd('Фенол + NaOH', 'C₆H₅OH + NaOH → C₆H₅ONa + H₂O', 'Образуется фенолят натрия. Старое название фенола — карболовая кислота.', { e: 'C₆H₅OH + NaOH → C₆H₅ONa + H₂O' }),
+  Cd('Фенол + натрий', '2C₆H₅OH + 2Na → 2C₆H₅ONa + H₂↑', '', { e: '2C₆H₅OH + 2Na → 2C₆H₅ONa + H₂↑' }),
+  Cd('Фенол + бромная вода', 'Белый осадок 2,4,6-трибромфенола', 'Качественная реакция. Без катализатора, сразу три атома брома — в орто- и пара-положения.', { rx: [PHOH, '+ 3Br₂ →', TBP, '↓ + 3HBr'] }),
+  Cd('Фенол + FeCl₃', 'Фиолетовое окрашивание', 'Вторая качественная реакция на фенол.', { b: 'FeCl₃ → фиолетовый' }),
+  Cd('Нитрование фенола', '2,4,6-тринитрофенол (пикриновая кислота)', 'C₆H₅OH + 3HNO₃ → C₆H₂(NO₂)₃OH + 3H₂O. Жёлтое взрывчатое вещество.', { m: TNP }),
+  Cd('Фенолят + CO₂', 'C₆H₅ONa + CO₂ + H₂O → C₆H₅OH + NaHCO₃', 'Угольная кислота вытесняет фенол — значит, фенол — очень слабая кислота, слабее угольной.', { e: 'C₆H₅ONa + CO₂ + H₂O → C₆H₅OH↓ + NaHCO₃' }),
+  Cd('Ряд кислотности', 'спирты < вода < фенол < угольная кислота < карбоновые кислоты', 'Фенол не реагирует с карбонатами, а карбоновые кислоты реагируют.', { b: 'ROH < H₂O < C₆H₅OH < H₂CO₃ < RCOOH' }),
+  Cd('Получение фенола', 'Из хлорбензола (NaOH, t°, p), кумольным способом, из каменноугольной смолы', 'Кумольный способ: из изопропилбензола получают сразу фенол и ацетон.', { e: 'C₆H₅Cl + NaOH →{t°, p} C₆H₅OH + NaCl' }),
+  Cd('Фенолформальдегидная смола', 'Поликонденсация фенола с формальдегидом', 'Выделяется вода. Из смолы делают пластмассы (фенопласты) и клеи.', { e: 'nC₆H₅OH + nHCHO → смола + nH₂O' }),
+  Cd('Физические свойства фенола', 'Бесцветные кристаллы (t пл. 41 °C), розовеют на воздухе, характерный запах', 'Ядовит, вызывает ожоги кожи. Раствор — антисептик.', { m: PHOH }),
+  Cd('Гидрирование фенола', 'C₆H₅OH + 3H₂ → C₆H₁₁OH (циклогексанол)', 'Ni, нагревание.', { e: 'C₆H₅OH + 3H₂ →{Ni, t°} C₆H₁₁OH' }),
+  Cd('Назови вещество', '2-метилфенол (о-крезол)', 'Нумерация начинается от атома C с группой OH. Метилфенолы называют крезолами.', { m: { r: 6, ar: true, s: [[1, 'OH'], [2, 'Me']] } }, true),
+]);
+add('phenol', 'why', [
+  Wq('Почему фенол реагирует с NaOH, а этанол — нет?', [['Бензольное кольцо оттягивает электроны от кислорода, связь O–H становится полярнее', 1, 'Верно: кислотные свойства фенола сильнее, чем у спиртов и воды.'], ['Фенол — твёрдое вещество', 0, 'Агрегатное состояние не влияет.'], ['В феноле больше атомов H', 0, 'Дело во взаимном влиянии атомов.'], ['Этанол — сильная кислота', 0, 'Наоборот, очень слабая.']]),
+  Wq('Почему фенол бромируется бромной водой без катализатора, а бензол — нет?', [['Группа OH отдаёт электроны кольцу и активирует орто- и пара-положения', 1, 'Верно: поэтому бром сразу замещает три атома H (2, 4, 6).'], ['В феноле есть двойные связи', 0, 'Как и в бензоле — общая π-система.'], ['Фенол — спирт', 0, 'Фенол — отдельный класс.'], ['Бромная вода — катализатор', 0, 'Катализатор здесь не нужен.']], { m: PHOH }),
+  Wq('Почему углекислый газ вытесняет фенол из фенолята натрия?', [['Угольная кислота сильнее фенола', 1, 'Верно: более сильная кислота вытесняет более слабую из её соли.'], ['CO₂ — окислитель', 0, 'Это обмен, а не окисление.'], ['Фенолят нерастворим', 0, 'Фенолят хорошо растворим; мутнеет раствор от выделившегося фенола.'], ['Фенол — газ', 0, 'Фенол — твёрдое вещество.']]),
+  Wq('Является ли C₆H₅–CH₂–OH фенолом?', [['Нет, это ароматический спирт: OH не связана с кольцом', 1, 'Верно: бензиловый спирт ведёт себя как спирт и не реагирует со щелочами.'], ['Да, в нём есть бензольное кольцо и OH', 0, 'Для фенола OH должна стоять прямо при кольце.'], ['Да, это крезол', 0, 'Крезол — метилфенол, OH при кольце.'], ['Нет, это альдегид', 0]]),
+  Wq('Что наблюдают при добавлении бромной воды к раствору фенола?', [['Обесцвечивание и белый осадок', 1, 'Образуется 2,4,6-трибромфенол.'], ['Фиолетовое окрашивание', 0, 'Это реакция с FeCl₃.'], ['Выделение газа', 0], ['Серебряный налёт', 0, 'Это реакция альдегидов.']]),
+  Wq('Чем можно отличить фенол от этанола?', [['Раствором FeCl₃ (фиолетовая окраска) или бромной водой (осадок)', 1, 'Верно: этанол этих реакций не даёт.'], ['Натрием', 0, 'Оба выделяют H₂.'], ['Горением', 0, 'Оба горят.'], ['Фенолфталеином', 0]]),
+]);
+add('phenol', 'names', [
+  Nm(PHOH, 'фенол', ['гидроксибензол', 'карболовая кислота']), Nm({ r: 6, ar: true, s: [[1, 'OH'], [2, 'Me']] }, '2-метилфенол', ['о-крезол', 'орто-крезол']),
+  Nm({ r: 6, ar: true, s: [[1, 'OH'], [3, 'Me']] }, '3-метилфенол', ['м-крезол', 'мета-крезол']), Nm({ r: 6, ar: true, s: [[1, 'OH'], [4, 'Me']] }, '4-метилфенол', ['п-крезол', 'пара-крезол']),
+  Nm(TBP, '2,4,6-трибромфенол'), Nm(TNP, '2,4,6-тринитрофенол', ['пикриновая кислота']),
+  Nm({ r: 6, ar: true, s: [[1, 'OH'], [4, 'NO2']] }, '4-нитрофенол', ['п-нитрофенол']), Nm({ r: 6, ar: true, s: [[1, 'OH'], [2, 'Cl']] }, '2-хлорфенол', ['о-хлорфенол']),
+]);
+add('phenol', 'chains', [
+  Ch('Бензол → фенол → …', 'C₆H₆ + Cl₂ → C₆H₅Cl + HCl (FeCl₃);  C₆H₅Cl + NaOH → C₆H₅OH + NaCl (t°, p);  C₆H₅OH + NaOH → C₆H₅ONa + H₂O;  C₆H₅ONa + CO₂ + H₂O → C₆H₅OH + NaHCO₃.',
+    [S('C₆H₆'), R('Cl₂, FeCl₃', ['Cl₂, FeCl₃', 'Cl₂, hν', 'HCl']), S('C₆H₅Cl', ['C₆H₅Cl', 'C₆H₆Cl₆', 'C₆H₅CH₂Cl']), R('NaOH, t°, p'), S('C₆H₅OH'), R('NaOH'), S('C₆H₅ONa', ['C₆H₅ONa', 'C₆H₅COONa', 'C₆H₅Na']), R('CO₂, H₂O', ['CO₂, H₂O', 'NaCl', 'H₂']), S('C₆H₅OH')]),
+  Ch('Ацетилен → … → трибромфенол', '3C₂H₂ → C₆H₆ (C акт., 600 °C);  C₆H₆ + Cl₂ → C₆H₅Cl + HCl (FeCl₃);  C₆H₅Cl + NaOH → C₆H₅OH + NaCl;  C₆H₅OH + 3Br₂ → C₆H₂Br₃OH↓ + 3HBr.',
+    [S('C₂H₂'), R('C акт., 600 °C'), S('C₆H₆', ['C₆H₆', 'C₆H₁₂', 'C₄H₄']), R('Cl₂, FeCl₃'), S('C₆H₅Cl'), R('NaOH, t°, p'), S('фенол'), R('Br₂ (водн.)', ['Br₂ (водн.)', 'FeCl₃', 'HBr']), S('2,4,6-трибромфенол', ['2,4,6-трибромфенол', 'бромбензол', '4-бромфенол'])]),
+]);
+add('phenol', 'tf', [Tf('Фенол реагирует с раствором NaOH', 1), Tf('Фенол — более сильная кислота, чем угольная', 0, 'Слабее: CO₂ вытесняет фенол из фенолята.'), Tf('С бромной водой фенол даёт белый осадок', 1), Tf('Фенол с FeCl₃ даёт фиолетовое окрашивание', 1), Tf('C₆H₅CH₂OH относится к фенолам', 0, 'Это ароматический спирт.'), Tf('Фенол реагирует с карбонатом натрия с выделением CO₂', 0, 'Фенол слабее угольной кислоты.'), Tf('Группа OH облегчает замещение в бензольном кольце', 1), Tf('Фенол ядовит и вызывает ожоги', 1), Tf('Пикриновая кислота — продукт нитрования фенола', 1), Tf('Фенол бромируется только в присутствии FeBr₃', 0, 'Катализатор не нужен.')]);
+add('phenol', 'pairs', [Pr('C₆H₅OH', 'фенол'), Pr('C₆H₅ONa', 'фенолят натрия'), Pr('C₆H₅OH + 3Br₂', '2,4,6-трибромфенол'), Pr('C₆H₅OH + 3HNO₃', 'пикриновая кислота'), Pr('фенол + FeCl₃', 'фиолетовый цвет'), Pr('C₆H₅Cl + NaOH (t°, p)', 'фенол'), Pr('фенол + HCHO', 'фенолформальдегидная смола'), Pr('метилфенол', 'крезол')]);
+add('phenol', 'single', [
+  Sg('Реактив, дающий с фенолом фиолетовое окрашивание', 'FeCl₃', ['Cu(OH)₂', 'KMnO₄', 'Ag₂O (NH₃)']), Sg('Продукт реакции фенола с бромной водой', '2,4,6-трибромфенол', ['бромбензол', '2-бромфенол', 'бромциклогексан']),
+  Sg('Вещество, которое реагирует с фенолом, но не реагирует с этанолом', 'NaOH', ['Na', 'O₂', 'HBr']), Sg('Самая слабая кислота из перечисленных', 'этанол', ['фенол', 'угольная кислота', 'уксусная кислота']),
+  Sg('Масса осадка из 9,4 г фенола и избытка бромной воды', '33,1 г', ['9,4 г', '16,5 г', '66,2 г']), Sg('Фенол образуется при действии CO₂ и воды на', 'фенолят натрия', ['бензол', 'бензоат натрия', 'хлорбензол']),
+  Sg('Фенолы — это вещества, у которых группа OH связана', 'с бензольным кольцом', ['с боковой цепью', 'с атомом кислорода', 'с карбонильной группой']),
+  Sg('Продукт поликонденсации фенола с формальдегидом', 'фенолформальдегидная смола', ['полиэтилен', 'капрон', 'каучук']),
+]);
+add('phenol', 'ctx', [
+  { title: 'Карболовая кислота', pic: { m: PHOH }, text: 'Бесцветные кристаллы вещества А розовеют на воздухе и используются для дезинфекции. А реагирует с раствором щёлочи, образуя соль Б. При пропускании CO₂ через раствор Б снова выделяется А. С бромной водой А даёт белый осадок В, а с раствором хлорида железа(III) — фиолетовое окрашивание.',
+    qs: [['Вещество А', [['фенол', 1], ['этанол', 0], ['бензол', 0], ['бензойная кислота', 0]]],
+      ['Вещество Б', [['фенолят натрия', 1], ['бензоат натрия', 0], ['этилат натрия', 0], ['хлорбензол', 0]]],
+      ['Вывод из реакции Б с CO₂', [['А — более слабая кислота, чем угольная', 1], ['А — сильная кислота', 0], ['А — основание', 0], ['А — окислитель', 0]]],
+      ['Вещество В', [['2,4,6-трибромфенол', 1], ['бромбензол', 0], ['4-бромфенол', 0], ['гексабромциклогексан', 0]]],
+      ['Масса В из 18,8 г А', [['66,2 г', 1, '0,2 моль · 331 = 66,2 г.'], ['33,1 г', 0], ['18,8 г', 0], ['99,3 г', 0]]]] },
+  { title: 'Из бензола — пластмасса', pic: { e: 'C₆H₆ →{Cl₂, FeCl₃} А →{NaOH, t°, p} Б;  Б + HCHO → В' }, text: 'Бензол хлорировали в присутствии FeCl₃ и получили вещество А. При нагревании А с раствором NaOH под давлением образовалось вещество Б, которое с формальдегидом образует полимер В. Из В делают корпуса розеток и электроизоляторы.',
+    qs: [['Вещество А', [['хлорбензол', 1], ['гексахлорциклогексан', 0], ['бензилхлорид', 0], ['1,2-дихлорбензол', 0]]],
+      ['Вещество Б', [['фенол', 1], ['бензиловый спирт', 0], ['циклогексанол', 0], ['бензойная кислота', 0]]],
+      ['Тип реакции образования В', [['поликонденсация', 1, 'Кроме полимера выделяется вода.'], ['полимеризация', 0], ['этерификация', 0], ['гидролиз', 0]]],
+      ['Реакция, которая отличает Б от бензола', [['с бромной водой', 1], ['горение', 0], ['с водородом', 0], ['нитрование', 0]]],
+      ['Масса Б из 22,5 г А (выход 100 %)', [['18,8 г', 1, '0,2 моль хлорбензола → 0,2 моль фенола.'], ['9,4 г', 0], ['22,5 г', 0], ['15,6 г', 0]]]] },
+]);
+add('phenol', 'match', [
+  Mt('Установите соответствие между реагентом и признаком реакции с фенолом', [['Br₂ (водн.)', 'белый осадок'], ['FeCl₃', 'фиолетовое окрашивание']], ['выделение газа', 'серебряный налёт']),
+  Mt('Установите соответствие между веществом и тем, реагирует ли оно с NaOH', [['фенол', 'реагирует'], ['этанол', 'не реагирует']], ['реагирует со взрывом', 'реагирует только при 1500 °C']),
+  Mt('Установите соответствие между реагентами и продуктом', [['C₆H₅OH + NaOH', 'фенолят натрия'], ['C₆H₅OH + 3HNO₃', 'пикриновая кислота']], ['бензоат натрия', 'нитробензол']),
+]);
+add('phenol', 'multi', [
+  Wq('Выберите вещества, которые реагируют с фенолом', [['NaOH', 1], ['Na', 1], ['Br₂ (водн.)', 1], ['NaHCO₃', 0, 'Фенол слабее угольной кислоты.'], ['HCl', 0], ['Cu(OH)₂', 0]]),
+  Wq('Выберите верные утверждения о феноле', [['кислотные свойства сильнее, чем у этанола', 1], ['бромируется без катализатора', 1], ['ядовит', 1], ['жидкость при комнатной температуре', 0, 'Кристаллы, t пл. 41 °C.'], ['сильнее угольной кислоты', 0], ['не реагирует с натрием', 0]]),
+  Wq('Выберите способы получения фенола', [['из хлорбензола и NaOH (t°, p)', 1], ['кумольный способ', 1], ['из каменноугольной смолы', 1], ['гидратация бензола', 0], ['окисление толуола', 0, 'Даёт бензойную кислоту.'], ['брожение глюкозы', 0]]),
+]);
+
+/* ================= ALDEHYDES & KETONES ================= */
+add('ald', 'cards', [
+  Cd('Альдегидная группа', '–CHO: атом C связан двойной связью с O и одинарной с H', 'Группа C=O называется карбонильной. Атом C в ней sp²-гибридизован, связь C=O сильно полярна.', 'carbonyl'),
+  Cd('Общая формула предельных альдегидов и кетонов', 'CₙH₂ₙO', 'Альдегиды и кетоны с одинаковым числом атомов C — межклассовые изомеры: пропаналь и ацетон (C₃H₆O).', { m2: [PRCHO, ACETONE] }),
+  Cd('Кетоны', 'Карбонильная группа C=O связана с двумя радикалами: R–CO–R′', 'Простейший кетон — ацетон (пропанон) CH₃–CO–CH₃.', { m: ACETONE }),
+  Cd('Как называют альдегиды и кетоны?', 'Альдегиды — суффикс -аль, кетоны — суффикс -он с номером', 'Атом C альдегидной группы всегда первый, поэтому номер не пишут: бутаналь, 2-метилпропаналь. Кетон: бутанон, пентанон-2.', { m: PRCHO }),
+  Cd('Формальдегид (метаналь)', 'HCHO — газ с резким запахом; 40 % раствор — формалин', 'Ядовит. Применяют для получения фенолформальдегидных смол, для хранения биопрепаратов.', { m: HCHO }),
+  Cd('Уксусный альдегид (этаналь)', 'CH₃CHO — жидкость с запахом зелёных яблок', 'Получают по реакции Кучерова или окислением этанола.', { m: MECHO }),
+  Cd('Реакция «серебряного зеркала»', 'RCHO + Ag₂O →(NH₃) RCOOH + 2Ag↓', 'Качественная реакция на альдегидную группу: на стенках пробирки — блестящий слой серебра. Формальдегид даёт 4Ag.', { e: 'CH₃CHO + Ag₂O →{NH₃, t°} CH₃COOH + 2Ag↓' }),
+  Cd('Реакция с гидроксидом меди(II)', 'При нагревании голубой Cu(OH)₂ → красный осадок Cu₂O', 'RCHO + 2Cu(OH)₂ → RCOOH + Cu₂O↓ + 2H₂O. Вторая качественная реакция на альдегиды.', { e: 'CH₃CHO + 2Cu(OH)₂ →{t°} CH₃COOH + Cu₂O↓ + 2H₂O' }),
+  Cd('Гидрирование альдегидов и кетонов', 'Альдегид → первичный спирт, кетон → вторичный спирт', 'Это восстановление (присоединение H₂ по C=O; Ni, t°).', { e: 'CH₃CHO + H₂ →{Ni, t°} C₂H₅OH' }),
+  Cd('Окисление альдегидов', 'Альдегид → карбоновая кислота', 'Окисляются очень легко: кислородом (кат.), KMnO₄, Ag₂O, Cu(OH)₂. 2CH₃CHO + O₂ → 2CH₃COOH.', { e: '2CH₃CHO + O₂ →{кат.} 2CH₃COOH' }),
+  Cd('Дают ли кетоны «серебряное зеркало»?', 'Нет', 'У кетонов нет атома H при карбонильной группе — они окисляются очень трудно. Так отличают альдегид от кетона.', { m: ACETONE }),
+  Cd('Получение альдегидов', 'Окисление первичных спиртов (CuO), реакция Кучерова, окисление метана (→ HCHO)', 'C₂H₅OH + CuO → CH₃CHO + Cu + H₂O;  C₂H₂ + H₂O → CH₃CHO (Hg²⁺).', { e: 'HC≡CH + H₂O →{Hg²⁺, H⁺} CH₃CHO' }),
+  Cd('Получение ацетона', 'Окисление пропанола-2, кумольный способ (вместе с фенолом), гидратация пропина', 'Ацетон — растворитель лаков и красок.', { e: 'CH₃–CH(OH)–CH₃ + CuO →{t°} CH₃–CO–CH₃ + Cu + H₂O' }),
+  Cd('Назови вещество', '2-метилпропаналь', 'Нумерация от атома C альдегидной группы; номер альдегидной группы не пишут.', { m: { c: 3, s: [[1, '=O'], [2, 'Me']] } }, true),
+  Cd('Назови вещество', 'бутанон (бутанон-2)', 'Карбонильная группа у C2; номер можно не писать — другого бутанона нет.', { m: { c: 4, s: [[2, '=O']] } }, true),
+]);
+add('ald', 'why', [
+  Wq('Почему альдегиды легко окисляются, а кетоны — нет?', [['У альдегида при группе C=O есть атом H, у кетона — нет', 1, 'Верно: связь C–H альдегидной группы легко превращается в C–OH (кислоту).'], ['Кетоны — газы', 0, 'Ацетон — жидкость.'], ['В кетонах нет двойной связи', 0, 'Есть — C=O.'], ['Альдегиды — сильные кислоты', 0, 'Альдегиды не кислоты.']], { m2: [MECHO, ACETONE] }),
+  Wq('Что образуется при гидрировании ацетона?', [['пропанол-2', 1, 'Верно: кетон восстанавливается до вторичного спирта.'], ['пропанол-1', 0, 'Первичный спирт — из пропаналя.'], ['пропан', 0], ['пропионовая кислота', 0, 'Кислота — продукт окисления, а не восстановления.']]),
+  Wq('Чем можно отличить пропаналь от ацетона?', [['Аммиачным раствором Ag₂O: пропаналь даёт «серебряное зеркало»', 1, 'Верно: кетоны эту реакцию не дают.'], ['Натрием', 0, 'Ни тот, ни другой не выделяет H₂.'], ['По формуле', 0, 'Формула одинаковая — C₃H₆O.'], ['Горением', 0, 'Оба горят.']]),
+  Wq('Почему пропаналь и ацетон — изомеры?', [['Состав одинаковый (C₃H₆O), строение разное', 1, 'Верно: межклассовая изомерия альдегидов и кетонов.'], ['Они гомологи', 0], ['Оба дают серебряное зеркало', 0, 'Ацетон не даёт.'], ['Это одно вещество', 0]], { m2: [PRCHO, ACETONE] }),
+  Wq('Что наблюдают при нагревании альдегида со свежим Cu(OH)₂?', [['Голубой осадок становится красным (Cu₂O)', 1, 'Верно.'], ['Образуется ярко-синий раствор', 0, 'Это реакция многоатомных спиртов (на холоду).'], ['Выделяется газ', 0], ['Появляется фиолетовая окраска', 0, 'Это фенол + FeCl₃.']]),
+  Wq('Сколько серебра (моль) даёт 1 моль формальдегида с избытком Ag₂O?', [['4 моль', 1, 'Формальдегид окисляется до CO₂: HCHO + 2Ag₂O → CO₂ + H₂O + 4Ag.'], ['2 моль', 0, 'Так для остальных альдегидов.'], ['1 моль', 0], ['6 моль', 0]], { m: HCHO }),
+]);
+add('ald', 'names', [
+  Nm(HCHO, 'метаналь', ['формальдегид', 'муравьиный альдегид']), Nm(MECHO, 'этаналь', ['уксусный альдегид', 'ацетальдегид']),
+  Nm(PRCHO, 'пропаналь', ['пропионовый альдегид']), Nm({ c: 4, s: [[1, '=O']] }, 'бутаналь', ['масляный альдегид']),
+  Nm({ c: 3, s: [[1, '=O'], [2, 'Me']] }, '2-метилпропаналь'), Nm({ c: 4, s: [[1, '=O'], [3, 'Me']] }, '3-метилбутаналь'),
+  Nm({ c: 4, s: [[4, '=O'], [2, 'Me']] }, '3-метилбутаналь', [], 'Ловушка! Нумерацию начинают от атома C альдегидной группы.'),
+  Nm(ACETONE, 'пропанон', ['ацетон', 'пропанон-2', 'пропан-2-он']), Nm({ c: 4, s: [[2, '=O']] }, 'бутанон', ['бутанон-2', 'бутан-2-он']),
+  Nm({ c: 5, s: [[2, '=O']] }, 'пентанон-2', ['пентан-2-он']), Nm({ c: 5, s: [[3, '=O']] }, 'пентанон-3', ['пентан-3-он']),
+  Nm({ c: 4, s: [[2, '=O'], [3, 'Me']] }, '3-метилбутанон-2', ['3-метилбутан-2-он', '3-метилбутанон']),
+]);
+add('ald', 'chains', [
+  Ch('Карбид кальция → … → уксусная кислота', 'CaC₂ + 2H₂O → C₂H₂ + Ca(OH)₂;  C₂H₂ + H₂O → CH₃CHO (Hg²⁺);  CH₃CHO + Ag₂O → CH₃COOH + 2Ag (NH₃).',
+    [S('CaC₂'), R('H₂O'), S('C₂H₂', ['C₂H₂', 'C₂H₄', 'CH₄']), R('H₂O, Hg²⁺', ['H₂O, Hg²⁺', 'H₂, Pd', 'HCl']), S('CH₃CHO', ['CH₃CHO', 'C₂H₅OH', 'CH₃COOH']), R('Ag₂O (NH₃)'), S('CH₃COOH', ['CH₃COOH', 'C₂H₅OH', 'CO₂'])]),
+  Ch('Этанол ⇄ этаналь → …', 'C₂H₅OH + CuO → CH₃CHO + Cu + H₂O;  CH₃CHO + H₂ → C₂H₅OH (Ni);  CH₃CHO + 2Cu(OH)₂ → CH₃COOH + Cu₂O + 2H₂O.',
+    [S('C₂H₅OH'), R('CuO, t°', ['CuO, t°', 'H₂SO₄, t°', 'Na']), S('CH₃CHO'), R('H₂, Ni', ['H₂, Ni', 'O₂', 'H₂O']), S('C₂H₅OH'), R('CuO, t°'), S('CH₃CHO'), R('Cu(OH)₂, t°'), S('CH₃COOH', ['CH₃COOH', 'HCOOH', 'C₂H₅OH'])]),
+  Ch('Метан → формальдегид → …', 'CH₄ + O₂ → HCHO + H₂O (кат.);  HCHO + H₂ → CH₃OH (Ni);  HCHO + Ag₂O → HCOOH + 2Ag (при недостатке окислителя).',
+    [S('CH₄'), R('O₂, кат.'), S('HCHO', ['HCHO', 'CO₂', 'CH₃OH']), R('H₂, Ni'), S('CH₃OH', ['CH₃OH', 'CH₄', 'HCOOH'])]),
+]);
+add('ald', 'tf', [Tf('Общая формула предельных альдегидов CₙH₂ₙO', 1), Tf('Ацетон даёт реакцию «серебряного зеркала»', 0, 'Кетоны её не дают.'), Tf('При гидрировании альдегидов образуются первичные спирты', 1), Tf('Формалин — водный раствор формальдегида', 1), Tf('Пропаналь и ацетон — изомеры', 1), Tf('При окислении альдегидов образуются спирты', 0, 'Кислоты; спирты — при восстановлении.'), Tf('Уксусный альдегид получают по реакции Кучерова', 1), Tf('Альдегиды с Cu(OH)₂ при нагревании дают красный осадок', 1), Tf('Атом C карбонильной группы в sp³-гибридизации', 0, 'sp².'), Tf('Формальдегид при комнатной температуре — газ', 1), Tf('При гидрировании ацетона образуется пропанол-1', 0, 'Пропанол-2.')]);
+add('ald', 'pairs', [Pr('HCHO', 'формальдегид'), Pr('CH₃CHO', 'уксусный альдегид'), Pr('CH₃COCH₃', 'ацетон'), Pr('CH₃CHO + H₂', 'этанол'), Pr('CH₃CHO + Ag₂O', 'CH₃COOH + 2Ag'), Pr('CH₃COCH₃ + H₂', 'пропанол-2'), Pr('C₂H₂ + H₂O (Hg²⁺)', 'этаналь'), Pr('RCHO + 2Cu(OH)₂', 'Cu₂O↓'), Pr('40 % раствор HCHO', 'формалин')]);
+add('ald', 'single', [
+  Sg('Функциональная группа альдегидов', '–CHO', ['–OH', '–COOH', '–CO–']), Sg('Общая формула предельных альдегидов', 'CₙH₂ₙO', ['CₙH₂ₙ₊₂O', 'CₙH₂ₙO₂', 'CₙH₂ₙ₋₂O']),
+  Sg('Межклассовый изомер пропаналя', 'ацетон', ['пропанол-1', 'пропионовая кислота', 'пропен']), Sg('Реактив, отличающий альдегид от кетона', 'Ag₂O (NH₃)', ['Na', 'NaOH', 'H₂O']),
+  Sg('Продукт восстановления уксусного альдегида', 'этанол', ['уксусная кислота', 'этан', 'этилен']), Sg('Масса серебра (г) из 0,1 моль этаналя', '21,6', ['10,8', '43,2', '2,16']),
+  Sg('Продукт гидратации ацетилена (реакция Кучерова)', 'этаналь', ['этанол', 'уксусная кислота', 'этиленгликоль']), Sg('Гибридизация атома C в группе C=O', 'sp²', ['sp³', 'sp', 'sp³d']),
+  Sg('Вещество для хранения биопрепаратов', 'формалин', ['ацетон', 'глицерин', 'уксус']), Sg('Цвет осадка в реакции альдегида с Cu(OH)₂ при нагревании', 'красный', ['голубой', 'белый', 'чёрный']),
+]);
+add('ald', 'ctx', [
+  { title: 'Яблочный запах', pic: { e: 'CaC₂ →{H₂O} А →{H₂O, Hg²⁺} Б →{Ag₂O, NH₃} В' }, text: 'При действии воды на карбид кальция выделяется газ А. Его пропустили через воду в присутствии солей ртути и получили жидкость Б с запахом зелёных яблок. При нагревании Б с аммиачным раствором оксида серебра на стенках пробирки образовался блестящий налёт, а Б превратилось в кислоту В.',
+    qs: [['Вещество Б', [['уксусный альдегид', 1, 'Реакция Кучерова.'], ['этанол', 0], ['ацетон', 0], ['уксусная кислота', 0]]],
+      ['Вещество В', [['уксусная кислота', 1], ['муравьиная кислота', 0], ['этанол', 0], ['угольная кислота', 0]]],
+      ['Название реакции Б с оксидом серебра', [['«серебряного зеркала»', 1], ['Кучерова', 0], ['Вагнера', 0], ['Зинина', 0]]],
+      ['Что получится при гидрировании Б', [['этанол', 1], ['этан', 0], ['уксусная кислота', 0], ['этилен', 0]]],
+      ['Масса серебра из 8,8 г Б', [['43,2 г', 1, '0,2 моль · 2 · 108 = 43,2 г.'], ['21,6 г', 0], ['10,8 г', 0], ['86,4 г', 0]]]] },
+  { title: 'Изомеры C₃H₆O', pic: { m2: [PRCHO, ACETONE] }, text: 'Вещества А и Б имеют формулу C₃H₆O. А даёт реакцию «серебряного зеркала», а Б — нет. Б используют как растворитель; его получают окислением спирта В. При гидрировании А образуется спирт Г.',
+    qs: [['Вещество А', [['пропаналь', 1], ['ацетон', 0], ['пропанол-1', 0], ['пропен', 0]]],
+      ['Вещество Б', [['ацетон', 1], ['пропаналь', 0], ['пропанол-2', 0], ['метилэтиловый эфир', 0]]],
+      ['Спирт В', [['пропанол-2', 1, 'Вторичный спирт окисляется до кетона.'], ['пропанол-1', 0], ['этанол', 0], ['глицерин', 0]]],
+      ['Спирт Г', [['пропанол-1', 1, 'Альдегид восстанавливается до первичного спирта.'], ['пропанол-2', 0], ['пропандиол', 0], ['метанол', 0]]],
+      ['Вид изомерии между А и Б', [['межклассовая', 1], ['положения кратной связи', 0], ['углеродного скелета', 0], ['цис-транс', 0]]]] },
+]);
+add('ald', 'match', [
+  Mt('Установите соответствие между веществом и продуктом его гидрирования', [['этаналь', 'этанол'], ['ацетон', 'пропанол-2']], ['пропанол-1', 'уксусная кислота']),
+  Mt('Установите соответствие между реагентом и признаком реакции с альдегидом', [['Ag₂O (NH₃), t°', 'серебряный налёт'], ['Cu(OH)₂, t°', 'красный осадок']], ['ярко-синий раствор', 'фиолетовая окраска']),
+  Mt('Установите соответствие между веществом и классом', [['CH₃CHO', 'альдегиды'], ['CH₃COCH₃', 'кетоны']], ['спирты', 'сложные эфиры']),
+  Mt('Установите соответствие между исходным веществом и способом получения уксусного альдегида', [['ацетилен', 'реакция Кучерова'], ['этанол', 'окисление оксидом меди(II)']], ['гидратация этилена', 'брожение']),
+]);
+add('ald', 'multi', [
+  Wq('Выберите вещества, которые дают реакцию «серебряного зеркала»', [['формальдегид', 1], ['уксусный альдегид', 1], ['муравьиная кислота', 1], ['ацетон', 0], ['этанол', 0], ['уксусная кислота', 0]]),
+  Wq('Выберите реакции, характерные для уксусного альдегида', [['гидрирование', 1], ['окисление Cu(OH)₂', 1], ['окисление Ag₂O', 1], ['реакция с NaOH', 0], ['этерификация', 0, 'Характерна для спиртов и кислот.'], ['гидролиз', 0]]),
+  Wq('Выберите изомеры бутаналя', [['бутанон', 1], ['2-метилпропаналь', 1], ['3-метилбутаналь', 0, 'C₅H₁₀O — гомолог'], ['бутанол-1', 0, 'C₄H₁₀O'], ['бутановая кислота', 0, 'C₄H₈O₂'], ['пропаналь', 0, 'гомолог']]),
+]);
+
+/* ===== OXYGEN-CONTAINING (2): carboxylic acids, esters & fats, carbohydrates ===== */
+Object.assign(ILL, {
+  ester: `<svg viewBox="0 0 360 110" width="360" height="110">
+    <text x="30" y="60" dy=".35em" text-anchor="middle" class="mol-l">CH₃</text><line x1="50" y1="60" x2="70" y2="60" class="mol-b"/><text x="80" y="60" dy=".35em" text-anchor="middle" class="mol-l">C</text>
+    <line x1="77" y1="47" x2="77" y2="27" class="mol-b"/><line x1="83" y1="47" x2="83" y2="27" class="mol-b"/><text x="80" y="16" dy=".35em" text-anchor="middle" class="mol-l o">O</text>
+    <line x1="90" y1="60" x2="104" y2="60" class="mol-b"/>
+    <rect x="104" y="44" width="70" height="32" rx="12" fill="#fde2e2" stroke="#e0524a" stroke-dasharray="4 3"/>
+    <text x="122" y="60" dy=".35em" text-anchor="middle" class="mol-l o">OH</text><text x="160" y="60" dy=".35em" text-anchor="middle" class="mol-l">H</text>
+    <line x1="172" y1="60" x2="190" y2="60" class="mol-b"/><text x="200" y="60" dy=".35em" text-anchor="middle" class="mol-l o">O</text><line x1="210" y1="60" x2="226" y2="60" class="mol-b"/><text x="248" y="60" dy=".35em" text-anchor="middle" class="mol-l">C₂H₅</text>
+    <text x="139" y="98" text-anchor="middle" font-size="12.5" font-weight="900" fill="#c0504a">→ H₂O</text>
+    <text x="80" y="98" text-anchor="middle" font-size="12" font-weight="800" fill="#8089a3">кислота</text><text x="228" y="98" text-anchor="middle" font-size="12" font-weight="800" fill="#8089a3">спирт</text>
+    <text x="318" y="54" text-anchor="middle" font-size="12" font-weight="800" fill="#8d74c9">OH — от</text><text x="318" y="70" text-anchor="middle" font-size="12" font-weight="800" fill="#8d74c9">кислоты!</text></svg>`,
+});
+const STEAR = 'C₁₇H₃₅COOH', OLEIC = 'C₁₇H₃₃COOH', PALM = 'C₁₅H₃₁COOH';
+
+/* ================= CARBOXYLIC ACIDS ================= */
+add('acid', 'cards', [
+  Cd('Карбоксильная группа', '–COOH: карбонильная C=O и гидроксильная –OH у одного атома C', 'Общая формула предельных одноосновных кислот CₙH₂ₙ₊₁COOH, или CₙH₂ₙO₂.', { m: ACOH }),
+  Cd('Как называют карбоновые кислоты?', 'Корень + -овая кислота; атом C группы COOH — первый', 'CH₃–CH₂–COOH — пропановая (пропионовая) кислота; номер группы COOH не пишут.', { m: PRCOOH }),
+  Cd('Тривиальные названия кислот', 'HCOOH — муравьиная, CH₃COOH — уксусная, C₂H₅COOH — пропионовая, C₃H₇COOH — масляная', 'Их соли: формиаты, ацетаты, пропионаты, бутираты.', { m2: [HCOOH, ACOH] }),
+  Cd('Диссоциация уксусной кислоты', 'CH₃COOH ⇄ CH₃COO⁻ + H⁺ — слабая кислота', 'Лакмус краснеет. Чем длиннее радикал, тем слабее кислота; муравьиная — самая сильная в ряду.', { e: 'CH₃COOH ⇄ CH₃COO⁻ + H⁺' }),
+  Cd('Кислота + активный металл', '2CH₃COOH + Mg → (CH₃COO)₂Mg + H₂↑', 'Реагируют металлы, стоящие в ряду активности до водорода.', { e: '2CH₃COOH + Mg → (CH₃COO)₂Mg + H₂↑' }),
+  Cd('Кислота + основный оксид', '2CH₃COOH + CuO → (CH₃COO)₂Cu + H₂O', 'Образуется ацетат меди(II) — раствор голубой.', { e: '2CH₃COOH + CuO → (CH₃COO)₂Cu + H₂O' }),
+  Cd('Кислота + щёлочь', 'CH₃COOH + NaOH → CH₃COONa + H₂O', 'Реакция нейтрализации; соль — ацетат натрия.', { e: 'CH₃COOH + NaOH → CH₃COONa + H₂O' }),
+  Cd('Кислота + карбонат', '2CH₃COOH + Na₂CO₃ → 2CH₃COONa + H₂O + CO₂↑', 'Выделение CO₂ отличает карбоновые кислоты от фенола и спиртов: они сильнее угольной кислоты.', { e: '2CH₃COOH + Na₂CO₃ → 2CH₃COONa + H₂O + CO₂↑' }),
+  Cd('Этерификация', 'RCOOH + R′OH ⇄ RCOOR′ + H₂O', 'Катализатор — H₂SO₄ (конц.). Группа OH уходит от кислоты, атом H — от спирта.', 'ester'),
+  Cd('Галогенирование кислот', 'CH₃COOH + Cl₂ → CH₂Cl–COOH + HCl', 'Замещается H у соседнего с COOH атома C (α-положение). Хлоруксусная кислота сильнее уксусной.', { e: 'CH₃COOH + Cl₂ →{P} CH₂Cl–COOH + HCl' }),
+  Cd('Особенность муравьиной кислоты', 'В молекуле есть альдегидная группа — даёт «серебряное зеркало»', 'HCOOH + Ag₂O → CO₂ + H₂O + 2Ag. С H₂SO₄ (конц.) разлагается: HCOOH → CO + H₂O.', { m: HCOOH }),
+  Cd('Почему кислоты кипят выше спиртов?', 'Образуют прочные водородные связи и димеры', 'Уксусная кислота кипит при 118 °C, а при 16,6 °C застывает в «ледяную» уксусную кислоту.', { m: ACOH }),
+  Cd('Получение уксусной кислоты', 'Окисление ацетальдегида, окисление бутана, уксуснокислое брожение этанола', 'В лаборатории: CH₃COONa + H₂SO₄ → CH₃COOH + NaHSO₄ (сильная кислота вытесняет слабую).', { e: '2CH₃CHO + O₂ →{кат.} 2CH₃COOH' }),
+  Cd('Высшие карбоновые кислоты', `Пальмитиновая ${PALM} и стеариновая ${STEAR} — предельные, твёрдые; олеиновая ${OLEIC} — одна C=C, жидкая`, 'Входят в состав жиров. Олеиновая кислота обесцвечивает бромную воду.', { b: `${STEAR} · ${OLEIC}` }),
+  Cd('Мыла', 'Натриевые (твёрдые) и калиевые (жидкие) соли высших кислот', `${STEAR.replace('COOH', 'COONa')} — стеарат натрия. В жёсткой воде образуют осадок кальциевых солей.`, { b: 'C₁₇H₃₅COONa' }),
+  Cd('Непредельные и ароматические кислоты', 'Акриловая CH₂=CH–COOH, бензойная C₆H₅COOH', 'Акриловая обесцвечивает бромную воду и полимеризуется. Бензойная — продукт окисления толуола.', { e: 'CH₂=CH–COOH + Br₂ → CH₂Br–CHBr–COOH' }),
+  Cd('Двухосновная кислота', 'Щавелевая HOOC–COOH', 'Две группы COOH — образует два ряда солей. Содержится в щавеле.', { b: 'HOOC–COOH' }),
+]);
+add('acid', 'why', [
+  Wq('Почему уксусная кислота вытесняет CO₂ из карбонатов, а фенол — нет?', [['Карбоновые кислоты сильнее угольной, а фенол — слабее', 1, 'Верно: более сильная кислота вытесняет более слабую из соли.'], ['Фенол не растворяется в воде', 0, 'Немного растворяется — дело в силе кислоты.'], ['Уксусная кислота — окислитель', 0], ['Фенол реагирует с CO₂', 0]]),
+  Wq('Почему муравьиная кислота даёт реакцию «серебряного зеркала»?', [['В её молекуле есть альдегидная группа H–C(=O)–', 1, 'Верно: HCOOH одновременно кислота и альдегид.'], ['Она самая сильная кислота', 0, 'Сила кислоты тут ни при чём.'], ['Она содержит серебро', 0], ['Это свойство всех кислот', 0, 'Уксусная кислота такую реакцию не даёт.']], { m: HCOOH }),
+  Wq('Почему хлоруксусная кислота сильнее уксусной?', [['Атом хлора оттягивает электроны, связь O–H становится полярнее', 1, 'Верно: электроотрицательные заместители усиливают кислотные свойства.'], ['Хлор — металл', 0], ['У неё больше молярная масса', 0], ['Она содержит две группы COOH', 0]]),
+  Wq('Почему уксусная кислота кипит при 118 °C, а этанол — при 78 °C?', [['Молекулы кислоты образуют более прочные водородные связи (димеры)', 1, 'Верно.'], ['В кислоте нет водородных связей', 0], ['Этанол — газ', 0], ['У кислоты меньше молярная масса', 0, 'Больше: 60 против 46.']]),
+  Wq('Что произойдёт при действии серной кислоты на ацетат натрия?', [['Выделится уксусная кислота', 1, 'Сильная кислота вытесняет слабую: CH₃COONa + H₂SO₄ → CH₃COOH + NaHSO₄.'], ['Реакция не идёт', 0], ['Выделится CO₂', 0], ['Образуется этанол', 0]]),
+  Wq('Почему олеиновая кислота обесцвечивает бромную воду, а стеариновая — нет?', [['В радикале олеиновой кислоты есть двойная связь C=C', 1, 'Верно: C₁₇H₃₃ — непредельный радикал.'], ['Олеиновая кислота сильнее', 0], ['Стеариновая кислота — газ', 0], ['Бром реагирует с группой COOH', 0]]),
+]);
+add('acid', 'names', [
+  Nm(HCOOH, 'метановая кислота', ['муравьиная кислота']), Nm(ACOH, 'этановая кислота', ['уксусная кислота']),
+  Nm(PRCOOH, 'пропановая кислота', ['пропионовая кислота']), Nm({ c: 4, s: [[1, '=O'], [1, 'OH']] }, 'бутановая кислота', ['масляная кислота']),
+  Nm({ c: 3, s: [[1, '=O'], [1, 'OH'], [2, 'Me']] }, '2-метилпропановая кислота'), Nm({ c: 4, s: [[1, '=O'], [1, 'OH'], [3, 'Me']] }, '3-метилбутановая кислота'),
+  Nm({ c: 4, s: [[4, '=O'], [4, 'OH'], [2, 'Me']] }, '3-метилбутановая кислота', [], 'Ловушка! Нумерацию начинают от атома C группы COOH.'),
+  Nm({ c: 2, s: [[1, '=O'], [1, 'OH'], [2, 'Cl']] }, 'хлорэтановая кислота', ['хлоруксусная кислота', '2-хлорэтановая кислота']),
+  Nm({ c: 3, s: [[1, '=O'], [1, 'OH'], [2, 'Cl']] }, '2-хлорпропановая кислота'), Nm({ c: 3, s: [[1, '=O'], [1, 'OH'], [2, 'OH']] }, '2-гидроксипропановая кислота', ['молочная кислота']),
+]);
+add('acid', 'chains', [
+  Ch('Этанол → … → этилацетат', 'C₂H₅OH + CuO → CH₃CHO + Cu + H₂O;  2CH₃CHO + O₂ → 2CH₃COOH;  CH₃COOH + C₂H₅OH ⇄ CH₃COOC₂H₅ + H₂O (H₂SO₄).',
+    [S('C₂H₅OH'), R('CuO, t°'), S('CH₃CHO', ['CH₃CHO', 'C₂H₄', 'CH₃COOH']), R('O₂, кат.', ['O₂, кат.', 'H₂, Ni', 'H₂O']), S('CH₃COOH'), R('C₂H₅OH, H₂SO₄', ['C₂H₅OH, H₂SO₄', 'NaOH', 'Cl₂']), S('CH₃COOC₂H₅', ['CH₃COOC₂H₅', 'C₂H₅–O–C₂H₅', 'CH₃COONa'])]),
+  Ch('Уксусная кислота и её соли', '2CH₃COOH + Mg → (CH₃COO)₂Mg + H₂;  CH₃COOH + NaOH → CH₃COONa + H₂O;  CH₃COONa + NaOH → CH₄ + Na₂CO₃ (сплавление).',
+    [S('CH₃COOH'), R('NaOH', ['NaOH', 'NaCl', 'Na₂SO₄']), S('CH₃COONa'), R('NaOH, сплавление', ['NaOH, сплавление', 'H₂O', 'HCl']), S('CH₄', ['CH₄', 'C₂H₆', 'CH₃OH'])]),
+  Ch('Метан → … → муравьиная кислота', 'CH₄ + O₂ → HCHO + H₂O (кат.);  HCHO + Ag₂O → HCOOH + 2Ag;  HCOOH + NaOH → HCOONa + H₂O.',
+    [S('CH₄'), R('O₂, кат.'), S('HCHO'), R('Ag₂O (NH₃)'), S('HCOOH', ['HCOOH', 'CH₃OH', 'CH₃COOH']), R('NaOH'), S('HCOONa', ['HCOONa', 'CH₃COONa', 'Na₂CO₃'])]),
+]);
+add('acid', 'tf', [Tf('Общая формула предельных одноосновных кислот CₙH₂ₙO₂', 1), Tf('Уксусная кислота — сильный электролит', 0, 'Слабая кислота, диссоциирует частично.'), Tf('Карбоновые кислоты реагируют с карбонатами с выделением CO₂', 1), Tf('Муравьиная кислота даёт реакцию «серебряного зеркала»', 1), Tf('При этерификации группа OH отщепляется от спирта', 0, 'От кислоты.'), Tf('Стеариновая кислота — непредельная', 0, 'Предельная; непредельная — олеиновая.'), Tf('Хлоруксусная кислота сильнее уксусной', 1), Tf('Уксусная кислота реагирует с медью', 0, 'Медь стоит после водорода.'), Tf('Мыла — соли высших карбоновых кислот', 1), Tf('Ледяная уксусная кислота застывает при 16,6 °C', 1), Tf('Сложные эфиры и кислоты с одинаковым числом атомов C — изомеры', 1)]);
+add('acid', 'pairs', [Pr('HCOOH', 'муравьиная кислота'), Pr('CH₃COOH', 'уксусная кислота'), Pr('C₁₇H₃₅COOH', 'стеариновая кислота'), Pr('C₁₇H₃₃COOH', 'олеиновая кислота'), Pr('C₁₅H₃₁COOH', 'пальмитиновая кислота'), Pr('CH₃COONa', 'ацетат натрия'), Pr('HCOONa', 'формиат натрия'), Pr('C₁₇H₃₅COONa', 'мыло (стеарат натрия)'), Pr('C₆H₅COOH', 'бензойная кислота'), Pr('HOOC–COOH', 'щавелевая кислота')]);
+add('acid', 'single', [
+  Sg('Функциональная группа карбоновых кислот', '–COOH', ['–CHO', '–OH', '–CO–']), Sg('Кислота, которая даёт «серебряное зеркало»', 'муравьиная', ['уксусная', 'стеариновая', 'бензойная']),
+  Sg('Вещество, с которым реагирует уксусная кислота', 'Mg', ['Cu', 'Ag', 'Hg']), Sg('Межклассовый изомер уксусной кислоты', 'метилформиат', ['этанол', 'этаналь', 'метилацетат']),
+  Sg('Самая сильная кислота из перечисленных', 'хлоруксусная', ['уксусная', 'пропионовая', 'масляная']), Sg('Объём CO₂ (н. у.) при действии 2 моль CH₃COOH на избыток Na₂CO₃', '22,4 л', ['44,8 л', '11,2 л', '67,2 л']),
+  Sg('Непредельная высшая кислота', 'олеиновая', ['стеариновая', 'пальмитиновая', 'уксусная']), Sg('Продукт окисления толуола', 'бензойная кислота', ['фенол', 'бензальдегид', 'уксусная кислота']),
+  Sg('Масса NaOH для нейтрализации 6 г уксусной кислоты', '4 г', ['8 г', '2 г', '40 г']), Sg('Цвет лакмуса в растворе уксусной кислоты', 'красный', ['синий', 'фиолетовый', 'малиновый']),
+]);
+add('acid', 'ctx', [
+  { title: 'Пищевой уксус', pic: { e: 'А →{CuO} Б →{O₂, кат.} В;  В + А ⇄ Г + H₂O' }, text: 'Спирт А получают брожением глюкозы. При окислении А оксидом меди(II) образуется вещество Б с запахом зелёных яблок, а при дальнейшем окислении Б — кислота В, 9 %-й раствор которой называют столовым уксусом. При нагревании В с А в присутствии серной кислоты образуется жидкость Г с фруктовым запахом.',
+    qs: [['Вещество В', [['уксусная кислота', 1], ['муравьиная кислота', 0], ['этанол', 0], ['лимонная кислота', 0]]],
+      ['Вещество Г', [['этилацетат', 1], ['диэтиловый эфир', 0], ['метилацетат', 0], ['ацетальдегид', 0]]],
+      ['Тип реакции образования Г', [['этерификация', 1], ['гидролиз', 0], ['полимеризация', 0], ['нейтрализация', 0]]],
+      ['Газ, который выделяется при действии В на соду', [['CO₂', 1], ['H₂', 0], ['O₂', 0], ['CO', 0]]],
+      ['Масса В в 200 г столового уксуса', [['18 г', 1, '200 · 0,09 = 18 г.'], ['9 г', 0], ['20 г', 0], ['36 г', 0]]]] },
+  { title: 'Кислота муравьёв', pic: { m: HCOOH }, text: 'Кислоту А впервые выделили из муравьёв. А — первый член гомологического ряда предельных одноосновных кислот. В отличие от гомологов, А даёт реакцию «серебряного зеркала», а при нагревании с концентрированной серной кислотой разлагается на ядовитый газ Б и воду. Соль натрия кислоты А называют В.',
+    qs: [['Вещество А', [['муравьиная кислота', 1], ['уксусная кислота', 0], ['щавелевая кислота', 0], ['формальдегид', 0]]],
+      ['Газ Б', [['CO', 1], ['CO₂', 0], ['H₂', 0], ['CH₄', 0]]],
+      ['Название соли В', [['формиат натрия', 1], ['ацетат натрия', 0], ['оксалат натрия', 0], ['карбонат натрия', 0]]],
+      ['Почему А даёт «серебряное зеркало»?', [['в молекуле есть альдегидная группа', 1], ['А — сильная кислота', 0], ['А содержит двойную связь C=C', 0], ['А — спирт', 0]]],
+      ['Масса серебра из 4,6 г А', [['21,6 г', 1, '0,1 моль HCOOH → 0,2 моль Ag.'], ['10,8 г', 0], ['43,2 г', 0], ['4,6 г', 0]]]] },
+]);
+add('acid', 'match', [
+  Mt('Установите соответствие между реагентом и продуктом реакции с уксусной кислотой', [['Mg', 'ацетат магния и водород'], ['C₂H₅OH (H₂SO₄)', 'этилацетат']], ['этилен', 'ацетальдегид']),
+  Mt('Установите соответствие между формулой кислоты и её названием', [['HCOOH', 'муравьиная'], ['C₁₇H₃₅COOH', 'стеариновая']], ['олеиновая', 'масляная']),
+  Mt('Установите соответствие между веществом и признаком реакции с Na₂CO₃', [['уксусная кислота', 'выделяется газ'], ['фенол', 'реакция не идёт']], ['выпадает осадок', 'фиолетовая окраска']),
+  Mt('Установите соответствие между кислотой и её особенностью', [['муравьиная', 'даёт «серебряное зеркало»'], ['олеиновая', 'обесцвечивает бромную воду']], ['двухосновная', 'газ при н. у.']),
+]);
+add('acid', 'multi', [
+  Wq('Выберите вещества, которые реагируют с уксусной кислотой', [['Mg', 1], ['CuO', 1], ['Na₂CO₃', 1], ['Cu', 0, 'Медь после водорода.'], ['HCl', 0], ['CO₂', 0]]),
+  Wq('Выберите вещества, которые реагируют с муравьиной кислотой, но не с уксусной', [['Ag₂O (NH₃)', 1, 'Альдегидная группа.'], ['Cu(OH)₂ при нагревании (до Cu₂O)', 1, 'Тоже за счёт альдегидной группы.'], ['NaOH', 0, 'Обе кислоты.'], ['Mg', 0, 'Обе кислоты.'], ['C₂H₅OH', 0, 'Обе кислоты.'], ['Na₂CO₃', 0, 'Обе кислоты.']]),
+  Wq('Выберите изомеры бутановой кислоты', [['2-метилпропановая кислота', 1], ['этилацетат', 1], ['метилпропионат', 1], ['бутаналь', 0, 'C₄H₈O'], ['пропановая кислота', 0, 'Гомолог'], ['бутанол-1', 0]]),
+]);
+
+/* ================= ESTERS & FATS ================= */
+add('ester', 'cards', [
+  Cd('Сложные эфиры', 'Продукты замещения H группы COOH на радикал: R–COO–R′', 'Общая формула предельных эфиров CₙH₂ₙO₂ — такая же, как у кислот (межклассовые изомеры).', { m: ETAC }),
+  Cd('Как называют сложные эфиры?', 'Радикал спирта + соль кислоты: этилацетат = этиловый эфир уксусной кислоты', 'HCOOCH₃ — метилформиат (метиловый эфир муравьиной кислоты), CH₃COOCH₃ — метилацетат.', { m: MEAC }),
+  Cd('Назови вещество', 'этилацетат (этиловый эфир уксусной кислоты)', 'Кислотная часть — CH₃COO– (ацетат), спиртовая — C₂H₅ (этил).', { m: ETAC }, true),
+  Cd('Получение — этерификация', 'RCOOH + R′OH ⇄ RCOOR′ + H₂O', 'Обратимая реакция; H₂SO₄ (конц.) — катализатор и водоотнимающее средство. OH уходит от кислоты.', 'ester'),
+  Cd('Кислотный гидролиз эфира', 'CH₃COOC₂H₅ + H₂O ⇄ CH₃COOH + C₂H₅OH', 'Обратим — это реакция, обратная этерификации.', { e: 'CH₃COOC₂H₅ + H₂O ⇄{H⁺} CH₃COOH + C₂H₅OH' }),
+  Cd('Щелочной гидролиз (омыление)', 'CH₃COOC₂H₅ + NaOH → CH₃COONa + C₂H₅OH', 'Необратим: кислота сразу связывается щёлочью в соль.', { e: 'CH₃COOC₂H₅ + NaOH →{t°} CH₃COONa + C₂H₅OH' }),
+  Cd('Свойства низших эфиров', 'Летучие жидкости с фруктовыми запахами, плохо растворимы в воде', 'Изоамилацетат — запах груши, этилбутират — ананаса. Используют как ароматизаторы и растворители.', { m: ETAC }),
+  Cd('Простые и сложные эфиры — в чём разница?', 'Простой: R–O–R′ (из двух спиртов); сложный: R–COO–R′ (из кислоты и спирта)', 'Диэтиловый эфир C₂H₅–O–C₂H₅ — простой; этилацетат — сложный.', { m2: [DEE, ETAC] }),
+  Cd('Жиры', 'Сложные эфиры глицерина и высших карбоновых кислот (триглицериды)', 'Например, тристеарин (C₁₇H₃₅COO)₃C₃H₅, M = 890.', { e: 'C₃H₅(OH)₃ + 3C₁₇H₃₅COOH ⇄ (C₁₇H₃₅COO)₃C₃H₅ + 3H₂O' }),
+  Cd('Твёрдые и жидкие жиры', 'Твёрдые — остатки предельных кислот (животные), жидкие — непредельных (растительные масла)', 'Исключение: рыбий жир жидкий, хотя животный.', { b: 'C₁₇H₃₅ — твёрдый · C₁₇H₃₃ — жидкий' }),
+  Cd('Гидрирование жиров', 'Жидкий жир + H₂ → твёрдый жир (маргарин)', '(C₁₇H₃₃COO)₃C₃H₅ + 3H₂ → (C₁₇H₃₅COO)₃C₃H₅ (Ni, t°). Двойные связи C=C становятся одинарными.', { e: '(C₁₇H₃₃COO)₃C₃H₅ + 3H₂ →{Ni, t°} (C₁₇H₃₅COO)₃C₃H₅' }),
+  Cd('Омыление жиров', 'Жир + 3NaOH → глицерин + 3 соли (мыло)', 'Так получают мыло и глицерин.', { e: '(C₁₇H₃₅COO)₃C₃H₅ + 3NaOH → C₃H₅(OH)₃ + 3C₁₇H₃₅COONa' }),
+  Cd('Как отличить растительное масло от животного жира?', 'Масло обесцвечивает бромную воду', 'В остатках непредельных кислот есть двойные связи.', { b: 'масло + Br₂ → обесцвечивание' }),
+  Cd('Мыло в жёсткой воде', 'Моет хуже: образуются нерастворимые соли кальция', '2C₁₇H₃₅COONa + Ca²⁺ → (C₁₇H₃₅COO)₂Ca↓ + 2Na⁺. Синтетические моющие средства (СМС) осадка не дают.', { e: '2C₁₇H₃₅COO⁻ + Ca²⁺ → (C₁₇H₃₅COO)₂Ca↓' }),
+  Cd('Роль жиров в организме', 'Запас энергии (≈ 39 кДж из 1 г), строительный материал мембран, растворитель витаминов A, D, E, K', 'В организме жиры гидролизуются ферментами (липазами) до глицерина и кислот.', { b: 'жиры → энергия' }),
+]);
+add('ester', 'why', [
+  Wq('Почему щелочной гидролиз эфира необратим, а кислотный — обратим?', [['Щёлочь связывает образующуюся кислоту в соль, и обратная реакция невозможна', 1, 'Верно: соль не вступает в этерификацию.'], ['Щёлочь — катализатор', 0, 'Щёлочь расходуется в реакции.'], ['Кислота разрушает эфир полностью', 0], ['Спирт испаряется', 0]]),
+  Wq('Почему растительные масла жидкие, а говяжий жир твёрдый?', [['В маслах остатки непредельных кислот, их молекулы «изогнуты» и упаковываются хуже', 1, 'Верно: двойные связи C=C (цис) мешают плотной упаковке.'], ['Масла не содержат глицерина', 0], ['Животные жиры — не эфиры', 0], ['Масла — растворы жиров в воде', 0]]),
+  Wq('Почему метилформиат и уксусная кислота — изомеры?', [['Оба имеют формулу C₂H₄O₂', 1, 'Верно: сложные эфиры и кислоты — межклассовые изомеры.'], ['Оба реагируют с NaOH', 0, 'Это не делает их изомерами.'], ['Они гомологи', 0], ['Оба — спирты', 0]], { m2: [MEFORM, ACOH] }),
+  Wq('Зачем в этерификации нужна концентрированная H₂SO₄?', [['Это катализатор; она также поглощает воду и смещает равновесие к эфиру', 1, 'Верно.'], ['Она реагирует со спиртом', 0], ['Она даёт кислоту для эфира', 0], ['Она окисляет спирт', 0]]),
+  Wq('Почему мыло плохо моет в жёсткой воде?', [['Ионы Ca²⁺ и Mg²⁺ образуют с мылом нерастворимые соли', 1, 'Верно.'], ['В жёсткой воде мыло разлагается на глицерин', 0], ['Жёсткая вода — кислота', 0], ['Мыло не растворяется в воде', 0]]),
+  Wq('Что получится при гидрировании триолеина?', [['тристеарин', 1, 'C₁₇H₃₃ → C₁₇H₃₅: двойные связи насыщаются.'], ['глицерин и олеиновая кислота', 0, 'Это гидролиз.'], ['трипальмитин', 0, 'Пальмитиновая кислота C₁₅ — число атомов C не меняется.'], ['мыло', 0]]),
+]);
+add('ester', 'names', [
+  Nm(MEFORM, 'метилформиат', ['метиловый эфир муравьиной кислоты', 'метилметаноат']), Nm(ETFORM, 'этилформиат', ['этиловый эфир муравьиной кислоты', 'этилметаноат']),
+  Nm(MEAC, 'метилацетат', ['метиловый эфир уксусной кислоты', 'метилэтаноат']), Nm(ETAC, 'этилацетат', ['этиловый эфир уксусной кислоты', 'этилэтаноат']),
+  Nm({ a: ['C', 'C', 'C', 'O', 'C'], s: [[3, '=O']] }, 'метилпропионат', ['метиловый эфир пропионовой кислоты', 'метилпропаноат']),
+  Nm({ a: ['C', 'C', 'O', 'C', 'C', 'C'], s: [[2, '=O']] }, 'пропилацетат', ['пропиловый эфир уксусной кислоты', 'пропилэтаноат']),
+  Nm(DEE, 'диэтиловый эфир', ['этоксиэтан'], 'Это простой эфир: два радикала связаны через атом O.'), Nm(DME, 'диметиловый эфир', ['метоксиметан']),
+]);
+add('ester', 'chains', [
+  Ch('Этилен → … → этилацетат → ацетат натрия', 'C₂H₄ + H₂O → C₂H₅OH;  CH₃COOH + C₂H₅OH ⇄ CH₃COOC₂H₅ + H₂O;  CH₃COOC₂H₅ + NaOH → CH₃COONa + C₂H₅OH.',
+    [S('C₂H₄'), R('H₂O, H⁺'), S('C₂H₅OH'), R('CH₃COOH, H₂SO₄', ['CH₃COOH, H₂SO₄', 'NaOH', 'CuO']), S('CH₃COOC₂H₅', ['CH₃COOC₂H₅', 'C₂H₅–O–C₂H₅', 'CH₃CHO']), R('NaOH, t°', ['NaOH, t°', 'H₂, Ni', 'Br₂']), S('CH₃COONa')]),
+  Ch('Жир → мыло → кислота', '(C₁₇H₃₅COO)₃C₃H₅ + 3NaOH → C₃H₅(OH)₃ + 3C₁₇H₃₅COONa;  C₁₇H₃₅COONa + HCl → C₁₇H₃₅COOH + NaCl.',
+    [S('тристеарин'), R('NaOH, t°', ['NaOH, t°', 'H₂, Ni', 'Br₂']), S('стеарат натрия', ['стеарат натрия', 'олеат натрия', 'глицерат меди']), R('HCl'), S('стеариновая кислота', ['стеариновая кислота', 'олеиновая кислота', 'глицерин'])]),
+  Ch('Масло → маргарин', '(C₁₇H₃₃COO)₃C₃H₅ + 3H₂ → (C₁₇H₃₅COO)₃C₃H₅ (Ni, t°);  тристеарин + 3NaOH → глицерин + 3C₁₇H₃₅COONa.',
+    [S('триолеин'), R('3H₂, Ni, t°', ['3H₂, Ni, t°', '3Br₂', '3NaOH']), S('тристеарин', ['тристеарин', 'трипальмитин', 'глицерин']), R('NaOH'), S('глицерин', ['глицерин', 'этиленгликоль', 'этанол'])]),
+]);
+add('ester', 'tf', [Tf('Сложные эфиры получают реакцией этерификации', 1), Tf('Щелочной гидролиз эфиров обратим', 0, 'Необратим.'), Tf('Жиры — сложные эфиры глицерина и высших карбоновых кислот', 1), Tf('Растительные масла содержат остатки непредельных кислот', 1), Tf('Диэтиловый эфир — сложный эфир', 0, 'Простой: C₂H₅–O–C₂H₅.'), Tf('При гидрировании жидких жиров получают твёрдые', 1), Tf('Мыло — натриевая соль высшей карбоновой кислоты', 1), Tf('Сложные эфиры хорошо растворимы в воде', 0, 'Плохо растворимы.'), Tf('Метилацетат и пропановая кислота — изомеры', 1), Tf('Рыбий жир — твёрдый жир', 0, 'Жидкий.'), Tf('Омыление жира даёт глицерин', 1)]);
+add('ester', 'pairs', [Pr('HCOOCH₃', 'метилформиат'), Pr('CH₃COOCH₃', 'метилацетат'), Pr('CH₃COOC₂H₅', 'этилацетат'), Pr('C₂H₅–O–C₂H₅', 'простой эфир'), Pr('(C₁₇H₃₅COO)₃C₃H₅', 'тристеарин'), Pr('(C₁₇H₃₃COO)₃C₃H₅', 'триолеин'), Pr('жир + NaOH', 'глицерин + мыло'), Pr('масло + H₂', 'маргарин'), Pr('кислота + спирт', 'сложный эфир + вода')]);
+add('ester', 'single', [
+  Sg('Общая формула предельных сложных эфиров', 'CₙH₂ₙO₂', ['CₙH₂ₙO', 'CₙH₂ₙ₊₂O', 'CₙH₂ₙ₋₂O₂']), Sg('Продукты щелочного гидролиза этилацетата', 'ацетат натрия и этанол', ['уксусная кислота и этанол', 'ацетат натрия и этилат натрия', 'этилен и уксусная кислота']),
+  Sg('Изомер метилацетата', 'пропановая кислота', ['этилацетат', 'уксусная кислота', 'пропанол']), Sg('Спирт, входящий в состав жиров', 'глицерин', ['этанол', 'этиленгликоль', 'метанол']),
+  Sg('Реактив, отличающий растительное масло от твёрдого жира', 'бромная вода', ['NaOH', 'лакмус', 'Cu(OH)₂']), Sg('Объём H₂ (н. у.) для гидрирования 1 моль триолеина', '67,2 л', ['22,4 л', '44,8 л', '11,2 л']),
+  Sg('Эфир с запахом груши', 'изоамилацетат', ['диэтиловый эфир', 'метилформиат', 'тристеарин']), Sg('Из 1 моль тристеарина при омылении образуется мыла', '3 моль', ['1 моль', '2 моль', '6 моль']),
+]);
+add('ester', 'ctx', [
+  { title: 'Фруктовый запах', pic: { m: ETAC }, text: 'Жидкость А с фруктовым запахом используют как растворитель клея. А получают нагреванием уксусной кислоты со спиртом Б в присутствии концентрированной серной кислоты. При кипячении А с раствором гидроксида натрия образуются соль В и спирт Б. Молярная масса А равна 88 г/моль.',
+    qs: [['Вещество А', [['этилацетат', 1, 'CH₃COOC₂H₅, M = 88.'], ['метилацетат', 0, 'M = 74.'], ['диэтиловый эфир', 0], ['бутановая кислота', 0, 'M тоже 88, но это кислота, а не эфир.']]],
+      ['Спирт Б', [['этанол', 1], ['метанол', 0], ['глицерин', 0], ['пропанол-1', 0]]],
+      ['Соль В', [['ацетат натрия', 1], ['формиат натрия', 0], ['этилат натрия', 0], ['стеарат натрия', 0]]],
+      ['Тип реакции А с NaOH', [['щелочной гидролиз (омыление)', 1], ['этерификация', 0], ['нейтрализация', 0], ['гидрирование', 0]]],
+      ['Масса NaOH для гидролиза 17,6 г А', [['8 г', 1, '0,2 моль эфира → 0,2 моль NaOH.'], ['4 г', 0], ['16 г', 0], ['17,6 г', 0]]]] },
+  { title: 'Из масла — маргарин и мыло', pic: { e: 'А + 3H₂ →{Ni} Б;  Б + 3NaOH → В + 3Г' }, text: 'Жидкий жир А, образованный олеиновой кислотой, обесцвечивает бромную воду. При гидрировании А образуется твёрдый жир Б. При кипячении Б с раствором щёлочи образуются трёхатомный спирт В и соль Г, которую используют как моющее средство.',
+    qs: [['Вещество А', [['триолеин', 1], ['тристеарин', 0], ['трипальмитин', 0], ['олеиновая кислота', 0]]],
+      ['Вещество Б', [['тристеарин', 1], ['триолеин', 0], ['стеариновая кислота', 0], ['глицерин', 0]]],
+      ['Вещество В', [['глицерин', 1], ['этиленгликоль', 0], ['этанол', 0], ['сорбит', 0]]],
+      ['Вещество Г', [['стеарат натрия', 1], ['олеат натрия', 0], ['ацетат натрия', 0], ['глицерат натрия', 0]]],
+      ['Объём водорода (н. у.) для гидрирования 0,5 моль А', [['33,6 л', 1, '0,5 · 3 · 22,4 = 33,6 л.'], ['11,2 л', 0], ['22,4 л', 0], ['67,2 л', 0]]]] },
+]);
+add('ester', 'match', [
+  Mt('Установите соответствие между эфиром и продуктами его щелочного гидролиза', [['метилформиат', 'формиат натрия и метанол'], ['этилацетат', 'ацетат натрия и этанол']], ['ацетат натрия и метанол', 'формиат натрия и этанол']),
+  Mt('Установите соответствие между веществом и классом', [['C₂H₅–O–C₂H₅', 'простые эфиры'], ['CH₃COOC₂H₅', 'сложные эфиры']], ['спирты', 'карбоновые кислоты']),
+  Mt('Установите соответствие между жиром и его агрегатным состоянием', [['тристеарин', 'твёрдый'], ['триолеин', 'жидкий']], ['газообразный', 'кристаллический раствор']),
+  Mt('Установите соответствие между процессом и продуктом', [['гидрирование масла', 'маргарин'], ['омыление жира', 'мыло и глицерин']], ['этилацетат', 'олеиновая кислота']),
+]);
+add('ester', 'multi', [
+  Wq('Выберите вещества, которые образуются при омылении тристеарина гидроксидом натрия', [['глицерин', 1], ['стеарат натрия', 1], ['стеариновая кислота', 0, 'Кислота сразу превращается в соль.'], ['этанол', 0], ['вода', 0], ['олеат натрия', 0]]),
+  Wq('Выберите верные утверждения о сложных эфирах', [['получаются этерификацией', 1], ['изомерны карбоновым кислотам', 1], ['гидролизуются', 1], ['хорошо растворимы в воде', 0], ['реагируют с натрием, выделяя H₂', 0, 'У эфиров нет групп OH.'], ['дают «серебряное зеркало» (все)', 0, 'Только эфиры муравьиной кислоты.']]),
+  Wq('Выберите изомеры этилацетата', [['метилпропионат', 1], ['бутановая кислота', 1], ['пропилформиат', 1], ['этилформиат', 0, 'C₃H₆O₂'], ['метилацетат', 0, 'C₃H₆O₂'], ['диэтиловый эфир', 0, 'C₄H₁₀O']]),
+]);
+
+/* ================= CARBOHYDRATES ================= */
+add('carb', 'cards', [
+  Cd('Общая формула углеводов', 'Cₙ(H₂O)ₘ', 'Название историческое: «углерод + вода». Глюкоза C₆H₁₂O₆ = C₆(H₂O)₆.', { b: 'Cₙ(H₂O)ₘ' }),
+  Cd('Классификация углеводов', 'Моносахариды (глюкоза, фруктоза), дисахариды (сахароза, мальтоза, лактоза), полисахариды (крахмал, целлюлоза, гликоген)', 'Моно- не гидролизуются, ди- гидролизуются до двух молекул моносахаридов, поли- — до многих.', { b: 'моно → ди → поли' }),
+  Cd('Строение глюкозы', 'Альдегидоспирт: альдегидная группа и пять групп OH', 'C₆H₁₂O₆. В растворе существует в открытой форме и в циклических α- и β-формах.', { m: GLU }),
+  Cd('Глюкоза как многоатомный спирт', 'Cu(OH)₂ на холоду → ярко-синий раствор', 'Как глицерин и этиленгликоль.', { m: GLU }),
+  Cd('Глюкоза как альдегид', '«Серебряное зеркало» и Cu(OH)₂ при нагревании → красный Cu₂O', 'C₆H₁₂O₆ + Ag₂O → C₆H₁₂O₇ (глюконовая кислота) + 2Ag.', { e: 'C₆H₁₂O₆ + Ag₂O →{NH₃, t°} C₆H₁₂O₇ + 2Ag↓' }),
+  Cd('Гидрирование глюкозы', 'C₆H₁₂O₆ + H₂ → C₆H₁₄O₆ (сорбит)', 'Сорбит — шестиатомный спирт, заменитель сахара.', { e: 'C₆H₁₂O₆ + H₂ →{Ni, t°} C₆H₁₄O₆' }),
+  Cd('Спиртовое брожение', 'C₆H₁₂O₆ → 2C₂H₅OH + 2CO₂', 'Под действием ферментов дрожжей.', { e: 'C₆H₁₂O₆ →{дрожжи} 2C₂H₅OH + 2CO₂↑' }),
+  Cd('Молочнокислое брожение', 'C₆H₁₂O₆ → 2CH₃–CH(OH)–COOH (молочная кислота)', 'Идёт при скисании молока, квашении капусты, в мышцах при нагрузке.', { e: 'C₆H₁₂O₆ → 2CH₃–CH(OH)–COOH' }),
+  Cd('Фотосинтез', '6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂', 'Идёт в зелёных растениях на свету (хлорофилл).', { e: '6CO₂ + 6H₂O →{hν, хлорофилл} C₆H₁₂O₆ + 6O₂' }),
+  Cd('Фруктоза', 'Изомер глюкозы C₆H₁₂O₆, кетоноспирт', 'Самый сладкий сахар; содержится в мёде и фруктах. В программе ЕНТ считают, что фруктоза не даёт «серебряного зеркала».', { m: FRU }),
+  Cd('Сахароза', 'C₁₂H₂₂O₁₁ — дисахарид из остатков глюкозы и фруктозы', 'Не даёт «серебряного зеркала» (нет свободной альдегидной группы). С Cu(OH)₂ даёт синий раствор (много групп OH).', { e: 'C₁₂H₂₂O₁₁ + H₂O →{H⁺} C₆H₁₂O₆ (глюкоза) + C₆H₁₂O₆ (фруктоза)' }),
+  Cd('Крахмал', '(C₆H₁₀O₅)ₙ — полимер α-глюкозы', 'Запасной углевод растений. Качественная реакция — с йодом синее окрашивание.', { b: 'крахмал + I₂ → синий' }),
+  Cd('Гидролиз крахмала', '(C₆H₁₀O₅)ₙ + nH₂O → nC₆H₁₂O₆', 'Идёт ступенчато: крахмал → декстрины → мальтоза → глюкоза (кислота или ферменты, t°).', { e: '(C₆H₁₀O₅)ₙ + nH₂O →{H⁺, t°} nC₆H₁₂O₆' }),
+  Cd('Целлюлоза', '(C₆H₁₀O₅)ₙ — полимер β-глюкозы, линейные молекулы', 'Строительный материал растений (хлопок ≈ 98 %). В каждом звене три группы OH.', { b: '[C₆H₇O₂(OH)₃]ₙ' }),
+  Cd('Нитрование целлюлозы', '[C₆H₇O₂(OH)₃]ₙ + 3nHNO₃ → [C₆H₇O₂(ONO₂)₃]ₙ + 3nH₂O', 'Тринитрат целлюлозы (пироксилин) — бездымный порох. Ацетат целлюлозы — искусственный шёлк.', { e: '[C₆H₇O₂(OH)₃]ₙ + 3nHNO₃ →{H₂SO₄} [C₆H₇O₂(ONO₂)₃]ₙ + 3nH₂O' }),
+  Cd('Гликоген', 'Животный крахмал — запасной углевод в печени и мышцах', 'Строение как у крахмала, но молекулы сильнее разветвлены.', { b: '(C₆H₁₀O₅)ₙ' }),
+  Cd('Рибоза и дезоксирибоза', 'Пентозы C₅H₁₀O₅ и C₅H₁₀O₄ — входят в РНК и ДНК', 'В дезоксирибозе на один атом O меньше.', { b: 'C₅H₁₀O₅ · C₅H₁₀O₄' }),
+]);
+add('carb', 'why', [
+  Wq('Почему глюкозу называют альдегидоспиртом?', [['В её молекуле есть альдегидная группа и пять групп OH', 1, 'Верно: поэтому она даёт реакции и альдегидов, и многоатомных спиртов.'], ['Её получают из альдегида и спирта', 0], ['Она окисляется до спирта', 0], ['Это смесь альдегида и спирта', 0]], { m: GLU }),
+  Wq('Почему сахароза не даёт «серебряного зеркала», а глюкоза — даёт?', [['В сахарозе нет свободной альдегидной группы', 1, 'Верно: она «занята» в связи между остатками глюкозы и фруктозы.'], ['Сахароза — не углевод', 0], ['Сахароза не растворяется в воде', 0, 'Хорошо растворяется.'], ['В сахарозе нет групп OH', 0]]),
+  Wq('Почему крахмал и целлюлоза имеют одинаковую формулу, но разные свойства?', [['Крахмал построен из α-глюкозы, целлюлоза — из β-глюкозы; форма молекул разная', 1, 'Верно: целлюлоза — линейные волокна, крахмал — спирали и разветвления.'], ['У них разная формула звена', 0, 'Звено одинаковое: C₆H₁₀O₅.'], ['Целлюлоза — моносахарид', 0], ['Крахмал содержит азот', 0]]),
+  Wq('Как обнаружить крахмал?', [['Раствором йода — синее окрашивание', 1, 'Верно.'], ['Бромной водой', 0], ['Аммиачным раствором Ag₂O', 0, 'Крахмал не даёт «серебряного зеркала».'], ['Фенолфталеином', 0]]),
+  Wq('Что наблюдают при добавлении Cu(OH)₂ к раствору глюкозы на холоду, а потом при нагревании?', [['Сначала ярко-синий раствор, потом красный осадок Cu₂O', 1, 'Верно: сначала реагируют группы OH, потом альдегидная группа.'], ['Сразу белый осадок', 0], ['Выделение газа', 0], ['Никаких изменений', 0]]),
+  Wq('Какое вещество образуется при молочнокислом брожении глюкозы?', [['молочная кислота', 1], ['этанол', 0, 'Это спиртовое брожение.'], ['уксусная кислота', 0], ['глицерин', 0]]),
+]);
+add('carb', 'names', [
+  Nm(GLU, 'глюкоза', ['виноградный сахар'], 'Открытая (альдегидная) форма глюкозы.'), Nm(FRU, 'фруктоза', ['фруктовый сахар'], 'Открытая (кетонная) форма фруктозы.'),
+  Nm(GLYC, 'глицерин', ['пропантриол-1,2,3', 'пропан-1,2,3-триол']), Nm({ c: 3, s: [[1, '=O'], [1, 'OH'], [2, 'OH']] }, 'молочная кислота', ['2-гидроксипропановая кислота']),
+  Nm(ETOH, 'этанол', ['этиловый спирт']),
+]);
+add('carb', 'chains', [
+  Ch('Крахмал → … → этилацетат', '(C₆H₁₀O₅)ₙ + nH₂O → nC₆H₁₂O₆;  C₆H₁₂O₆ → 2C₂H₅OH + 2CO₂;  C₂H₅OH + CH₃COOH ⇄ CH₃COOC₂H₅ + H₂O.',
+    [S('крахмал'), R('H₂O, H⁺, t°', ['H₂O, H⁺, t°', 'I₂', 'HNO₃']), S('глюкоза', ['глюкоза', 'сахароза', 'фруктоза']), R('дрожжи', ['дрожжи', 'H₂, Ni', 'Ag₂O']), S('этанол', ['этанол', 'молочная кислота', 'сорбит']), R('CH₃COOH, H₂SO₄'), S('этилацетат')]),
+  Ch('CO₂ → глюкоза → …', '6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂ (hν);  C₆H₁₂O₆ + Ag₂O → C₆H₁₂O₇ + 2Ag;  C₆H₁₂O₆ + H₂ → C₆H₁₄O₆ (сорбит).',
+    [S('CO₂'), R('H₂O, hν, хлорофилл'), S('C₆H₁₂O₆'), R('Ag₂O (NH₃)', ['Ag₂O (NH₃)', 'H₂, Ni', 'дрожжи']), S('глюконовая кислота', ['глюконовая кислота', 'сорбит', 'этанол'])]),
+  Ch('Сахароза → … → CO₂', 'C₁₂H₂₂O₁₁ + H₂O → C₆H₁₂O₆ + C₆H₁₂O₆;  C₆H₁₂O₆ → 2C₂H₅OH + 2CO₂;  C₂H₅OH + 3O₂ → 2CO₂ + 3H₂O.',
+    [S('сахароза'), R('H₂O, H⁺'), S('глюкоза'), R('дрожжи'), S('этанол'), R('O₂', ['O₂', 'CuO', 'Na']), S('CO₂ и H₂O', ['CO₂ и H₂O', 'CH₃CHO', 'C₂H₄'])]),
+]);
+add('carb', 'tf', [Tf('Глюкоза — альдегидоспирт', 1), Tf('Фруктоза — изомер глюкозы', 1), Tf('Сахароза даёт реакцию «серебряного зеркала»', 0, 'Нет свободной альдегидной группы.'), Tf('Крахмал с йодом даёт синее окрашивание', 1), Tf('Целлюлоза — полимер α-глюкозы', 0, 'β-глюкозы; крахмал — α.'), Tf('При спиртовом брожении глюкозы выделяется CO₂', 1), Tf('Сахароза — моносахарид', 0, 'Дисахарид.'), Tf('Конечный продукт гидролиза крахмала — глюкоза', 1), Tf('Гликоген — запасной углевод животных', 1), Tf('При гидрировании глюкозы образуется сорбит', 1), Tf('Глюкоза с Cu(OH)₂ на холоду даёт ярко-синий раствор', 1), Tf('Тринитрат целлюлозы используют как бездымный порох', 1)]);
+add('carb', 'pairs', [Pr('C₆H₁₂O₆', 'глюкоза'), Pr('C₁₂H₂₂O₁₁', 'сахароза'), Pr('(C₆H₁₀O₅)ₙ', 'крахмал'), Pr('C₆H₁₄O₆', 'сорбит'), Pr('C₆H₁₂O₇', 'глюконовая кислота'), Pr('крахмал + I₂', 'синий цвет'), Pr('спиртовое брожение', 'этанол + CO₂'), Pr('молочнокислое брожение', 'молочная кислота'), Pr('C₅H₁₀O₅', 'рибоза'), Pr('сахароза + H₂O', 'глюкоза + фруктоза')]);
+add('carb', 'single', [
+  Sg('Мономер крахмала и целлюлозы', 'глюкоза', ['фруктоза', 'сахароза', 'рибоза']), Sg('Дисахарид', 'сахароза', ['глюкоза', 'крахмал', 'целлюлоза']),
+  Sg('Реактив на крахмал', 'I₂', ['Br₂', 'FeCl₃', 'NaOH']), Sg('Углевод, который даёт «серебряное зеркало»', 'глюкоза', ['сахароза', 'крахмал', 'целлюлоза']),
+  Sg('Объём CO₂ (н. у.) при брожении 1 моль глюкозы', '44,8 л', ['22,4 л', '67,2 л', '134,4 л']), Sg('Масса глюкозы из 324 г крахмала (выход 100 %)', '360 г', ['324 г', '180 г', '720 г']),
+  Sg('Изомер глюкозы', 'фруктоза', ['сахароза', 'рибоза', 'сорбит']), Sg('Продукт восстановления глюкозы', 'сорбит', ['глюконовая кислота', 'этанол', 'фруктоза']),
+  Sg('Углевод, из которого состоит хлопок', 'целлюлоза', ['крахмал', 'гликоген', 'сахароза']), Sg('Пентоза, входящая в РНК', 'рибоза', ['дезоксирибоза', 'глюкоза', 'фруктоза']),
+]);
+add('carb', 'ctx', [
+  { title: 'Зерно → спирт', pic: { e: 'А →{H₂O, H⁺} Б →{дрожжи} В + Г↑' }, text: 'Полисахарид А содержится в картофеле и зерне; с йодом А даёт синее окрашивание. При кислотном гидролизе А получается моносахарид Б, который даёт реакцию «серебряного зеркала». При брожении Б под действием дрожжей образуются спирт В и газ Г.',
+    qs: [['Вещество А', [['крахмал', 1], ['целлюлоза', 0, 'С йодом не даёт синего окрашивания.'], ['сахароза', 0], ['гликоген', 0]]],
+      ['Вещество Б', [['глюкоза', 1], ['фруктоза', 0], ['мальтоза', 0], ['рибоза', 0]]],
+      ['Вещество В', [['этанол', 1], ['метанол', 0], ['глицерин', 0], ['молочная кислота', 0]]],
+      ['Газ Г', [['CO₂', 1], ['H₂', 0], ['CH₄', 0], ['O₂', 0]]],
+      ['Масса В из 162 г А (выход 100 %)', [['92 г', 1, '162 г → 1 моль глюкозы → 2 моль C₂H₅OH · 46 = 92 г.'], ['46 г', 0], ['184 г', 0], ['81 г', 0]]]] },
+  { title: 'Сладкий кристалл', pic: { e: 'А + H₂O →{H⁺} Б + В' }, text: 'Дисахарид А получают из сахарной свёклы и тростника. А не даёт реакции «серебряного зеркала», но после кипячения с разбавленной кислотой раствор её даёт. При гидролизе А образуются два изомерных моносахарида: Б (альдегидоспирт) и В (самый сладкий сахар).',
+    qs: [['Вещество А', [['сахароза', 1], ['мальтоза', 0], ['лактоза', 0], ['крахмал', 0]]],
+      ['Вещество Б', [['глюкоза', 1], ['фруктоза', 0], ['рибоза', 0], ['сорбит', 0]]],
+      ['Вещество В', [['фруктоза', 1], ['глюкоза', 0], ['сахароза', 0], ['галактоза', 0]]],
+      ['Почему после гидролиза раствор даёт «серебряное зеркало»?', [['появилась глюкоза с альдегидной группой', 1], ['кислота восстанавливает серебро', 0], ['появился этанол', 0], ['сахароза разложилась на CO₂', 0]]],
+      ['Масса Б из 68,4 г А', [['36 г', 1, '68,4 / 342 = 0,2 моль → 0,2 · 180 = 36 г.'], ['72 г', 0], ['18 г', 0], ['68,4 г', 0]]]] },
+]);
+add('carb', 'match', [
+  Mt('Установите соответствие между углеводом и группой', [['глюкоза', 'моносахариды'], ['сахароза', 'дисахариды']], ['полисахариды', 'жиры']),
+  Mt('Установите соответствие между видом брожения глюкозы и продуктом', [['спиртовое', 'этанол и CO₂'], ['молочнокислое', 'молочная кислота']], ['уксусная кислота', 'сорбит']),
+  Mt('Установите соответствие между реактивом и признаком реакции', [['крахмал + I₂', 'синее окрашивание'], ['глюкоза + Ag₂O (NH₃)', 'серебряный налёт']], ['белый осадок', 'выделение CO₂']),
+  Mt('Установите соответствие между полисахаридом и его мономером', [['крахмал', 'α-глюкоза'], ['целлюлоза', 'β-глюкоза']], ['фруктоза', 'рибоза']),
+]);
+add('carb', 'multi', [
+  Wq('Выберите реакции, в которые вступает глюкоза', [['«серебряного зеркала»', 1], ['с Cu(OH)₂', 1], ['спиртовое брожение', 1], ['гидролиз', 0, 'Моносахариды не гидролизуются.'], ['с йодом (синий цвет)', 0, 'Это крахмал.'], ['нейтрализация щёлочью', 0]]),
+  Wq('Выберите вещества, которые гидролизуются', [['сахароза', 1], ['крахмал', 1], ['целлюлоза', 1], ['глюкоза', 0], ['фруктоза', 0], ['рибоза', 0]]),
+  Wq('Выберите полисахариды', [['крахмал', 1], ['целлюлоза', 1], ['гликоген', 1], ['сахароза', 0], ['мальтоза', 0], ['глюкоза', 0]]),
+]);
+
 /* ============================================================
    UI: topic picker + tabs
    ============================================================ */
@@ -1569,7 +2222,7 @@ function renderPicker() {
   $$('#subs .chip').forEach(b => b.onclick = () => { SEL.t = b.dataset.t; selChanged(); });
   $('#scope').textContent = scopeName();
 }
-function selChanged() { store.set('sel', SEL); renderPicker(); for (const k in started) delete started[k]; openTab(curTab); }
+function selChanged() { store.set('sel', SEL); renderPicker(); nmChips(); for (const k in started) delete started[k]; openTab(curTab); }
 
 /* ---------------- 1. FLASHCARDS (Leitner) ---------------- */
 let fcQueue = [], fcCur = null;
@@ -1650,11 +2303,17 @@ $('#nmCheck').onclick = nmCheck;
 $('#nmInput').addEventListener('keydown', e => { if (e.key === 'Enter') nmCheck(); });
 $('#nmShow').onclick = () => { if (nmTries === 0) nmAll++; nmTries = 9; $('#nmMsg').className = 'msg info'; $('#nmMsg').innerHTML = `Ответ: <b>${nmCur.name}</b> (${formulaOf(nmCur.m)}).${(nmCur.alt || []).length ? ' Тоже верно: ' + nmCur.alt.join(', ') + '.' : ''}${nmCur.hint ? ' ' + nmCur.hint : ''}`; $('#nmScore').textContent = `верно ${nmOk} из ${nmAll}`; };
 $('#nmNext').onclick = nmNew;
-['ди', 'три', 'метил', 'этил', 'хлор', 'бром', 'цикло', 'ан', 'ен', 'ин', 'диен', 'бензол', '-', ','].forEach(t => {
-  const b = document.createElement('button'); b.className = 'chip'; b.textContent = t;
-  b.onclick = () => { const i = $('#nmInput'); i.value += t; i.focus(); }; $('#nmChips').appendChild(b);
-});
-{ const b = document.createElement('button'); b.className = 'chip'; b.textContent = '⌫'; b.onclick = () => { const i = $('#nmInput'); i.value = i.value.slice(0, -1); }; $('#nmChips').appendChild(b); }
+const NM_CHIPS = { hc: ['ди', 'три', 'метил', 'этил', 'хлор', 'бром', 'цикло', 'ан', 'ен', 'ин', 'диен', 'бензол', '-', ','],
+  oxy: ['ди', 'три', 'метил', 'этил', 'хлор', 'ан', 'ол', 'аль', 'он', 'овая кислота', 'фенол', 'ацетат', 'формиат', '-', ','] };
+function nmChips() {
+  const box = $('#nmChips'); box.innerHTML = '';
+  (NM_CHIPS[SEL.sec] || NM_CHIPS.hc).forEach(t => {
+    const b = document.createElement('button'); b.className = 'chip'; b.textContent = t;
+    b.onclick = () => { const i = $('#nmInput'); i.value += (t === 'овая кислота' ? 'овая кислота' : t); i.focus(); }; box.appendChild(b);
+  });
+  const b = document.createElement('button'); b.className = 'chip'; b.textContent = '⌫'; b.onclick = () => { const i = $('#nmInput'); i.value = i.value.slice(0, -1); }; box.appendChild(b);
+}
+nmChips();
 
 /* ---------------- 4. FIND THE STRUCTURE ---------------- */
 let fdCur = null, fdOk = 0, fdAll = 0, fdLocked = false;
