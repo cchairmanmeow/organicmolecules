@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Реакции углеводородов — база к ЕНТ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#4a5675;--soft:#8089a3;--paper:#fbf7ef;--line:#e7dcc6;--font:'Nunito','Comic Sans MS','Chalkboard SE',cursive;
+  --wob:255px 18px 225px 18px / 18px 225px 18px 255px;--wob2:18px 225px 18px 255px / 255px 18px 225px 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:70px}
+body{margin:0;font-family:var(--font);color:var(--ink);background:var(--paper);font-weight:700;line-height:1.5;
+  background-image:radial-gradient(ellipse 520px 340px at 8% 6%,#dbe7f8aa,transparent 70%),radial-gradient(ellipse 480px 360px at 96% 12%,#f8dbe5aa,transparent 70%),
+  radial-gradient(ellipse 560px 380px at 85% 92%,#dff0e2aa,transparent 70%),radial-gradient(ellipse 480px 320px at 6% 88%,#efe3f7aa,transparent 70%);background-attachment:fixed}
+button,input{font-family:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+.wrap{max-width:900px;margin:0 auto;padding:14px 14px calc(90px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:12px;padding:4px 2px 8px}
+header h1{margin:0;font-size:25px;font-weight:900;background:linear-gradient(90deg,#6f8fcf,#c784a9 55%,#d9a066);-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{margin:2px 0 0;font-size:13px;color:var(--soft)}
+header a{color:#6f8fcf}
+#toc{position:sticky;top:0;z-index:50;display:flex;gap:5px;overflow-x:auto;padding:8px 2px;margin:0 -2px 8px;background:#fbf7efe8;backdrop-filter:blur(6px);scrollbar-width:thin}
+#toc a{flex:none;text-decoration:none;color:var(--ink);font-weight:800;font-size:13px;padding:6px 10px;border-radius:10px;background:#f3ecde;white-space:nowrap}
+#toc a.on{background:#5d6d95;color:#fff}
+section{background:#fffdf8d9;border-radius:var(--wob);padding:18px 20px;box-shadow:0 3px 14px #b8a98622,inset 0 0 0 1.5px #ebe1cd;margin-bottom:16px}
+section>h2{margin:0 0 10px;font-size:22px;font-weight:900;color:#5d6d95}
+section>h2 small{font-size:13px;color:var(--soft);font-weight:800;margin-left:6px}
+h3{margin:18px 0 6px;font-size:17px;font-weight:900;color:#8d5f8a}
+p{margin:6px 0}
+.note{font-size:14px;color:var(--soft)}
+.rule{background:#eef3fb;border-left:4px solid #8fa8d8;border-radius:4px 14px 14px 4px;padding:10px 14px;margin:10px 0}
+.rule.pink{background:#fbeef3;border-color:#d99ab6}.rule.green{background:#eaf6ee;border-color:#8cc8a2}.rule.gold{background:#fdf5e4;border-color:#e2bf78}
+ol.steps,ul.list{margin:6px 0;padding-left:22px}ol.steps li,ul.list li{margin:4px 0}
+.tw{overflow-x:auto;margin:8px 0;-webkit-overflow-scrolling:touch}
+table.tb{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;min-width:520px}
+.tb th{background:#eef1f8;color:#4f5d85;font-weight:900;text-align:left;padding:7px 9px;position:sticky;top:0}
+.tb th:first-child{border-radius:10px 0 0 0}.tb th:last-child{border-radius:0 10px 0 0}
+.tb td{padding:6px 9px;border-bottom:1px solid #efe6d4;vertical-align:top}
+.tb tr:nth-child(even) td{background:#fcf8f0}
+.tb td b{color:#5d6d95}
+.figs{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0;align-items:stretch}
+.fig{flex:1 1 180px;background:#fff;border-radius:14px;box-shadow:inset 0 0 0 1.5px #efe6d4;padding:8px 10px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:4px}
+.fig .cap{font-size:13px;color:var(--soft);font-weight:800}
+.fig .cap b{color:var(--ink)}
+.fig.big{font-size:22px;font-weight:900;justify-content:center}
+.eq{font-size:17px;font-weight:800;line-height:1.9}
+.arr{display:inline-flex;flex-direction:column;align-items:center;line-height:1;margin:0 4px;vertical-align:middle}
+.arr small{font-size:11.5px;color:#8d74c9;font-weight:900;white-space:nowrap;margin-bottom:-2px}
+.arr b{font-size:20px;font-weight:900;letter-spacing:-1px}
+.mol-l{font-family:var(--font);font-weight:900;font-size:17px;fill:#3e4c6b}
+.mol-l.x{fill:#3f6b2c}.mol-l.br{fill:#8a4a22}.mol-l.o{fill:#b0402f}.mol-l.n{fill:#2f5f9e}.mol-l.ps{fill:#5a4a8a}
+.mol-b{stroke:#6d7ea3;stroke-width:2.2;stroke-linecap:round;fill:none}
+.mol-wash{fill:#cfdcf0;opacity:.35}
+.btn{border:none;padding:9px 14px;font-weight:800;font-size:14.5px;border-radius:var(--wob2);background:#fffaf1;box-shadow:inset 0 0 0 1.5px #e3d7c2;transition:transform .12s}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:linear-gradient(150deg,#d9e6fb,#efdcef);box-shadow:inset 0 0 0 2px #a8bce3;color:#3f4f78}
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}
+.chip{border:none;padding:6px 10px;font-weight:800;font-size:13.5px;border-radius:10px;background:#f3ecde}
+.chip.on{background:#5d6d95;color:#fff}
+/* scenes */
+.scene{background:#fff;border-radius:18px;box-shadow:inset 0 0 0 1.5px #ebe1cd;padding:12px 14px;margin:12px 0}
+.sc-title{font-weight:900;font-size:16.5px;color:#5d6d95}
+.sc-eq{font-size:15.5px;color:#4a5675;margin:2px 0}
+.stage{display:flex;justify-content:center;min-height:120px;padding:4px 0}
+.stage svg{max-height:260px}
+.sc-cap{min-height:48px;background:#f6f8fc;border-radius:12px;padding:8px 12px;font-size:14.5px}
+.sc-name{text-align:center;font-size:26px;font-weight:900;min-height:40px;margin:2px 0 6px}
+.np{display:inline-block;animation:pop .4s both}.np.l{color:#7d8aa8}.np.m{color:#8d74c9}.np.s{color:#c08a2a}.np.r{color:#3f9a65}.np.u{color:#5b7fc7}.np.f{color:#c0507a}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.8)}}
+.sc-ctrl{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.sc-dots{display:inline-flex;gap:5px;margin-left:auto}
+.sc-dots i{width:9px;height:9px;border-radius:50%;background:#e6dcc7}.sc-dots i.on{background:#7f9fd6}
+/* builder */
+.nb-row{display:flex;gap:8px}
+.nb-row input{flex:1;min-width:0;font-size:17px;font-weight:800;padding:10px 14px;border:none;border-radius:var(--wob2);background:#fff;box-shadow:inset 0 0 0 2px #e3d7c2;outline:none}
+.nb-row input:focus{box-shadow:inset 0 0 0 2px #a8bce3}
+.nb-err{background:#fde7e7;color:#9b3d3d;border-radius:12px;padding:10px 14px;margin:8px 0}
+.nb-warn{background:#fff3d9;color:#86652a;border-radius:12px;padding:10px 14px;margin:8px 0}
+.nb-step{background:#fff;border-radius:14px;box-shadow:inset 0 0 0 1.5px #ebe1cd;padding:10px 12px;margin:8px 0;animation:fin .5s both}
+@keyframes fin{from{opacity:0;transform:translateY(10px)}}
+.nb-h{font-weight:900;color:#5d6d95;display:flex;align-items:center;gap:8px}
+.nb-h span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#7f9fd6;color:#fff;font-size:13px;flex:none}
+.nb-t{font-size:14.5px;margin:3px 0 0 32px}
+.nb-t small{color:var(--soft)}
+.nb-s{display:flex;justify-content:center;overflow-x:auto}
+.scheme .sch-n{font-weight:900;font-size:14px;fill:#5d6d95;font-family:var(--font)}
+.scheme .sch-f{font-weight:800;font-size:13px;fill:#4a5675;font-family:var(--font)}
+.scheme .sch-l{font-weight:900;font-size:11.5px;fill:#8d74c9;font-family:var(--font);paint-order:stroke;stroke:#fffdf8;stroke-width:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.box{background:#fff;border-radius:14px;box-shadow:inset 0 0 0 1.5px #efe6d4;padding:10px 12px}
+.box h4{margin:0 0 4px;font-size:15px;font-weight:900;color:#5d6d95}
+.formula{font-size:17px;font-weight:900;color:#4f5d85}
+.top{display:inline-block;margin-top:6px;font-size:13px;color:#6f8fcf;text-decoration:none}
+@media (max-width:620px){section{padding:14px 13px}.grid2{grid-template-columns:1fr}.sc-name{font-size:21px}.eq{font-size:15px}header h1{font-size:21px}}
+@media print{#toc,#bdBtn,#bdBar,#bdCv,.sc-ctrl,.top,#builder .chips{display:none!important}body{background:#fff}section{box-shadow:none;border:1px solid #ddd;break-inside:avoid-page}.wrap{max-width:none}}
+
+#fbar{position:sticky;top:44px;z-index:40;background:#fbf7efe8;backdrop-filter:blur(6px);padding:6px 2px 2px;margin:0 -2px 8px}
+#fbar .chips{margin:6px 0 2px}#fbar .chip[style]:not(.on){box-shadow:inset 0 0 0 1.5px var(--c)}#fbar .chip.on[style]{background:var(--c)}
+#cnt{min-height:0}
+.cls-intro{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.cls-intro .rule{flex:1 1 320px}
+.cls-pic{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;flex:0 1 auto}
+section .cls-intro + .cls-intro{display:block}
+.cards{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}.rc{min-width:0}
+.rc{background:#fff;border-radius:16px;box-shadow:inset 0 0 0 1.5px #ebe1cd;padding:11px 14px}
+.rc-h{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.rc-n{font-weight:900;font-size:16.5px;color:#5d6d95;margin-right:4px}
+.tag{font-size:12px;font-weight:900;padding:2px 9px;border-radius:9px;background:color-mix(in srgb,var(--c) 14%,#fff);color:var(--c);box-shadow:inset 0 0 0 1.2px color-mix(in srgb,var(--c) 45%,#fff)}
+.tag.mech{--c:#8089a3}
+.rc .eq{margin:6px 0 2px;overflow-x:auto;white-space:nowrap;padding-bottom:2px}
+.conds{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}
+.cond{font-size:13px;font-weight:800;padding:3px 9px;border-radius:9px;background:#fdf5e4;color:#86652a}
+.cond::before{content:"⚙ ";opacity:.7}
+.rc-x{font-size:14.5px;margin:6px 0 2px}
+.anim-b{margin-top:6px;font-size:13.5px;padding:7px 12px}
+.anim-h .scene{margin:8px 0 2px;box-shadow:inset 0 0 0 1.5px #dfe6f2;background:#fcfdff}
+h3.grp{border-bottom:2px dashed #ecdcc8;padding-bottom:3px}
+.hlk{border-radius:6px;padding:0 5px}
+.pi-stage svg{max-height:320px}
+table.sum{min-width:760px;font-size:13px}.sum td.y i{color:#3f9a65;font-style:normal;font-weight:900;margin-right:3px}.sum td.n{color:#a9a2b6}.sum td.n i{color:#c0507a;font-style:normal;font-weight:900;margin-right:3px}.sum td.z{color:#c4bdb0}
+.sum td:first-child{white-space:nowrap}
+@media (max-width:620px){#fbar{top:42px}#fbar .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#fbar .chip{flex:none;font-size:13px;padding:5px 9px}#fbar .nb-row input{font-size:15px;padding:8px 12px}.rc{padding:10px 11px}.rc-n{font-size:15.5px}.rc .eq{font-size:14.5px}}
+@media print{#fbar,.anim-b,.anim-h{display:none!important}.rc{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap" id="top">
+<header>
+  <svg width="46" height="46" viewBox="0 0 44 44" aria-hidden="true"><line x1="10" y1="30" x2="22" y2="16" stroke="#7f8fb3" stroke-width="2.4" stroke-linecap="round"/><line x1="22" y1="16" x2="34" y2="30" stroke="#e0524a" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="4 3"/>
+    <circle cx="10" cy="30" r="7.5" fill="#cfdcec"/><circle cx="22" cy="15" r="7.5" fill="#f9cdd8"/><circle cx="34" cy="30" r="7.5" fill="#dccff9"/></svg>
+  <div><h1>Реакции углеводородов</h1>
+  <p>База к ЕНТ · <a href="https://cchairmanmeow.github.io/organicmolecules/shpargalka.html">шпаргалка</a> · <a href="https://cchairmanmeow.github.io/organicmolecules/organika.html">тренажёр</a> · <a href="https://cchairmanmeow.github.io/organicmolecules/">конструктор молекул</a></p></div>
+</header>
+<nav id="toc"><a href="#how">Как читать</a><a href="#alk">Алканы</a><a href="#ene">Алкены</a><a href="#diene">Алкадиены</a><a href="#yne">Алкины</a><a href="#arene">Арены и π-система</a><a href="#sum">Сводная таблица</a></nav>
+<section id="how">
+<h2>Как читать эту базу</h2>
+<div class="grid2">
+<div class="box"><h4>Условия над стрелкой</h4>
+<p><b>hν</b> — свет (УФ) · <b>t°</b> — нагревание · <b>p</b> — давление · <b>кат.</b> — катализатор · <b>конц.</b>, <b>разб.</b> — концентрированная, разбавленная кислота · <b>[O]</b> — кислород окислителя.</p></div>
+<div class="box"><h4>В анимациях</h4>
+<p><b style="color:#e0524a">красный пунктир</b> — связь рвётся · <b style="color:#3fa36d">зелёная линия</b> — новая связь · <span class="hlk" style="background:#ffd98a">жёлтый</span> — на что смотреть · <span class="hlk" style="background:#cdeed8">зелёный</span> — главный продукт · <span class="hlk" style="background:#dfe6f7">голубой</span> — побочный.</p></div>
+</div>
+<div class="rule"><b>Главная логика:</b> только σ-связи (алканы) → <b>замещение</b> радикалами. Есть π-связь (алкены, диены, алкины) → <b>присоединение</b> по месту π-связи. Устойчивое π-облако (бензол) → <b>замещение</b>, кольцо сохраняется.</div>
+<div class="rule pink"><b>Механизм:</b> <b>радикальный</b> — связь рвётся пополам (каждому атому по электрону), нужен свет или нагревание (галогенирование алканов, крекинг, полимеризация этилена). <b>Ионный</b> — пара электронов уходит к одному атому, образуются ионы (присоединение к алкенам, замещение в бензоле с катализатором).</div>
+</section>
+<div id="fbar">
+  <div class="nb-row"><input id="q" type="search" placeholder="Поиск: «бром», «KMnO₄», «Марковников», «Ni»…" autocomplete="off"><button class="btn" id="qx" aria-label="Очистить">✕</button></div>
+  <div class="chips" id="flt"></div><div id="cnt" class="note"></div>
+</div>
+<div id="content"></div>
+</div>
+<script>
+(()=>{
+'use strict';
+/* ============================================================
+   CORE: helpers, registry, molecule drawing, names, problem engine
+   ============================================================ */
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const rnd = n => Math.floor(Math.random() * n);
+const pick = a => a[rnd(a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const SUBD = '₀₁₂₃₄₅₆₇₈₉';
+const sub = n => String(n).replace(/\d/g, d => SUBD[d]);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('org1.' + k); return v ? JSON.parse(v) : d; } catch (_) { return d; } },
+  set(k, v) { try { localStorage.setItem('org1.' + k, JSON.stringify(v)); } catch (_) {} },
+};
+const eqHTML = s => s.replace(/⇄\{([^}]*)\}/g, '<span class="arr"><small>$1</small><b>⇄</b></span>').replace(/→\{([^}]*)\}/g, '<span class="arr"><small>$1</small><b>→</b></span>').replace(/→(?!<)/g, '<span class="arr"><small>&nbsp;</small><b>→</b></span>');
+const ROOT = ['', 'мет', 'эт', 'проп', 'бут', 'пент', 'гекс', 'гепт', 'окт', 'нон', 'дек'];
+const r2 = x => Math.round(x * 100) / 100;
+const numStr = x => String(r2(x)).replace('.', ',');
+const coef = x => Number.isInteger(x) ? String(x) : String(x).replace('.', ',');
+
+/* ---------- registry ---------- */
+const KINDS = ['cards', 'why', 'names', 'chains', 'gens', 'tf', 'pairs', 'single', 'ctx', 'match', 'multi'];
+const TOP = {};
+const SECTIONS = [];
+function section(id, name, topics) { SECTIONS.push({ id, name, topics: topics.map(([k, n, short]) => { TOP[k] = { key: k, name: n, short: short || n, sec: id }; KINDS.forEach(x => TOP[k][x] = []); return k; }) }); }
+const add = (key, kind, items) => { items.forEach(it => { it.tk = key; if (!it.id) it.id = key + ':' + kind + ':' + TOP[key][kind].length; TOP[key][kind].push(it); }); };
+
+/* ---------- formulas ---------- */
+const HILL = ['C', 'H', 'Br', 'Cl', 'I', 'N', 'Na', 'O', 'S'];
+const fstr = f => HILL.filter(e => f[e]).map(e => e + (f[e] > 1 ? sub(f[e]) : '')).join('');
+const MASS = { C: 12, H: 1, O: 16, N: 14, Cl: 35.5, Br: 80, I: 127, S: 32, Na: 23 };
+const MW = f => Object.entries(f).reduce((s, [e, k]) => s + MASS[e] * k, 0);
+const addF = (a, b, k = 1) => { const o = { ...a }; for (const e in b) o[e] = (o[e] || 0) + k * b[e]; return o; };
+
+/* ============================================================
+   MOLECULE DRAWING
+   chain: {c:n | a:['C','C','O'], b:{1:2}, s:[[pos, group, dir?]]}
+   ring:  {r:n, ar:true, s:[[pos, group]]}
+   ============================================================ */
+const VAL = { C: 4, O: 2, N: 3, Cl: 1, Br: 1, I: 1 };
+const GROUPS = { Me: ['C'], Et: ['C', 'C'], Pr: ['C', 'C', 'C'], Cl: ['Cl'], Br: ['Br'], I: ['I'], OH: ['O'], NH2: ['N'], '=O': ['O'], '=CH2': ['C'] };
+const PSEUDO = {
+  NO2: { lab: 'NO₂', f: { N: 1, O: 2 } }, COOH: { lab: 'COOH', f: { C: 1, O: 2, H: 1 } }, CHO: { lab: 'CHO', f: { C: 1, H: 1, O: 1 } },
+  Vin: { lab: 'CH=CH₂', f: { C: 2, H: 3 } }, Ph: { lab: 'C₆H₅', f: { C: 6, H: 5 } }, ONa: { lab: 'ONa', f: { O: 1, Na: 1 } }, COONa: { lab: 'COONa', f: { C: 1, O: 2, Na: 1 } },
+};
+const RLAB = { Me: 'CH₃', Et: 'C₂H₅', Pr: 'C₃H₇', Cl: 'Cl', Br: 'Br', I: 'I', OH: 'OH', NH2: 'NH₂' };
+const RF = { Me: { C: 1, H: 3 }, Et: { C: 2, H: 5 }, Pr: { C: 3, H: 7 }, Cl: { Cl: 1 }, Br: { Br: 1 }, I: { I: 1 }, OH: { O: 1, H: 1 }, NH2: { N: 1, H: 2 } };
+const textW = t => [...t].reduce((s, ch) => s + (SUBD.includes(ch) ? 6.5 : /[A-ZА-Я]/.test(ch) ? 12 : ch === '=' || ch === '≡' ? 10 : 9.5), 0);
+function chainGraph(spec) {
+  const SX = 68, SY = 46, atoms = spec.a || Array(spec.c).fill('C'), nodes = [], edges = [];
+  atoms.forEach((el, i) => nodes.push({ x: i * SX, y: 0, el, main: i }));
+  for (let i = 1; i < atoms.length; i++) edges.push([i - 1, i, (spec.b && spec.b[i]) || 1]);
+  const cnt = {}, last = atoms.length;
+  for (const [pos, g, dirOpt] of spec.s || []) {
+    const k = cnt[pos] = (cnt[pos] || 0) + 1;
+    let dir = dirOpt || (k === 1 ? 'u' : k === 2 ? 'd' : pos === last && last > 1 ? 'r' : 'l');
+    const step = { u: [0, -SY], d: [0, SY], l: [-SX, 0], r: [SX, 0] }[dir];
+    const ord = g[0] === '=' ? 2 : 1;
+    let prev = pos - 1, x0 = nodes[pos - 1].x, y0 = 0;
+    if (PSEUDO[g]) { nodes.push({ x: x0 + step[0], y: y0 + step[1], el: 'X', ps: g }); edges.push([prev, nodes.length - 1, 1]); continue; }
+    GROUPS[g].forEach((el, j) => { nodes.push({ x: x0 + step[0] * (j + 1), y: y0 + step[1] * (j + 1), el }); edges.push([prev, nodes.length - 1, j === 0 ? ord : 1]); prev = nodes.length - 1; });
+  }
+  const bo = nodes.map(() => 0); edges.forEach(([a, b, o]) => { bo[a] += o; bo[b] += o; });
+  nodes.forEach((n, i) => { n.h = n.el === 'X' ? 0 : Math.max(0, VAL[n.el] - bo[i]); });
+  return { nodes, edges };
+}
+function specFormula(spec) {
+  if (spec.f) return spec.f;
+  if (spec.r) {
+    let f = { C: spec.r, H: spec.r * (spec.ar ? 1 : 2) };
+    for (const [, g] of spec.s || []) { f.H--; f = addF(f, PSEUDO[g] ? PSEUDO[g].f : RF[g]); }
+    return f;
+  }
+  const { nodes } = chainGraph(spec); const f = {};
+  nodes.forEach(n => { if (n.el === 'X') { for (const e in PSEUDO[n.ps].f) f[e] = (f[e] || 0) + PSEUDO[n.ps].f[e]; } else { f[n.el] = (f[n.el] || 0) + 1; if (n.h) f.H = (f.H || 0) + n.h; } });
+  return f;
+}
+const formulaOf = spec => fstr(specFormula(spec));
+function molSVG(spec, scale = 1) { return spec.r ? ringSVG(spec, scale) : chainSVG(spec, scale); }
+function chainSVG(spec, scale) {
+  const { nodes, edges } = chainGraph(spec);
+  const hasLeft = i => edges.some(([a, b]) => (a === i && nodes[b].x < nodes[i].x - 1 && Math.abs(nodes[b].y - nodes[i].y) < 1) || (b === i && nodes[a].x < nodes[i].x - 1 && Math.abs(nodes[a].y - nodes[i].y) < 1));
+  const hasRight = i => edges.some(([a, b]) => (a === i && nodes[b].x > nodes[i].x + 1) || (b === i && nodes[a].x > nodes[i].x + 1));
+  nodes.forEach((n, i) => {
+    if (n.el === 'X') { n.lab = PSEUDO[n.ps].lab; return; }
+    const hs = n.h ? 'H' + (n.h > 1 ? sub(n.h) : '') : '';
+    const flip = hs && !hasLeft(i) && hasRight(i) && n.y === 0;   // left end: H₃C–, HO–, H₂N–
+    n.lab = flip ? hs + n.el : n.el + hs;
+    if (nodes.length === 1) n.lab = n.el + hs;
+  });
+  nodes.forEach(n => { n.w = textW(n.lab); });
+  const anchor = n => { if (n.el === 'X') return n.x; const iE = n.lab.indexOf(n.el); return n.x - n.w / 2 + textW(n.lab.slice(0, iE)) + textW(n.el) / 2; };
+  for (const [a, b] of edges) { const A = nodes[a], B = nodes[b]; if (Math.abs(A.y - B.y) > 1) B.x += anchor(A) - anchor(B); }
+  let lines = '';
+  const ln = (x1, y1, x2, y2) => `<line class="mol-b" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+  for (const [a, b, o] of edges) {
+    const A = nodes[a], B = nodes[b];
+    if (Math.abs(A.y - B.y) < 1) {
+      const [L, R] = A.x < B.x ? [A, B] : [B, A], x1 = L.x + L.w / 2 + 3, x2 = R.x - R.w / 2 - 3, y = L.y;
+      if (o === 1) lines += ln(x1, y, x2, y); else if (o === 2) lines += ln(x1, y - 2.8, x2, y - 2.8) + ln(x1, y + 2.8, x2, y + 2.8); else lines += ln(x1, y - 4, x2, y - 4) + ln(x1, y, x2, y) + ln(x1, y + 4, x2, y + 4);
+    } else {
+      const [T, Bo] = A.y < B.y ? [A, B] : [B, A], x = anchor(A), y1 = T.y + 11, y2 = Bo.y - 12;
+      if (o === 1) lines += ln(x, y1, x, y2); else lines += ln(x - 2.8, y1, x - 2.8, y2) + ln(x + 2.8, y1, x + 2.8, y2);
+    }
+  }
+  const cls = n => n.el === 'Cl' ? ' x' : n.el === 'Br' ? ' br' : n.el === 'O' ? ' o' : n.el === 'N' || n.ps === 'NO2' ? ' n' : n.el === 'X' ? ' ps' : '';
+  const labs = nodes.map(n => `<text class="mol-l${cls(n)}" x="${n.x}" y="${n.y}" dy=".36em" text-anchor="middle">${n.lab}</text>`).join('');
+  const xs = nodes.flatMap(n => [n.x - n.w / 2, n.x + n.w / 2]), ys = nodes.flatMap(n => [n.y - 14, n.y + 14]);
+  const minx = Math.min(...xs) - 10, miny = Math.min(...ys) - 8, W = Math.max(...xs) + 10 - minx, H = Math.max(...ys) + 8 - miny;
+  return `<svg viewBox="${minx} ${miny} ${W} ${H}" width="${W * scale}" height="${H * scale}" role="img" aria-label="структурная формула">${lines}${labs}</svg>`;
+}
+function ringSVG(spec, scale) {
+  const n = spec.r, R = { 3: 36, 4: 34, 5: 38, 6: 40 }[n] || 40, a0 = n === 4 ? -135 : -90;
+  const P = Array.from({ length: n }, (_, i) => { const a = (a0 + i * 360 / n) * Math.PI / 180; return { x: R * Math.cos(a), y: R * Math.sin(a), a }; });
+  let out = `<polygon class="mol-wash" points="${P.map(p => p.x + ',' + p.y).join(' ')}"/>`;
+  out += P.map((p, i) => { const q = P[(i + 1) % n]; return `<line class="mol-b" x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}"/>`; }).join('');
+  if (spec.ar) out += `<circle cx="0" cy="0" r="${R * 0.58}" class="mol-b"/>`;
+  (spec.db || []).forEach(i => { const p = P[i - 1], q = P[i % n], k = 0.78; out += `<line class="mol-b" x1="${p.x * k}" y1="${p.y * k}" x2="${q.x * k}" y2="${q.y * k}"/>`; });
+  const per = {}; (spec.s || []).forEach(([pos, g]) => { (per[pos] = per[pos] || []).push(g); });
+  const pts = P.map(p => [p.x, p.y]);
+  for (const [pos, gs] of Object.entries(per)) {
+    const p = P[pos - 1];
+    gs.forEach((g, k) => {
+      const a = p.a + (gs.length === 2 ? (k ? 0.5 : -0.5) : 0), lab = PSEUDO[g] ? PSEUDO[g].lab : RLAB[g], w = textW(lab);
+      const ux = Math.cos(a), uy = Math.sin(a), L = 26 + Math.abs(ux) * w / 2 + Math.abs(uy) * 8, e = L - Math.abs(ux) * w / 2 - 4 - Math.abs(uy) * 6;
+      const lx = p.x + ux * L, ly = p.y + uy * L;
+      out += `<line class="mol-b" x1="${p.x + ux * 3}" y1="${p.y + uy * 3}" x2="${p.x + ux * e}" y2="${p.y + uy * e}"/>`;
+      out += `<text class="mol-l${g === 'Cl' ? ' x' : g === 'Br' ? ' br' : g === 'OH' ? ' o' : g === 'NO2' || g === 'NH2' ? ' n' : ''}" x="${lx}" y="${ly}" dy=".36em" text-anchor="middle">${lab}</text>`;
+      pts.push([lx - w / 2, ly - 12], [lx + w / 2, ly + 12]);
+    });
+  }
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  const minx = Math.min(...xs) - 10, miny = Math.min(...ys) - 10, W = Math.max(...xs) - minx + 10, H = Math.max(...ys) - miny + 10;
+  return `<svg viewBox="${minx} ${miny} ${W} ${H}" width="${W * scale}" height="${H * scale}" role="img" aria-label="структурная формула">${out}</svg>`;
+}
+const ILL = {};   // special illustrations, filled by data files
+function visHTML(pic) {
+  if (!pic) return '';
+  if (typeof pic === 'string') return `<div class="vis">${eqHTML(ILL[pic] || '')}</div>`;
+  if (pic.m) return `<div class="vis">${molSVG(pic.m)}</div>`;
+  if (pic.m2) return `<div class="vis">${pic.m2.map(s => molSVG(s, .9)).join('<span class="dot">·</span>')}</div>`;
+  if (pic.rx) return `<div class="vis rx">${pic.rx.map(x => typeof x === 'string' ? `<span class="rxop">${eqHTML(x)}</span>` : molSVG(x, .82)).join('')}</div>`;
+  if (pic.e) return `<div class="eq">${eqHTML(pic.e)}</div>`;
+  if (pic.b) return `<div class="big">${pic.b}</div>`;
+  return '';
+}
+
+/* ============================================================
+   NAMES: normalisation, both styles (бутен-1 / бут-1-ен), feedback
+   ============================================================ */
+const norm = s => s.toLowerCase().replace(/ё/g, 'е').replace(/[–—−‐]/g, '-').replace(/\s+/g, ' ').trim().replace(/\s*-\s*/g, '-').replace(/\s*,\s*/g, ',').replace(/[.]$/, '');
+function canonName(s) {
+  s = norm(s);
+  const m = s.match(/^(.*?)-(\d+(?:,\d+)*)-(ди|три)?(ен|ин|ол|он|амин)$/);
+  if (m) { let base = m[1]; if (m[3] && (m[4] === 'ен' || m[4] === 'ин')) base = base.replace(/а$/, '') + 'а'; s = `${base}${m[3] || ''}${m[4]}-${m[2]}`; }
+  return s.replace(/\s/g, '');
+}
+const sameName = (a, item) => [item.name, ...(item.alt || [])].some(x => canonName(x) === canonName(a));
+function parseAlkName(s) {
+  s = norm(s).replace(/\s/g, '');
+  const m = s.match(/^(.*?)(цикло)?(мет|эт|проп|бут|пент|гекс|гепт|окт|нон|дек)ан$/);
+  if (!m) return null;
+  const subs = [], re = /(\d+(?:,\d+)*)?-?(ди|три|тетра)?(метил|этил|пропил|хлор|бром|йод|нитро)/g;
+  m[1].replace(re, (...a) => { subs.push({ locs: a[1] ? a[1].split(',').map(Number) : [], mult: a[2] || '', name: a[3] }); return ''; });
+  return { subs, cyc: !!m[2], root: m[3] };
+}
+function alkFeedback(ans, item) {
+  const a = parseAlkName(ans), c = parseAlkName(item.name);
+  if (!c) return null;
+  if (!a) return 'Название должно заканчиваться на «-ан» с корнем (мет, эт, проп, бут…), например «…бутан».';
+  if (a.cyc !== c.cyc) return c.cyc ? 'Это кольцо — в названии нужна приставка «цикло».' : 'Здесь нет кольца — «цикло» не нужно.';
+  if (a.root !== c.root) return `Проверьте главную цепь${c.cyc ? ' (размер кольца)' : ''}: сколько атомов C ${c.cyc ? 'в кольце' : 'в самой длинной цепи'}? Сейчас корень «${a.root}» — это ${ROOT.indexOf(a.root)} C.`;
+  const key = x => x.subs.map(s => s.name).sort().join(','), cnt = x => x.subs.reduce((k, s) => k + Math.max(1, s.locs.length), 0);
+  if (key(a) !== key(c) || cnt(a) !== cnt(c)) return `Проверьте заместители: какие они и сколько их? Всего заместителей должно быть ${cnt(c)}.`;
+  if (a.subs.some(s => s.locs.length > 1 && !s.mult) || a.subs.some(s => s.mult && ({ ди: 2, три: 3, тетра: 4 }[s.mult] !== s.locs.length))) return 'Если одинаковых заместителей несколько — нужна приставка ди-, три-, тетра-, а номеров столько же, сколько заместителей.';
+  const locs = x => x.subs.flatMap(s => s.locs).sort((p, q) => p - q).join(',');
+  if (locs(a) !== locs(c)) return 'Цепь выбрана верно, но номера не наименьшие — пронумеруйте с другого конца' + (c.cyc ? ' (или в другую сторону по кольцу).' : '.');
+  if (a.subs.some(s => s.locs.some((l, i) => i && l < s.locs[i - 1]))) return 'Номера одной группы пишут по возрастанию: 2,3-, а не 3,2-.';
+  if (a.subs.map(s => s.name).join() !== c.subs.map(s => s.name).join()) return 'Почти! Заместители пишут по алфавиту: бром, метил, нитро, хлор, этил.';
+  const by = x => x.subs.map(s => s.name + ':' + s.locs.join(',')).sort().join(';');
+  if (by(a) !== by(c)) return 'Набор номеров одинаковый с обоих концов? Тогда меньший номер получает заместитель, который раньше по алфавиту.';
+  return 'Проверьте написание (дефисы и запятые).';
+}
+const CLASS_RE = [['acid', /кислота/], ['ald', /аль(-[\d,]+)?$/], ['ket', /он(-[\d,]+)?$/], ['ol', /(ол|диол|триол)(-[\d,]+)?$/], ['amine', /амин/], ['diene', /диен(-[\d,]+)?$/], ['yne', /ин(-[\d,]+)?$/], ['ene', /ен(-[\d,]+)?$/], ['arene', /бензол|толуол|ксилол|стирол/], ['ane', /ан$/]];
+const classOfName = s => { s = canonName(s); for (const [k, re] of CLASS_RE) if (re.test(s)) return k; return '?'; };
+const CLASS_MSG = { ene: 'В молекуле есть двойная связь C=C — нужен суффикс -ен (например, бутен-1).', yne: 'В молекуле есть тройная связь C≡C — нужен суффикс -ин (например, бутин-1).', diene: 'Двойных связей две — нужен суффикс -диен (например, бутадиен-1,3).', ane: 'Кратных связей нет — суффикс -ан.', ol: 'Есть группа –OH — нужен суффикс -ол.', ald: 'Есть группа –CHO — суффикс -аль.', ket: 'Группа C=O внутри цепи — суффикс -он.', acid: 'Есть группа –COOH — это кислота: «…овая кислота».', amine: 'Есть группа –NH₂ — это амин.', arene: 'Это производное бензола.' };
+const rootOf = s => { const m = canonName(s).match(/(мет|эт|проп|бут|пент|гекс|гепт|окт|нон|дек)(?=а?(ан|ен|ин|диен|адиен|ол|аль|он|овая))/g); return m ? m[m.length - 1] : null; };
+function nameFeedback(ans, item) {
+  if (classOfName(item.name) === 'ane') { const r = alkFeedback(ans, item); if (r) return r; }
+  const ca = classOfName(ans), cc = classOfName(item.name);
+  if (ca !== cc && CLASS_MSG[cc]) return CLASS_MSG[cc];
+  const ra = rootOf(ans), rc = rootOf(item.name);
+  if (rc && ra !== rc) { const nc = ROOT.indexOf(rc); return `Проверьте главную цепь: в ней должно быть ${nc} ${nc === 1 ? 'атом' : nc < 5 ? 'атома' : 'атомов'} C${cc === 'ene' || cc === 'yne' || cc === 'diene' ? ', и она обязательно включает кратную связь' : ''}.`; }
+  const digits = s => (canonName(s).match(/\d+/g) || []).map(Number).sort((p, q) => p - q).join(',');
+  if (digits(ans) !== digits(item.name)) return cc === 'ene' || cc === 'yne' || cc === 'diene' ? 'Проверьте номера: нумеруйте цепь с того конца, к которому ближе кратная связь.' : cc === 'ol' ? 'Проверьте номера: ближе к началу цепи должна быть группа –OH.' : 'Проверьте номера (локанты).';
+  return 'Почти! Проверьте порядок заместителей (по алфавиту), приставки ди-/три- и дефисы.';
+}
+
+/* ============================================================
+   PROBLEM ENGINE — class-based templates, 3 levels
+   ============================================================ */
+const CLS = {
+  alk: { word: 'алкан', gen: 'CₙH₂ₙ₊₂', b: 2, nr: [1, 8], name: n => ROOT[n] + 'ан' },
+  cyc: { word: 'циклоалкан', gen: 'CₙH₂ₙ', b: 0, nr: [3, 6], name: n => 'цикло' + ROOT[n] + 'ан' },
+  ene: { word: 'алкен', gen: 'CₙH₂ₙ', b: 0, nr: [2, 6], name: n => ROOT[n] + 'ен' },
+  diene: { word: 'алкадиен', gen: 'CₙH₂ₙ₋₂', b: -2, nr: [4, 6], name: n => ROOT[n] + 'адиен' },
+  yne: { word: 'алкин', gen: 'CₙH₂ₙ₋₂', b: -2, nr: [2, 6], name: n => ROOT[n] + 'ин' },
+  arene: { word: 'арен (гомолог бензола)', gen: 'CₙH₂ₙ₋₆', b: -6, nr: [6, 8], name: n => ({ 6: 'бензол', 7: 'толуол', 8: 'этилбензол' })[n] },
+};
+const clsF = (c, n) => ({ C: n, H: 2 * n + CLS[c].b });
+const genOf = (c, n) => CLS[c].name(n) + 'а';     // genitive: «бутена», «бензола»
+const isGas = (c, n) => n <= 4 && c !== 'arene';
+const burnK = f => f.C + f.H / 4;                    // O₂ per 1 mol CxHy
+const burnEq = f => `${fstr(f)} + ${coef(burnK(f))}O₂ → ${f.C}CO₂ + ${coef(f.H / 2)}H₂O`;
+const mlin = c => `M = 14n ${CLS[c].b >= 0 ? '+' : '−'} ${Math.abs(CLS[c].b)}`;
+const nIn = (c, lo, hi) => { const [a, b] = CLS[c].nr; lo = Math.max(a, lo ?? a); hi = Math.min(b, hi ?? b); return lo + rnd(hi - lo + 1); };
+// characteristic reaction per class: reagent, molar ratio k, product
+const RX = {
+  alk: { r: 'Cl₂', rw: 'хлора', rM: 71, gas: true, k: 1, prod: n => ({ C: n, H: 2 * n + 1, Cl: 1 }), side: ' + HCl', cond: 'hν', verb: 'хлорировании (до монохлорпроизводного)' },
+  cyc: { r: 'H₂', rw: 'водорода', rM: 2, gas: true, k: 1, prod: n => ({ C: n, H: 2 * n + 2 }), side: '', cond: 'Ni, t°', verb: 'гидрировании', nr: [3, 4] },
+  ene: { r: 'Br₂', rw: 'брома', rM: 160, k: 1, prod: n => ({ C: n, H: 2 * n, Br: 2 }), side: '', cond: '', verb: 'бромировании' },
+  diene: { r: 'Br₂', rw: 'брома', rM: 160, k: 2, prod: n => ({ C: n, H: 2 * n - 2, Br: 4 }), side: '', cond: '', verb: 'полном бромировании' },
+  yne: { r: 'Br₂', rw: 'брома', rM: 160, k: 2, prod: n => ({ C: n, H: 2 * n - 2, Br: 4 }), side: '', cond: '', verb: 'полном бромировании' },
+  arene: { r: 'HNO₃', rw: 'азотной кислоты', rM: 63, k: 1, prod: n => ({ C: n, H: 2 * n - 7, N: 1, O: 2 }), side: ' + H₂O', cond: 'H₂SO₄', verb: 'нитровании (одна группа NO₂)', nr: [6, 7] },
+};
+const rxN = (c, lo, hi) => { const r = RX[c].nr; return r ? r[0] + rnd(r[1] - r[0] + 1) : nIn(c, lo, hi); };
+const rxEq = (c, n) => { const R = RX[c]; return `${fstr(clsF(c, n))} + ${R.k > 1 ? R.k : ''}${R.r} →${R.cond ? '{' + R.cond + '}' : ''} ${fstr(R.prod(n))}${R.side ? R.side.replace('+ ', '+ ' + (R.k > 1 ? R.k : '')) : ''}`; };
+const X = () => pick([0.1, 0.2, 0.25, 0.5]);
+const G = (lv, title, make) => ({ lv, title, make });
+function classGens(c) {
+  const C_ = CLS[c], R = RX[c], w = C_.word;
+  const list = [
+    G(1, 'Формула по молярной массе', () => { const n = nIn(c), f = clsF(c, n), M = MW(f); return { kind: 'formula', f, q: `Молярная масса ${w}а равна ${M} г/моль. Установите его молекулярную формулу.`, hint: `Общая формула ${C_.gen}, поэтому ${mlin(c)}.`, steps: [`${C_.gen}: ${mlin(c)}.`, `${mlin(c).slice(4)} = ${M} → n = ${n}.`, `Формула: ${fstr(f)} (${C_.name(n)}).`] }; }),
+    G(1, 'Формула по относительной плотности', () => { const n = nIn(c), f = clsF(c, n), M = MW(f), air = Math.random() < .5, D = air ? r2(M / 29) : M / 2; return { kind: 'formula', f, q: `Относительная плотность паров ${w}а по ${air ? 'воздуху' : 'водороду'} равна ${numStr(D)}. Установите его формулу.`, hint: `M = ${air ? '29' : '2'} · D, затем ${mlin(c)}.`, steps: [`M = ${air ? 29 : 2} · ${numStr(D)} ≈ ${M} г/моль.`, `${mlin(c).slice(4)} = ${M} → n = ${n}.`, `Формула: ${fstr(f)}.`] }; }),
+    G(1, 'Количество вещества и объём', () => { const n = nIn(c), f = clsF(c, n), M = MW(f), x = pick([0.1, 0.2, 0.25, 0.5, 2]), m = x * M, gas = isGas(c, n); return gas ? { kind: 'num', ans: x * 22.4, unit: 'л', q: `Какой объём (н. у.) занимают ${numStr(m)} г ${genOf(c, n)}?`, hint: 'ν = m / M, затем V = ν · 22,4.', steps: [`M(${fstr(f)}) = ${M} г/моль; ν = ${numStr(m)} / ${M} = ${numStr(x)} моль.`, `V = ${numStr(x)} · 22,4 = ${numStr(x * 22.4)} л.`] } : { kind: 'num', ans: x, unit: 'моль', q: `Какому количеству вещества (моль) соответствуют ${numStr(m)} г ${genOf(c, n)}?`, hint: 'ν = m / M.', steps: [`M(${fstr(f)}) = ${M} г/моль.`, `ν = ${numStr(m)} / ${M} = ${numStr(x)} моль.`] }; }),
+    G(1, 'Кислород для горения', () => { const n = nIn(c), f = clsF(c, n), k = burnK(f), gas = isGas(c, n); if (gas) { const V = pick([2, 4, 5, 10]); return { kind: 'num', ans: V * k, unit: 'л', q: `Какой объём кислорода (н. у.) нужен для полного сгорания ${V} л ${genOf(c, n)}?`, hint: 'Для газов объёмы относятся как коэффициенты в уравнении.', steps: [burnEq(f) + '.', `V(O₂) = ${V} · ${coef(k)} = ${numStr(V * k)} л.`] }; } const x = X(), m = x * MW(f); return { kind: 'num', ans: x * k * 32, unit: 'г', q: `Какая масса кислорода нужна для полного сгорания ${numStr(m)} г ${genOf(c, n)}?`, hint: 'Найдите ν вещества, по уравнению — ν(O₂), затем m = ν · 32.', steps: [burnEq(f) + '.', `ν = ${numStr(m)} / ${MW(f)} = ${numStr(x)} моль; ν(O₂) = ${numStr(x * k)} моль.`, `m(O₂) = ${numStr(x * k)} · 32 = ${numStr(x * k * 32)} г.`] }; }),
+    G(1, `Масса реагента (${R.r})`, () => { const n = rxN(c), f = clsF(c, n), x = X(), m = x * MW(f), ny = x * R.k; return R.gas ? { kind: 'num', ans: ny * 22.4, unit: 'л', q: `Какой объём ${R.rw} (н. у.) расходуется при ${R.verb} ${numStr(m)} г ${genOf(c, n)}?`, hint: `Уравнение: ${rxEq(c, n)}.`, steps: [rxEq(c, n) + '.', `ν = ${numStr(m)} / ${MW(f)} = ${numStr(x)} моль → ν(${R.r}) = ${numStr(ny)} моль.`, `V = ${numStr(ny)} · 22,4 = ${numStr(ny * 22.4)} л.`] } : { kind: 'num', ans: ny * R.rM, unit: 'г', q: `Какая масса ${R.rw} расходуется при ${R.verb} ${numStr(m)} г ${genOf(c, n)}?`, hint: `Уравнение: ${rxEq(c, n)}.`, steps: [rxEq(c, n) + '.', `ν = ${numStr(m)} / ${MW(f)} = ${numStr(x)} моль → ν(${R.r}) = ${numStr(ny)} моль.`, `m = ${numStr(ny)} · ${R.rM} = ${numStr(ny * R.rM)} г.`] }; }),
+
+    G(2, 'Формула по массовой доле элемента', () => {
+      if (c === 'ene' || c === 'cyc') { const n = rxN(c), p = R.prod(n), pM = MW(p), el = p.Br ? 'Br' : 'H', wv = Math.round(MASS[el] * (p[el]) / pM * 1000) / 10; const f = clsF(c, n);
+        return { kind: 'formula', f, q: c === 'ene' ? `Массовая доля брома в продукте присоединения брома к алкену равна ${numStr(wv)} %. Установите формулу алкена.` : `При гидрировании циклоалкана получили алкан с массовой долей водорода ${numStr(wv)} %. Установите формулу циклоалкана.`, hint: c === 'ene' ? 'Продукт — CₙH₂ₙBr₂, M = 14n + 160. У всех алкенов ω(C) одинакова, поэтому считаем по брому.' : 'Продукт — алкан CₙH₂ₙ₊₂: ω(H) = (2n + 2) / (14n + 2).', steps: c === 'ene' ? [`CₙH₂ₙBr₂: ω(Br) = 160 / (14n + 160).`, `14n + 160 = 160 / ${numStr(wv / 100)} ≈ ${Math.round(16000 / wv)} → n = ${n}.`, `Алкен: ${fstr(f)}.`] : [`ω(H) = (2n + 2) / (14n + 2) = ${numStr(wv / 100)}.`, `Решаем: n = ${n}.`, `Циклоалкан: ${fstr(f)}.`] }; }
+      const n = nIn(c, c === 'alk' ? 2 : null), f = clsF(c, n), wv = Math.round(1200 * n / MW(f) * 10) / 10;
+      return { kind: 'formula', f, q: `Массовая доля углерода в ${w}е равна ${numStr(wv)} %. Установите формулу.`, hint: `ω(C) = 12n / M, где ${mlin(c)}.`, steps: [`ω(C) = 12n / (14n ${C_.b >= 0 ? '+' : '−'} ${Math.abs(C_.b)}) = ${numStr(wv / 100)}.`, `Решаем уравнение: n = ${n}.`, `Формула: ${fstr(f)}.`] }; }),
+    G(2, 'Формула по массе реагента', () => { const n = rxN(c), f = clsF(c, n), x = X(), m = r2(x * MW(f)), ry = x * R.k; const given = R.gas ? `${numStr(ry * 22.4)} л ${R.rw} (н. у.)` : `${numStr(ry * R.rM)} г ${R.rw}`;
+      return { kind: 'formula', f, q: `При ${R.verb} ${numStr(m)} г ${w}а израсходовано ${given}. Установите формулу ${w}а.`, hint: `По уравнению ν(${w}а) = ν(${R.r}) / ${R.k}. Тогда M = m / ν.`, steps: [`ν(${R.r}) = ${R.gas ? numStr(ry * 22.4) + ' / 22,4' : numStr(ry * R.rM) + ' / ' + R.rM} = ${numStr(ry)} моль.`, `ν(${w}а) = ${numStr(ry)} / ${R.k} = ${numStr(x)} моль; M = ${numStr(m)} / ${numStr(x)} = ${MW(f)} г/моль.`, `${mlin(c).slice(4)} = ${MW(f)} → n = ${n}: ${fstr(f)}.`] }; }),
+    G(2, 'Продукты горения', () => { const n = nIn(c), f = clsF(c, n), x = X(), m = x * MW(f), co2 = Math.random() < .5; const ans = co2 ? x * n * 44 : x * f.H / 2 * 18;
+      return { kind: 'num', ans, unit: 'г', q: `Какая масса ${co2 ? 'углекислого газа' : 'воды'} образуется при полном сгорании ${numStr(m)} г ${genOf(c, n)}?`, hint: co2 ? 'ν(CO₂) = число атомов C · ν(вещества).' : 'ν(H₂O) = число атомов H / 2 · ν(вещества).', steps: [burnEq(f) + '.', `ν = ${numStr(m)} / ${MW(f)} = ${numStr(x)} моль.`, co2 ? `ν(CO₂) = ${n} · ${numStr(x)} = ${numStr(x * n)} моль; m = ${numStr(x * n)} · 44 = ${numStr(ans)} г.` : `ν(H₂O) = ${coef(f.H / 2)} · ${numStr(x)} = ${numStr(x * f.H / 2)} моль; m = ${numStr(x * f.H / 2)} · 18 = ${numStr(ans)} г.`] }; }),
+    G(2, 'Объём воздуха для горения', () => { const n = nIn(c, null, 6), f = clsF(c, n), k = burnK(f), gas = isGas(c, n); const V = gas ? pick([1, 2, 5]) : null, x = gas ? V / 22.4 : X(), vo = x * k * 22.4, ans = vo / 0.21;
+      return { kind: 'num', ans, unit: 'л', q: `Какой объём воздуха (н. у.) нужен для полного сгорания ${gas ? V + ' л' : numStr(x * MW(f)) + ' г'} ${genOf(c, n)}? φ(O₂) в воздухе 21 %.`, hint: 'Найдите V(O₂) по уравнению, затем V(возд.) = V(O₂) / 0,21.', steps: [burnEq(f) + '.', gas ? `V(O₂) = ${V} · ${coef(k)} = ${numStr(vo)} л.` : `ν = ${numStr(x)} моль; ν(O₂) = ${numStr(x * k)} моль; V(O₂) = ${numStr(vo)} л.`, `V(возд.) = ${numStr(vo)} / 0,21 ≈ ${numStr(ans)} л.`] }; }),
+    G(2, 'Выход продукта', () => { const n = rxN(c), f = clsF(c, n), p = R.prod(n), x = X(), m = x * MW(f), eta = pick([60, 70, 75, 80, 85, 90]), mp = x * MW(p) * eta / 100;
+      return { kind: 'num', ans: eta, unit: '%', q: `При ${R.verb} ${numStr(m)} г ${genOf(c, n)} получили ${numStr(mp)} г продукта ${fstr(p)}. Найдите выход продукта, %.`, hint: 'Найдите теоретическую массу продукта по уравнению, затем η = m(практ.) / m(теор.).', steps: [rxEq(c, n) + '.', `ν = ${numStr(m)} / ${MW(f)} = ${numStr(x)} моль = ν(${fstr(p)}) теор.`, `m(теор.) = ${numStr(x)} · ${MW(p)} = ${numStr(x * MW(p))} г.`, `η = ${numStr(mp)} / ${numStr(x * MW(p))} · 100 % = ${eta} %.`] }; }),
+
+    G(3, 'Формула по продуктам сгорания', () => { const n = nIn(c, 2), f = clsF(c, n), M = MW(f), x = pick([0.05, 0.1, 0.2]), m = x * M, mc = x * n * 44, mh = x * f.H / 2 * 18;
+      return { kind: 'formula', f, q: `При сгорании ${numStr(m)} г углеводорода получили ${numStr(mc)} г CO₂ и ${numStr(mh)} г воды. Плотность паров вещества по водороду ${numStr(M / 2)}. Установите молекулярную формулу.`, hint: 'ν(C) = ν(CO₂), ν(H) = 2 · ν(H₂O). Найдите соотношение C : H и сверьтесь с M = 2 · D(H₂).', steps: [`ν(C) = ${numStr(mc)} / 44 = ${numStr(x * n)} моль; ν(H) = 2 · ${numStr(mh)} / 18 = ${numStr(x * f.H)} моль.`, `C : H = ${numStr(x * n)} : ${numStr(x * f.H)} = ${n} : ${f.H} (проверьте делением на меньшее).`, `M = 2 · ${numStr(M / 2)} = ${M} г/моль → ${fstr(f)}.`] }; }),
+    G(3, 'Избыток и недостаток', () => { const n = rxN(c), f = clsF(c, n), p = R.prod(n), x = pick([0.1, 0.2, 0.3]), y = r2(x * R.k * pick([0.5, 0.75, 1.5, 2])), lim = Math.min(x, y / R.k);
+      const given = R.gas ? `${numStr(y * 22.4)} л ${R.rw} (н. у.)` : `${numStr(y * R.rM)} г ${R.rw}`;
+      return { kind: 'num', ans: lim * MW(p), unit: 'г', q: `Смешали ${numStr(x * MW(f))} г ${genOf(c, n)} и ${given}. Какая масса продукта ${fstr(p)} образуется?`, hint: 'Найдите ν обоих веществ, учтите коэффициенты и считайте по веществу в недостатке.', steps: [rxEq(c, n) + '.', `ν(${fstr(f)}) = ${numStr(x)} моль; ν(${R.r}) = ${numStr(y)} моль.`, `Нужно ${R.r} на всё вещество: ${numStr(x * R.k)} моль → в недостатке ${y / R.k < x ? R.r : fstr(f)}.`, `ν(продукта) = ${numStr(lim)} моль; m = ${numStr(lim)} · ${MW(p)} = ${numStr(lim * MW(p))} г.`] }; }),
+  ];
+  if (!R.gas) list.push(G(3, 'Реагент в растворе', () => { const n = rxN(c), f = clsF(c, n), x = pick([0.01, 0.02, 0.05]), wv = c === 'arene' ? pick([50, 63, 70]) : pick([2, 3.2, 4, 5]), mr = x * R.k * R.rM, ans = mr / wv * 100;
+    return { kind: 'num', ans, unit: 'г', q: `Какая масса ${c === 'arene' ? `${wv} %-го раствора азотной кислоты нужна для нитрования` : `бромной воды с массовой долей брома ${numStr(wv)} % может обесцветить`} ${numStr(x * MW(f))} г ${genOf(c, n)}?`, hint: 'Найдите массу чистого реагента по уравнению, затем m(р-ра) = m(в-ва) / ω.', steps: [rxEq(c, n) + '.', `ν = ${numStr(x * MW(f))} / ${MW(f)} = ${numStr(x)} моль → ν(${R.r}) = ${numStr(x * R.k)} моль; m(${R.r}) = ${numStr(mr)} г.`, `m(р-ра) = ${numStr(mr)} / ${numStr(wv / 100)} = ${numStr(ans)} г.`] }; }));
+  return list;
+}
+
+/* ---------- answer parsing ---------- */
+function parseFormula(s) {
+  const t = s.replace(/\s/g, '').replace(/[₀-₉]/g, d => SUBD.indexOf(d)).replace(/с/gi, 'c').replace(/н/gi, 'h').replace(/о/gi, 'o');
+  const re = /(cl|br|na|c|h|o|n|i|s)(\d*)/gi, f = {}; let pos = 0, m;
+  while ((m = re.exec(t))) { if (m.index !== pos) return null; const e = { cl: 'Cl', br: 'Br', na: 'Na', c: 'C', h: 'H', o: 'O', n: 'N', i: 'I', s: 'S' }[m[1].toLowerCase()]; f[e] = (f[e] || 0) + (m[2] ? +m[2] : 1); pos = re.lastIndex; }
+  return pos && pos === t.length ? f : null;
+}
+const sameF = (a, b) => HILL.every(k => (a[k] || 0) === (b[k] || 0));
+
+Object.assign(ILL, {
+  tetra: `<svg viewBox="0 0 220 170" width="220" height="170"><defs><radialGradient id="gc" cx=".35" cy=".3"><stop offset="0" stop-color="#f4f8fd"/><stop offset=".6" stop-color="#cfdcec"/><stop offset="1" stop-color="#9fb4d0"/></radialGradient><radialGradient id="gh" cx=".35" cy=".3"><stop offset="0" stop-color="#fffefa"/><stop offset=".6" stop-color="#f8f2e2"/><stop offset="1" stop-color="#e3d8bd"/></radialGradient></defs>
+    <line x1="110" y1="88" x2="110" y2="22" class="mol-b"/><line x1="110" y1="88" x2="42" y2="128" class="mol-b"/>
+    <polygon points="110,88 168,120 160,136" fill="#6d7ea3"/><line x1="110" y1="88" x2="152" y2="146" class="mol-b" stroke-dasharray="4 4"/>
+    <path d="M110 50 A38 38 0 0 0 78 108" fill="none" stroke="#d488a8" stroke-width="2"/><text x="64" y="66" font-weight="900" font-size="15" fill="#b0507a">109°28′</text>
+    <circle cx="110" cy="88" r="17" fill="url(#gc)"/><text x="110" y="88" dy=".35em" text-anchor="middle" class="mol-l">C</text>
+    ${[[110, 18], [38, 130], [170, 124], [154, 150]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="12" fill="url(#gh)"/><text x="${x}" y="${y}" dy=".35em" text-anchor="middle" class="mol-l" style="font-size:14px;fill:#7a6a45">H</text>`).join('')}
+  </svg>`,
+  zigzag: `<svg viewBox="0 0 300 110" width="300" height="110"><polyline points="20,80 75,35 130,80 185,35 240,80 285,40" class="mol-b" style="stroke-width:3"/>
+    ${[[20, 80], [75, 35], [130, 80], [185, 35], [240, 80], [285, 40]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="#cfdcec" stroke="#9fb4d0"/>`).join('')}
+    <path d="M57 50 A24 24 0 0 0 93 50" fill="none" stroke="#d488a8" stroke-width="2"/><text x="75" y="78" text-anchor="middle" font-weight="900" font-size="14" fill="#b0507a">109°28′</text>
+    <line x1="20" y1="100" x2="285" y2="100" stroke="#c9bfa8" stroke-dasharray="5 5"/><text x="150" y="16" text-anchor="middle" font-weight="800" font-size="12" fill="#8089a3">прямой цепи быть не может</text></svg>`,
+  strain: `<svg viewBox="-20 0 330 130" width="330" height="130"><polygon points="70,20 20,105 120,105" class="mol-wash"/><polygon points="70,20 20,105 120,105" class="mol-b" style="fill:none"/>
+    <path d="M40 105 A20 20 0 0 0 30 88" fill="none" stroke="#e06d6d" stroke-width="2.5"/><text x="70" y="125" text-anchor="middle" font-weight="900" font-size="14" fill="#c04848">60° — сильное напряжение</text>
+    <line x1="190" y1="105" x2="280" y2="105" class="mol-b"/><line x1="190" y1="105" x2="220" y2="20" class="mol-b"/><path d="M225 105 A35 35 0 0 0 202 72" fill="none" stroke="#4fae7c" stroke-width="2.5"/>
+    <text x="235" y="125" text-anchor="middle" font-weight="900" font-size="14" fill="#2c7049">норма sp³: 109°28′</text></svg>`,
+  chair: `<svg viewBox="-5 0 310 110" width="310" height="110">
+    <polygon points="13.5,59.5 41.0,32.0 90.5,43.0 134.5,37.5 107.0,65.0 57.5,54.0" class="mol-wash"/><polygon points="13.5,59.5 41.0,32.0 90.5,43.0 134.5,37.5 107.0,65.0 57.5,54.0" class="mol-b" style="stroke-width:3"/>
+    <polygon points="176.0,38.2 203.5,69.0 258.5,69.0 286.0,38.2 253.0,55.8 209.0,55.8" class="mol-wash"/><polygon points="176.0,38.2 203.5,69.0 258.5,69.0 286.0,38.2 253.0,55.8 209.0,55.8" class="mol-b" style="stroke-width:3"/>
+    <text x="72" y="102" text-anchor="middle" font-weight="900" font-size="15" fill="#2c7049">«кресло» ✓ устойчиво</text>
+    <text x="225" y="102" text-anchor="middle" font-weight="900" font-size="15" fill="#b07a5a">«ванна»</text></svg>`,
+  cistrans: `<svg viewBox="0 0 330 175" width="330" height="175">
+    <polygon points="40,95 120,95 80,71" class="mol-wash"/><path d="M40 95 L120 95 L80 71 Z" class="mol-b" style="stroke-width:2.6"/>
+    <line x1="40" y1="95" x2="40" y2="55" class="mol-b"/><line x1="120" y1="95" x2="120" y2="55" class="mol-b"/>
+    <text x="40" y="45" text-anchor="middle" class="mol-l">CH₃</text><text x="120" y="45" text-anchor="middle" class="mol-l">CH₃</text>
+    <text x="80" y="168" text-anchor="middle" font-weight="900" font-size="15" fill="#4f5d85">цис — по одну сторону</text>
+    <polygon points="210,95 290,95 250,71" class="mol-wash"/><path d="M210 95 L290 95 L250 71 Z" class="mol-b" style="stroke-width:2.6"/>
+    <line x1="210" y1="95" x2="210" y2="55" class="mol-b"/><line x1="290" y1="95" x2="290" y2="125" class="mol-b"/>
+    <text x="210" y="45" text-anchor="middle" class="mol-l">CH₃</text><text x="290" y="142" text-anchor="middle" class="mol-l">CH₃</text>
+    <text x="250" y="168" text-anchor="middle" font-weight="900" font-size="15" fill="#4f5d85">транс — по разные</text></svg>`,
+  chainrx: `<div class="eq" style="font-size:16px;text-align:left;line-height:1.8">
+    <b style="color:#8d74c9">1. Инициирование:</b> Cl₂ →{свет} 2Cl•<br><b style="color:#8d74c9">2. Рост цепи:</b> Cl• + CH₄ → CH₃• + HCl;&nbsp; CH₃• + Cl₂ → CH₃Cl + Cl•<br><b style="color:#8d74c9">3. Обрыв:</b> Cl• + Cl• → Cl₂;&nbsp; CH₃• + CH₃• → C₂H₆</div>`,
+});
+Object.assign(ILL, {
+  pi: `<svg viewBox="0 0 310 150" width="310" height="150">
+    <ellipse cx="95" cy="45" rx="16" ry="34" fill="#f8cfdc" opacity=".8"/><ellipse cx="95" cy="105" rx="16" ry="34" fill="#cfdcf0" opacity=".8"/>
+    <ellipse cx="185" cy="45" rx="16" ry="34" fill="#f8cfdc" opacity=".8"/><ellipse cx="185" cy="105" rx="16" ry="34" fill="#cfdcf0" opacity=".8"/>
+    <path d="M95 22 Q140 2 185 22" fill="none" stroke="#d488a8" stroke-width="2.5" stroke-dasharray="5 4"/><path d="M95 128 Q140 148 185 128" fill="none" stroke="#7f9fd6" stroke-width="2.5" stroke-dasharray="5 4"/>
+    <line x1="95" y1="75" x2="185" y2="75" class="mol-b" style="stroke-width:3"/>
+    <circle cx="95" cy="75" r="13" fill="#e9eef7" stroke="#9fb4d0"/><circle cx="185" cy="75" r="13" fill="#e9eef7" stroke="#9fb4d0"/>
+    <text x="95" y="75" dy=".35em" text-anchor="middle" class="mol-l">C</text><text x="185" y="75" dy=".35em" text-anchor="middle" class="mol-l">C</text>
+    <text x="140" y="68" text-anchor="middle" font-weight="900" font-size="16" fill="#4f5d85">σ</text><text x="140" y="14" text-anchor="middle" font-weight="900" font-size="16" fill="#b0507a">π</text>
+    <text x="248" y="50" text-anchor="middle" font-weight="800" font-size="12" fill="#8089a3">π-связь —</text><text x="248" y="66" text-anchor="middle" font-weight="800" font-size="12" fill="#8089a3">боковое</text><text x="248" y="82" text-anchor="middle" font-weight="800" font-size="12" fill="#8089a3">перекрывание</text></svg>`,
+  sp: `<svg viewBox="0 0 300 90" width="300" height="90"><line x1="30" y1="45" x2="270" y2="45" stroke="#c9bfa8" stroke-dasharray="4 5"/>
+    <text x="40" y="45" dy=".35em" text-anchor="middle" class="mol-l">H</text><line x1="55" y1="45" x2="105" y2="45" class="mol-b"/>
+    <text x="120" y="45" dy=".35em" text-anchor="middle" class="mol-l">C</text><line x1="135" y1="41" x2="165" y2="41" class="mol-b"/><line x1="135" y1="45" x2="165" y2="45" class="mol-b"/><line x1="135" y1="49" x2="165" y2="49" class="mol-b"/>
+    <text x="180" y="45" dy=".35em" text-anchor="middle" class="mol-l">C</text><line x1="195" y1="45" x2="245" y2="45" class="mol-b"/><text x="260" y="45" dy=".35em" text-anchor="middle" class="mol-l">H</text>
+    <text x="150" y="18" text-anchor="middle" font-weight="900" font-size="14" fill="#b0507a">180° — линейная молекула, sp</text>
+    <text x="150" y="80" text-anchor="middle" font-weight="800" font-size="12" fill="#8089a3">C≡C: 1 σ + 2 π · 0,120 нм</text></svg>`,
+  cistrans2: `<svg viewBox="0 0 340 130" width="340" height="130">
+    <line x1="50" y1="62" x2="110" y2="62" class="mol-b"/><line x1="50" y1="68" x2="110" y2="68" class="mol-b"/>
+    <line x1="48" y1="62" x2="22" y2="30" class="mol-b"/><line x1="48" y1="68" x2="26" y2="96" class="mol-b"/><line x1="112" y1="62" x2="138" y2="30" class="mol-b"/><line x1="112" y1="68" x2="134" y2="96" class="mol-b"/>
+    <text x="18" y="22" text-anchor="middle" class="mol-l">CH₃</text><text x="142" y="22" text-anchor="middle" class="mol-l">CH₃</text><text x="22" y="110" text-anchor="middle" class="mol-l">H</text><text x="138" y="110" text-anchor="middle" class="mol-l">H</text>
+    <text x="80" y="128" text-anchor="middle" font-weight="900" font-size="14" fill="#4f5d85">цис-бутен-2</text>
+    <line x1="230" y1="62" x2="290" y2="62" class="mol-b"/><line x1="230" y1="68" x2="290" y2="68" class="mol-b"/>
+    <line x1="228" y1="62" x2="202" y2="30" class="mol-b"/><line x1="228" y1="68" x2="206" y2="96" class="mol-b"/><line x1="292" y1="62" x2="318" y2="30" class="mol-b"/><line x1="292" y1="68" x2="314" y2="96" class="mol-b"/>
+    <text x="198" y="22" text-anchor="middle" class="mol-l">CH₃</text><text x="322" y="22" text-anchor="middle" class="mol-l">H</text><text x="202" y="110" text-anchor="middle" class="mol-l">H</text><text x="318" y="110" text-anchor="middle" class="mol-l">CH₃</text>
+    <text x="260" y="128" text-anchor="middle" font-weight="900" font-size="14" fill="#4f5d85">транс-бутен-2</text></svg>`,
+});
+/* ============================================================
+   CHEAT-SHEET ENGINE: free-layout molecule drawing, animated scenes,
+   name → structure builder, structure → name walkthroughs
+   ============================================================ */
+const LW = t => t ? textW(t) : 0;
+const colOf = t => /Cl/.test(t) ? '#3f6b2c' : /Br/.test(t) ? '#8a4a22' : /Na|Fe/.test(t) ? '#7a5a2a' : /^(H?O|OH|HO|O[⁻•δ]?)/.test(t) || t === 'O' ? '#b0402f' : /N/.test(t) ? '#2f5f9e' : /^H[•⁺δ+−]*$/.test(t) ? '#66728f' : '#3e4c6b';
+const clamp = x => Math.max(0, Math.min(1, x));
+const ease = x => x < .5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2;
+function trimAt(a, ux, uy) { if (!a.t) return 0; const ax = LW(a.t) / 2 + 5, ay = 12; return 1 / Math.sqrt((ux / ax) ** 2 + (uy / ay) ** 2); }
+/* A: {id:{x,y,t,op,hl,num,numCol}}, B: [{a,b,o,col,dash,op,p,extra:{col,dash,op}}] */
+function drawMol(A, B, o = {}) {
+  let vb = o.vb;
+  if (!vb) {
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (const k in A) { const a = A[k]; if ((a.op ?? 1) < .01) continue; const w = LW(a.t) / 2 + 4; x0 = Math.min(x0, a.x - w); x1 = Math.max(x1, a.x + w); y0 = Math.min(y0, a.y - 14); y1 = Math.max(y1, a.y + 14); }
+    const p = o.pad ?? 12, top = o.nums ? 12 : 0; vb = [x0 - p - (o.nums ? 12 : 0), y0 - p, x1 - x0 + 2 * p + (o.nums ? 12 : 0), y1 - y0 + 2 * p + top];
+  }
+  const sc = o.scale || 1;
+  let s = `<svg class="mol" viewBox="${vb.join(' ')}" width="${vb[2] * sc}" height="${vb[3] * sc}" style="max-width:100%;height:auto">`;
+  if (o.deco) s += o.deco;
+  for (const k in A) { const a = A[k]; if (a.hl && a.t && (a.op ?? 1) > .01) s += `<ellipse cx="${a.x}" cy="${a.y}" rx="${Math.max(17, LW(a.t) / 2 + 10)}" ry="17" fill="${a.hl}" opacity="${.55 * (a.op ?? 1)}"/>`; }
+  for (const b of B) {
+    const A1 = A[b.a], A2 = A[b.b]; if (!A1 || !A2) continue;
+    const op = (b.op ?? 1) * Math.min(A1.op ?? 1, A2.op ?? 1); if (op < .01) continue;
+    const dx = A2.x - A1.x, dy = A2.y - A1.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, nx = -uy, ny = ux;
+    const t1 = Math.min(trimAt(A1, ux, uy), L * .45), t2 = Math.min(trimAt(A2, -ux, -uy), L * .45);
+    const lines = []; for (let i = 0; i < b.o; i++) lines.push({ col: b.col, dash: b.dash, op }); if (b.extra) lines.push({ ...b.extra, op: (b.extra.op ?? 1) * op });
+    const n = lines.length, gap = n === 2 ? 7 : 5.5;
+    lines.forEach((ln, i) => {
+      const off = (i - (n - 1) / 2) * gap, sx = A1.x + ux * t1 + nx * off, sy = A1.y + uy * t1 + ny * off;
+      let ex = A2.x - ux * t2 + nx * off, ey = A2.y - uy * t2 + ny * off; const p = b.p ?? 1;
+      ex = sx + (ex - sx) * p; ey = sy + (ey - sy) * p;
+      if (ln.op < .01) return;
+      s += `<line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" class="mol-b" style="${ln.col ? 'stroke:' + ln.col + ';stroke-width:2.8;' : ''}${ln.dash ? 'stroke-dasharray:5 4;' : ''}" opacity="${ln.op.toFixed(2)}"/>`;
+    });
+  }
+  for (const k in A) {
+    const a = A[k], op = a.op ?? 1; if (op < .01 || !a.t) continue;
+    s += `<text x="${a.x}" y="${a.y}" dy=".35em" text-anchor="middle" class="mol-l" style="fill:${a.col || colOf(a.t)}" opacity="${op.toFixed(2)}">${a.t}</text>`;
+  }
+  for (const k in A) {
+    const a = A[k]; if (a.num == null || (a.op ?? 1) < .01) continue;
+    const x = a.x - LW(a.t) / 2 - 7, y = a.y + 15;
+    s += `<circle cx="${x}" cy="${y}" r="8.5" fill="${a.numCol || '#5d6d95'}"/><text x="${x}" y="${y}" dy=".35em" text-anchor="middle" font-size="11.5" font-weight="900" fill="#fff">${a.num}</text>`;
+  }
+  return s + '</svg>';
+}
+
+/* ---------------- graph from chain spec ---------------- */
+function specAtoms(spec, { H = true, newFrom = 1e9, hlNew = '#ffe0a0', kx = 1, ky = 1 } = {}) {
+  const g = chainGraph(spec), A = {}, B = [];
+  const nb = g.nodes.map(() => []); g.edges.forEach(([a, b]) => { nb[a].push(b); nb[b].push(a); });
+  g.nodes.forEach((n, i) => {
+    let t;
+    if (n.el === 'X') t = PSEUDO[n.ps].lab;
+    else if (!H && n.main !== undefined) t = n.el;
+    else {
+      const hs = n.h ? 'H' + (n.h > 1 ? sub(n.h) : '') : '';
+      const flip = hs && n.el === 'C' && nb[i].length && nb[i].every(j => g.nodes[j].x > n.x);
+      t = n.el === 'O' && hs && nb[i].length && nb[i].every(j => g.nodes[j].x > n.x) ? 'HO' : flip ? hs + 'C' : n.el + hs;
+    }
+    A['n' + i] = { x: n.x * kx, y: n.y * ky, t, hl: i >= newFrom ? hlNew : null, main: n.main };
+  });
+  g.edges.forEach(([a, b, o]) => B.push({ a: 'n' + a, b: 'n' + b, o }));
+  return { A, B, g };
+}
+/* full structural formula (all H drawn) */
+function fullSVG(spec, scale = .9) {
+  const { A, B, g } = specAtoms(spec);
+  const nb = g.nodes.map(() => []); g.edges.forEach(([a, b]) => { nb[a].push(b); nb[b].push(a); });
+  let hid = 0;
+  g.nodes.forEach((n, i) => {
+    A['n' + i].t = n.el === 'X' ? PSEUDO[n.ps].lab : n.el;
+    if (!n.h) return;
+    const used = new Set(nb[i].map(j => { const dx = g.nodes[j].x - n.x, dy = g.nodes[j].y - n.y; return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'r' : 'l') : (dy > 0 ? 'd' : 'u'); }));
+    const order = used.has('r') && !used.has('l') ? ['l', 'u', 'd', 'r'] : used.has('l') && !used.has('r') ? ['r', 'u', 'd', 'l'] : ['u', 'd', 'l', 'r'];
+    order.filter(d => !used.has(d)).slice(0, n.h).forEach(d => {
+      const v = { u: [0, -40], d: [0, 40], l: [-42, 0], r: [42, 0] }[d], id = 'h' + hid++;
+      A[id] = { x: n.x + v[0], y: n.y + v[1], t: 'H' }; B.push({ a: 'n' + i, b: id, o: 1 });
+    });
+  });
+  return drawMol(A, B, { scale });
+}
+/* skeletal (line-angle) formula */
+function skelSVG(n, { db = [], end = '', w = 46 } = {}) {
+  const pts = []; for (let i = 0; i < n; i++) pts.push([20 + i * w, i % 2 ? 22 : 52]);
+  let s = '';
+  for (let i = 1; i < n; i++) {
+    const [x1, y1] = pts[i - 1], [x2, y2] = pts[i];
+    let ex = x2, ey = y2; if (end && i === n - 1) { ex = x1 + (x2 - x1) * .62; ey = y1 + (y2 - y1) * .62; }
+    s += `<line x1="${x1}" y1="${y1}" x2="${ex}" y2="${ey}" class="mol-b" style="stroke-width:2.6"/>`;
+    if (db.includes(i)) { const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), nx = -dy / L * 6, ny = dx / L * 6, sg = i % 2 ? 1 : -1; s += `<line x1="${x1 + dx * .15 + nx * sg}" y1="${y1 + dy * .15 + ny * sg}" x2="${x1 + dx * .85 + nx * sg}" y2="${y1 + dy * .85 + ny * sg}" class="mol-b" style="stroke-width:2.6"/>`; }
+  }
+  if (end) { const [x, y] = pts[n - 1]; s += `<text x="${x + 4}" y="${y}" dy=".35em" text-anchor="middle" class="mol-l" style="fill:${colOf(end)}">${end}</text>`; }
+  const W = 40 + (n - 1) * w + (end ? 16 : 0);
+  return `<svg class="mol" viewBox="0 0 ${W} 74" width="${W}" height="74" style="max-width:100%;height:auto">${s}</svg>`;
+}
+
+/* ================= ANIMATED SCENE ================= */
+class Scene {
+  constructor(host, def) {
+    this.def = def; this.host = host;
+    host.classList.add('scene');
+    host.innerHTML = `${def.title ? `<div class="sc-title">${def.title}</div>` : ''}${def.eq ? `<div class="eq sc-eq">${eqHTML(def.eq)}</div>` : ''}
+      <div class="stage"></div>${def.walk ? '<div class="sc-name"></div>' : ''}<div class="sc-cap"></div>
+      <div class="sc-ctrl"><button class="btn pri sc-play">▶ ${def.walk ? 'Разобрать' : 'Показать'}</button><button class="btn sc-next">Шаг ⏭</button><button class="btn sc-reset">⟲ Сначала</button><span class="sc-dots"></span></div>`;
+    this.stage = host.querySelector('.stage'); this.cap = host.querySelector('.sc-cap'); this.nameEl = host.querySelector('.sc-name');
+    host.querySelector('.sc-play').onclick = () => this.playAll();
+    host.querySelector('.sc-next').onclick = () => { this.auto = false; this.step(); };
+    host.querySelector('.sc-reset').onclick = () => this.reset();
+    this.reset();
+  }
+  reset() {
+    this.run = (this.run || 0) + 1; this.busy = false; this.auto = false; this.k = 0;
+    const d = this.def; this.A = {};
+    for (const id in d.atoms) { const [t, x, y] = d.atoms[id]; this.A[id] = { t, x, y, op: (d.hidden || []).includes(id) ? 0 : 1 }; }
+    this.B = d.bonds.map(([a, b, o]) => ({ a, b, o })); this.decoOp = d.decoOp0 ?? 1;
+    this.cap.innerHTML = d.start || ''; if (this.nameEl) this.nameEl.innerHTML = '&nbsp;';
+    this.dots(); this.render();
+  }
+  dots() { this.host.querySelector('.sc-dots').innerHTML = this.def.steps.map((_, i) => `<i class="${i < this.k ? 'on' : ''}"></i>`).join(''); }
+  render() { const d = this.def.deco; this.stage.innerHTML = drawMol(this.A, this.B, { vb: this.def.vb, deco: d ? `<g opacity="${this.decoOp.toFixed(2)}">${typeof d === 'function' ? d(this) : d}</g>` : '', nums: true }); }
+  bond(key) { const [a, b] = key.split('-'); return this.B.find(x => (x.a === a && x.b === b) || (x.a === b && x.b === a)); }
+  async playAll() {
+    if (this.k >= this.def.steps.length) this.reset();
+    this.auto = true; const run = this.run;
+    while (this.auto && run === this.run && this.k < this.def.steps.length) { await this.step(); await new Promise(r => setTimeout(r, this.def.walk ? 900 : 650)); }
+  }
+  step() {
+    if (this.busy || this.k >= this.def.steps.length) return Promise.resolve();
+    const st = this.def.steps[this.k++], run = this.run; this.busy = true; this.dots();
+    this.cap.innerHTML = st.cap || ''; if (st.name != null && this.nameEl) this.nameEl.innerHTML = st.name;
+    for (const id in this.A) { if (!st.keep) this.A[id].hl = null; }
+    (st.hl || []).forEach(id => this.A[id].hl = st.hlc || '#ffd98a');
+    if (st.mark) { for (const id in this.A) this.A[id].hl = null; for (const [c, ids] of Object.entries(st.mark)) ids.forEach(id => this.A[id].hl = c); }
+    if (st.num) { for (const id in this.A) this.A[id].num = null; for (const [id, n] of Object.entries(st.num)) { this.A[id].num = n; this.A[id].numCol = st.numCol; } }
+    const brk = (st.brk || []).map(k => this.bond(k)), pi = (st.pi || []).map(k => this.bond(k)), up = (st.up || []).map(k => this.bond(k));
+    const mk = (st.mk || []).map(([a, b, o]) => { const x = { a, b, o: o || 1, p: 0 }; this.B.push(x); return x; });
+    const from = {}, to = st.mv || {}; for (const id in to) from[id] = [this.A[id].x, this.A[id].y];
+    const show = st.show || [], hide = st.hide || [];
+    const dec0 = this.decoOp, decT = st.decoTo;
+    const moving = decT != null || brk.length || pi.length || up.length || mk.length || Object.keys(to).length || show.length || hide.length || st.lab;
+    const T = moving ? (st.t || 2600) : 250, t0 = performance.now();
+    let labDone = false;
+    return new Promise(res => {
+      const tick = now => {
+        if (run !== this.run) return res();
+        const u = clamp((now - t0) / T), uB = ease(clamp((u - .28) / .44)), uC = ease(clamp((u - .72) / .28));
+        const flash = u < .28 ? .55 + .45 * Math.abs(Math.sin(u * 38)) : 1 - uB;
+        brk.forEach(b => { if (b) { b.col = '#e0524a'; b.dash = 1; b.op = flash; } });
+        pi.forEach(b => { if (b) b.extra = { col: '#e0524a', dash: 1, op: flash }; });
+        up.forEach(b => { if (b) b.extra = { col: '#3fa36d', op: uC }; });
+        mk.forEach(b => { b.p = uC; b.col = '#3fa36d'; });
+        for (const id in to) { this.A[id].x = from[id][0] + (to[id][0] - from[id][0]) * uB; this.A[id].y = from[id][1] + (to[id][1] - from[id][1]) * uB; }
+        if (decT != null) this.decoOp = dec0 + (decT - dec0) * uB;
+        show.forEach(id => this.A[id].op = uB); hide.forEach(id => this.A[id].op = 1 - uB);
+        if (!labDone && u >= .3 && st.lab) { labDone = true; for (const id in st.lab) this.A[id].t = st.lab[id]; }
+        this.render();
+        if (u < 1) return requestAnimationFrame(tick);
+        this.B = this.B.filter(b => !brk.includes(b));
+        pi.forEach(b => { if (b) { b.o -= 1; delete b.extra; } }); up.forEach(b => { if (b) { b.o += 1; delete b.extra; } });
+        mk.forEach(b => { delete b.col; b.p = 1; });
+        this.render(); this.busy = false; res();
+      };
+      requestAnimationFrame(tick);
+    });
+  }
+}
+
+/* ================= NAME → STRUCTURE ================= */
+const TRIV = { 'этилен': 'этен', 'ацетилен': 'этин', 'пропилен': 'пропен', 'изобутилен': '2-метилпропен', 'изобутан': '2-метилпропан', 'изопентан': '2-метилбутан', 'неопентан': '2,2-диметилпропан', 'изопрен': '2-метилбутадиен-1,3', 'дивинил': 'бутадиен-1,3', 'хлоропрен': '2-хлорбутадиен-1,3', 'винилхлорид': 'хлорэтен',
+  'хлороформ': 'трихлорметан', 'уксуснаякислота': 'этановаякислота', 'муравьинаякислота': 'метановаякислота', 'пропионоваякислота': 'пропановаякислота', 'маслянаякислота': 'бутановаякислота', 'ацетон': 'пропанон-2', 'этиленгликоль': 'этандиол-1,2', 'глицерин': 'пропантриол-1,2,3',
+  'формальдегид': 'метаналь', 'уксусныйальдегид': 'этаналь', 'ацетальдегид': 'этаналь', 'метиловыйспирт': 'метанол', 'этиловыйспирт': 'этанол', 'глицин': '2-аминоэтановаякислота', 'аланин': '2-аминопропановаякислота', 'аминоуксуснаякислота': '2-аминоэтановаякислота' };
+const PFX = { 'метил': 'Me', 'этил': 'Et', 'пропил': 'Pr', 'хлор': 'Cl', 'бром': 'Br', 'йод': 'I', 'иод': 'I', 'нитро': 'NO2', 'амино': 'NH2', 'гидрокси': 'OH' };
+const PFX_LEN = { Me: 1, Et: 2, Pr: 3 };
+const MULT = ['', '', 'ди', 'три', 'тетра'];
+const plC = n => n === 1 ? 'атом' : n < 5 ? 'атома' : 'атомов';
+const locStr = a => a.join(',');
+function parseName(raw) {
+  let s = canonName(raw); s = canonName(TRIV[s] || s);
+  if (/цикло/.test(s)) return { err: 'Циклические названия здесь не разбираю — попробуйте вещество с открытой цепью (например, 2-метилбутан).' };
+  if (/бензол|толуол|фенол|ксилол|анилин|стирол/.test(s)) return { err: 'Производные бензола здесь не строю — их структуры смотрите в разделе «Классы соединений».' };
+  const m = s.match(/^(.*?)(мет|эт|проп|бут|пент|гекс|гепт|окт|нон|дек)(ан|ен|ин|адиен|диен)(?:-([\d,]+))?-?(ол|диол|триол|аль|он|оваякислота|амин)?(?:-([\d,]+))?$/);
+  if (!m) {
+    if (/цикло/.test(s)) return { err: 'Циклические названия здесь не разбираю — попробуйте вещество с открытой цепью (например, 2-метилбутан).' };
+    if (/бензол|толуол|фенол|ксилол|анилин/.test(s)) return { err: 'Производные бензола здесь не строю — их структуры смотрите в разделе «Классы соединений».' };
+    return { err: 'Не получилось разобрать название. Проверьте корень (мет, эт, проп, бут, пент, гекс…) и окончание (-ан, -ен, -ин, -ол, -аль, -он, -овая кислота).' };
+  }
+  let [, pre, root, uns, l1, fn, l2] = m;
+  const n = ROOT.indexOf(root);
+  if (uns === 'диен') uns = 'адиен';
+  const toL = x => x ? x.split(',').map(Number) : null;
+  let uL = toL(l1), fL = toL(l2);
+  if (uns === 'ан' && uL && fn && !fL) { fL = uL; uL = null; }
+  if (uns === 'ан' && uL && !fn) return { err: 'У алканов (-ан) номер в конце не ставят — номер нужен только для кратной связи или функциональной группы.' };
+  if (!uL && uns !== 'ан') uL = uns === 'адиен' ? (n === 3 ? [1, 2] : [1, 3]) : [1];
+  if (fn && !fL) fL = fn === 'он' ? [2] : fn === 'диол' ? [1, 2] : fn === 'триол' ? [1, 2, 3] : [1];
+  const warn = [];
+  // prefixes
+  const subs = []; let rest = pre.replace(/-$/, ''); const order = [];
+  const re = /^(?:(\d+(?:,\d+)*)-)?(ди|три|тетра)?(метил|этил|пропил|хлор|бром|йод|иод|нитро|амино|гидрокси)-?/;
+  while (rest) {
+    const q = rest.match(re); if (!q) return { err: `Не понял приставку «${rest}». Знаю: метил, этил, пропил, хлор, бром, йод, нитро, амино, гидрокси (с ди-, три-, тетра-).` };
+    let locs = toL(q[1]); const k = MULT.indexOf(q[2] || ''), want = q[2] ? k : 1;
+    if (!locs) { if (want === 1 && (n <= 2 || !q[1])) { locs = [1]; if (n > 2) warn.push(`У «${q[3]}» не указан номер атома — поставил к C1. Пишите номер: «1-${q[3]}…».`); } else return { err: `Для «${q[2] || ''}${q[3]}» нужны номера атомов, например «2,3-${q[2] || ''}${q[3]}».` }; }
+    if (locs.length !== want) return { err: `Число номеров не совпадает с приставкой: «${locStr(locs)}-${q[2] || ''}${q[3]}». ${locs.length === 2 ? 'Два номера → «ди»' : locs.length === 3 ? 'Три номера → «три»' : locs.length === 4 ? 'Четыре номера → «тетра»' : 'Один номер → без «ди»'}.` };
+    order.push(q[3]); locs.forEach(l => subs.push([l, PFX[q[3]], q[3]])); rest = rest.slice(q[0].length);
+  }
+  // checks
+  const all = [...subs.map(x => x[0]), ...(uL || []), ...(fL || [])];
+  if (all.some(l => l < 1 || l > n)) return { err: `В цепи «${root}» всего ${n} ${plC(n)} углерода — номер больше ${n} невозможен.` };
+  if (uL && uL.some(l => l >= n)) return { err: `Кратная связь начинается у C${Math.max(...uL)}, но после него нет следующего атома (в цепи ${n} ${plC(n)} C).` };
+  if (fn === 'он' && fL.some(l => l === 1 || l === n)) return { err: 'Группа C=O на конце цепи — это альдегид (-аль), а не кетон (-он).' };
+  const sorted = [...order].sort((a, b) => a.localeCompare(b, 'ru'));
+  if (order.join() !== sorted.join()) warn.push(`Заместители пишут по русскому алфавиту: ${sorted.join(', ')}.`);
+  for (const [l, g, nm] of subs) if (PFX_LEN[g] && (l === 1 || l === n)) warn.push(`«${l}-${nm}» на конце цепи — так цепь просто продолжается, значит главная цепь длиннее. Название неправильное.`);
+  if (uns === 'ан' && !fn) for (const [l, g, nm] of subs) if (PFX_LEN[g] && l !== 1 && l !== n && PFX_LEN[g] >= Math.min(l, n + 1 - l)) warn.push(`Через группу «${nm}» у C${l} можно провести более длинную цепь — проверьте выбор главной цепи.`);
+  // spec
+  const b = {}; (uL || []).forEach(l => b[l] = uns === 'ин' ? 3 : 2);
+  const fs = []; if (fn === 'ол' || fn === 'диол' || fn === 'триол') fL.forEach(l => fs.push([l, 'OH'])); else if (fn === 'аль') fs.push([1, '=O']); else if (fn === 'он') fL.forEach(l => fs.push([l, '=O'])); else if (fn === 'оваякислота') fs.push([1, '=O'], [1, 'OH']); else if (fn === 'амин') fL.forEach(l => fs.push([l, 'NH2']));
+  const ps = subs.map(([l, g]) => [l, g]);
+  const spec = { c: n, b, s: [...fs, ...ps] };
+  // valence check
+  const g = chainGraph(spec), bo = g.nodes.map(() => 0); g.edges.forEach(([a, c, o]) => { bo[a] += o; bo[c] += o; });
+  const bad = g.nodes.findIndex((nd, i) => nd.el !== 'X' && bo[i] > VAL[nd.el]);
+  if (bad >= 0) return { err: `У атома C${g.nodes[bad].main + 1} получается ${bo[bad]} связей, а углерод четырёхвалентен. Такого вещества не существует.` };
+  // numbering check
+  const P = { n, uns, uL, fn, fL, subs };
+  const flip = x => x && x.map(l => n + 1 - l), flipU = x => x && x.map(l => n - l);
+  const key = (u, f, sb) => [...(f || []).slice().sort((a, c) => a - c), 0, ...(u || []).slice().sort((a, c) => a - c), 0, ...sb.slice().sort((a, c) => a - c)];
+  const k1 = key(uL, fn === 'аль' || fn === 'оваякислота' ? [1] : fL, subs.map(x => x[0])), k2 = key(flipU(uL), fn === 'аль' || fn === 'оваякислота' ? [1] : flip(fL), subs.map(x => n + 1 - x[0]));
+  let better = false, R0better = null; if (!(fn === 'аль' || fn === 'оваякислота')) for (let i = 0; i < k1.length; i++) { if (k1[i] !== k2[i]) { better = k2[i] < k1[i]; break; } }
+  if (better && !warn.some(w => /на конце цепи/.test(w))) { const Q = { ...P, uL: flipU(uL), fL: flip(fL), subs: subs.map(([l, g2, nm]) => [n + 1 - l, g2, nm]) }; R0better = makeName(Q); warn.push(`Нумеровать нужно с другого конца — так номера меньше: <b>${R0better}</b>.`); }
+  return { spec, P, warn, name: makeName(P), better: R0better, root, n };
+}
+function makeName({ n, uns, uL, fn, fL, subs }) {
+  const by = {}; subs.forEach(([l, , nm]) => (by[nm] = by[nm] || []).push(l));
+  const pre = Object.keys(by).sort((a, b) => a.localeCompare(b, 'ru')).map(nm => { const ls = by[nm].sort((a, b) => a - b); return (n > 1 && !(n === 2 && subs.length === 1 && uns === 'ан' && !fn) ? ls.join(',') + '-' : '') + MULT[ls.length] + nm; }).join('-');
+  const root = ROOT[n]; let core;
+  const showU = uL && !(n <= 3 && uns !== 'адиен' && uL[0] === 1) && !(n === 3 && uns === 'адиен');
+  const u = uns === 'ан' ? 'ан' : uns + (showU ? '-' + locStr(uL) : '');
+  if (!fn) core = root + u;
+  else if (fn === 'аль') core = root + u + 'аль';
+  else if (fn === 'оваякислота') core = root + u + 'овая кислота';
+  else { const sl = (n <= 2 && fn !== 'диол') || (n === 3 && fn === 'он') ? '' : '-' + locStr(fL); core = root + u + (uns !== 'ан' && showU ? '-' : '') + fn + sl; }
+  return (pre ? pre : '') + core;
+}
+const CLASSNAME = P => P.fn === 'оваякислота' ? (P.subs.some(x => x[1] === 'NH2') ? 'аминокислота' : 'карбоновая кислота') : P.fn === 'аль' ? 'альдегид' : P.fn === 'он' ? 'кетон' : P.fn === 'амин' ? 'амин' : P.fn === 'диол' || P.fn === 'триол' ? 'многоатомный спирт' : P.fn === 'ол' ? (P.uns === 'ан' ? 'предельный одноатомный спирт' : 'непредельный спирт') :
+  P.subs.some(s => /Cl|Br|I/.test(s[1])) && P.uns === 'ан' ? 'галогеналкан' : P.uns === 'ан' ? 'алкан' : P.uns === 'ен' ? 'алкен' : P.uns === 'ин' ? 'алкин' : 'алкадиен';
+function buildSteps(R) {
+  const { spec, P, n } = R, steps = [];
+  const svg = (sp, o) => { const { A, B } = specAtoms(sp, { kx: 1.15, ky: 1.45, ...o }); if (o.nums) for (const id in A) if (A[id].main !== undefined) A[id].num = A[id].main + 1; (o.hlB || []).forEach(k => { const b = B.find(x => x.a === 'n' + (k - 1) && x.b === 'n' + k); if (b) b.col = '#e0902a'; }); return drawMol(A, B, { nums: o.nums, scale: .9 }); };
+  steps.push({ h: `Корень «${R.root}»`, t: `В главной цепи ${n} ${plC(n)} углерода. Рисуем их в ряд, соединяем чёрточками и нумеруем ${n > 1 ? '1 → ' + n : ''}.`, s: svg({ c: n }, { H: false, nums: true }) });
+  if (P.uns !== 'ан') {
+    const w = P.uns === 'ин' ? 'тройная' : 'двойная', ws = P.uns === 'адиен' ? 'Две двойные связи' : `${w[0].toUpperCase() + w.slice(1)} связь`;
+    steps.push({ h: `Суффикс «-${P.uns === 'адиен' ? 'диен' : P.uns}-${locStr(P.uL)}»`, t: `${ws}: ${P.uL.map(l => `между C${l} и C${l + 1}`).join(', ')}. Номер — у того атома, с которого связь начинается.`, s: svg({ c: n, b: spec.b }, { H: false, nums: true, hlB: P.uL }) });
+  }
+  let base = { c: n, b: spec.b, s: [] };
+  if (P.fn) {
+    const fs = spec.s.slice(0, spec.s.length - P.subs.length), cnt = chainGraph(base).nodes.length; base = { ...base, s: fs };
+    const txt = { 'ол': `Группа –OH у C${locStr(P.fL)}.`, 'диол': `Две группы –OH: у C${P.fL.join(' и C')}.`, 'триол': `Три группы –OH: у C${P.fL.join(', C')}.`, 'аль': 'Альдегидная группа –CHO: атом C1 связан двойной связью с кислородом. C1 всегда входит в цепь и всегда номер 1.', 'он': `Карбонильная группа C=O у C${P.fL[0]} (внутри цепи — кетон).`, 'оваякислота': 'Карбоксильная группа –COOH: у C1 двойная связь с O и группа –OH. Атом C группы COOH — первый в цепи.', 'амин': `Аминогруппа –NH₂ у C${locStr(P.fL)}.` }[P.fn];
+    steps.push({ h: `Суффикс «${P.fn === 'оваякислота' ? '-овая кислота' : '-' + P.fn + (P.fn === 'аль' ? '' : '-' + locStr(P.fL))}»`, t: txt, s: svg(base, { H: false, nums: true, newFrom: cnt }) });
+  }
+  if (P.subs.length) {
+    const cnt = chainGraph(base).nodes.length, by = {}; P.subs.forEach(([l, g, nm]) => (by[nm] = by[nm] || []).push(l));
+    steps.push({ h: 'Приставки', t: Object.entries(by).map(([nm, ls]) => `«${ls.join(',')}-${MULT[ls.length]}${nm}» → ${ls.length > 1 ? ls.length + ' группы' : 'группа'} ${RLAB[PFX[nm]] || PSEUDO[PFX[nm]].lab} у C${ls.join(', C')}`).join('; ') + '.', s: svg(spec, { H: false, nums: true, newFrom: cnt }) });
+  }
+  const g = chainGraph(spec);
+  const hs = g.nodes.filter(x => x.main !== undefined).map(x => `C${x.main + 1}: занято ${4 - x.h} → ${x.h ? x.h + ' H' : 'без H'}`).join(' · ');
+  steps.push({ h: 'Дописываем водород', t: `У каждого атома углерода 4 связи. Считаем, сколько уже занято, остальное — атомы H.<br><small>${hs}</small>`, s: svg(spec, { H: true, nums: false }) });
+  const f = specFormula(spec);
+  steps.push({ h: 'Готово', t: `${R.better ? `Правильное название — <b>${R.better}</b>` : `<b>${R.name}</b>`} — ${CLASSNAME(P)}. Молекулярная формула <b>${fstr(f)}</b>, M = ${numStr(MW(f))} г/моль.`, s: '' });
+  return steps;
+}
+function initBuilder(host) {
+  host.innerHTML = `<div class="nb-row"><input id="nbIn" placeholder="например: 3-метилбутен-1" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn pri" id="nbGo">Построить</button></div>
+    <div class="chips" id="nbEx">${['2-метилбутан', '2,3-диметилпентан', '3-метилбутен-1', 'бутадиен-1,3', 'пентин-2', '2-хлорпропан', 'пропанол-2', 'этандиол-1,2', '3-метилбутаналь', 'пропанон', '2-метилпропановая кислота', 'аланин', '1-метилбутан', '3-метилпентанол-4', '2-хлор-3-метилпентан']
+      .map(x => `<button class="chip">${x}</button>`).join('')}</div><div id="nbOut"></div>`;
+  const inp = host.querySelector('#nbIn'), out = host.querySelector('#nbOut');
+  const go = () => {
+    const v = inp.value.trim(); if (!v) return;
+    const R = parseName(v);
+    if (R.err) { out.innerHTML = `<div class="nb-err">✗ ${R.err}</div>`; return; }
+    const st = buildSteps(R);
+    out.innerHTML = (R.warn.length ? `<div class="nb-warn">⚠ ${R.warn.join('<br>⚠ ')}</div>` : '') + st.map((x, i) => `<div class="nb-step" style="animation-delay:${i * .55}s"><div class="nb-h"><span>${i + 1}</span>${x.h}</div><div class="nb-t">${x.t}</div>${x.s ? `<div class="nb-s">${x.s}</div>` : ''}</div>`).join('');
+  };
+  host.querySelector('#nbGo').onclick = go; inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+  host.querySelector('#nbEx').onclick = e => { const b = e.target.closest('.chip'); if (b) { inp.value = b.textContent; go(); } };
+}
+
+const PROD = (ids, ids2 = []) => ({ '#cdeed8': ids, '#dfe6f7': ids2 });
+const SCENES = {
+  ch4: { title: 'Хлорирование метана — радикальное замещение', eq: 'CH₄ + Cl₂ →{hν} CH₃Cl + HCl', vb: [60, 30, 420, 200],
+    start: 'Метан CH₄ и хлор Cl₂. В темноте они не реагируют. Нажмите «Показать» или идите по шагам.',
+    atoms: { C: ['C', 140, 120], H1: ['H', 140, 72], H2: ['H', 92, 120], H3: ['H', 140, 168], H4: ['H', 188, 120], Cl1: ['Cl', 330, 120], Cl2: ['Cl', 385, 120] },
+    bonds: [['C', 'H1', 1], ['C', 'H2', 1], ['C', 'H3', 1], ['C', 'H4', 1], ['Cl1', 'Cl2', 1]],
+    steps: [
+      { cap: '<b>1. Зарождение цепи.</b> Свет (hν) разрывает связь Cl–Cl. Пара электронов делится поровну, и получаются два <b>радикала</b> Cl• (точка — неспаренный электрон).', brk: ['Cl1-Cl2'], mv: { Cl1: [300, 105], Cl2: [430, 140] }, lab: { Cl1: 'Cl•', Cl2: 'Cl•' }, hl: ['Cl1', 'Cl2'] },
+      { cap: '<b>2. Рост цепи.</b> Радикал Cl• отрывает от метана атом водорода. Получаются HCl и метильный радикал •CH₃.', brk: ['C-H4'], mv: { H4: [250, 200], Cl1: [302, 200] }, mk: [['H4', 'Cl1']], lab: { Cl1: 'Cl', C: 'C•' }, hl: ['H4', 'Cl1', 'C'] },
+      { cap: '<b>3. Обрыв цепи.</b> Радикал •CH₃ соединяется с атомом хлора. Хлор встал на место водорода — это <b>замещение</b>.', mv: { Cl2: [196, 120] }, mk: [['C', 'Cl2']], lab: { C: 'C', Cl2: 'Cl' }, hl: ['C', 'Cl2'] },
+      { cap: 'Итог: <b>CH₄ + Cl₂ → CH₃Cl + HCl</b>. На самом деле цепь длинная: •CH₃ + Cl₂ → CH₃Cl + Cl•, и новый Cl• снова атакует метан. Дальше могут замещаться и другие атомы H: CH₂Cl₂, CHCl₃, CCl₄.', mark: PROD(['C', 'H1', 'H2', 'H3', 'Cl2'], ['H4', 'Cl1']) },
+    ] },
+  c2h4br2: { title: 'Этилен + бром — присоединение', eq: 'CH₂=CH₂ + Br₂ → CH₂Br–CH₂Br', vb: [110, 15, 250, 195],
+    start: 'Этилен (есть двойная связь C=C) и молекула брома.',
+    atoms: { C1: ['C', 200, 130], C2: ['C', 262, 130], Ha: ['H', 165, 95], Hb: ['H', 165, 165], Hc: ['H', 297, 95], Hd: ['H', 297, 165], Br1: ['Br', 200, 35], Br2: ['Br', 262, 35] },
+    bonds: [['C1', 'C2', 2], ['C1', 'Ha', 1], ['C1', 'Hb', 1], ['C2', 'Hc', 1], ['C2', 'Hd', 1], ['Br1', 'Br2', 1]],
+    steps: [
+      { cap: 'Br₂ подходит к двойной связи. Двойная связь — это σ + π; π-связь слабая, её легко атаковать.', mv: { Br1: [200, 52], Br2: [262, 52] }, hl: ['C1', 'C2'] },
+      { cap: '<b>π-связь рвётся</b> (двойная становится одинарной), рвётся и связь Br–Br.', pi: ['C1-C2'], brk: ['Br1-Br2'], hl: ['C1', 'C2', 'Br1', 'Br2'] },
+      { cap: 'Каждый атом брома присоединяется к «своему» атому углерода. Ничего не уходит, всё присоединилось.', mv: { Br1: [200, 75], Br2: [262, 75], Ha: [150, 130], Hb: [200, 182], Hc: [312, 130], Hd: [262, 182] }, mk: [['C1', 'Br1'], ['C2', 'Br2']], hl: ['Br1', 'Br2'] },
+      { cap: 'Получился <b>1,2-дибромэтан</b>. Бурая бромная вода <b>обесцвечивается</b> — так узнают кратную связь.', mark: PROD(['C1', 'C2', 'Ha', 'Hb', 'Hc', 'Hd', 'Br1', 'Br2']) },
+    ] },
+  markov: { title: 'Пропен + HBr — правило Марковникова', eq: 'CH₂=CH–CH₃ + HBr → CH₃–CHBr–CH₃', vb: [60, 20, 300, 160],
+    start: 'Пропен несимметричный: у одного атома C двойной связи два H (CH₂), у другого один (CH).',
+    atoms: { M: ['H₃C', 110, 130], C2: ['CH', 185, 130], C3: ['CH₂', 260, 130], H: ['H', 260, 40], Br: ['Br', 312, 40] },
+    bonds: [['M', 'C2', 1], ['C2', 'C3', 2], ['H', 'Br', 1]],
+    steps: [
+      { cap: 'HBr подходит к двойной связи. К какому атому C пойдёт водород?', mv: { H: [262, 58], Br: [314, 58] }, hl: ['C2', 'C3'] },
+      { cap: 'Рвутся π-связь и связь H–Br.', pi: ['C2-C3'], brk: ['H-Br'], hl: ['H', 'Br'] },
+      { cap: '<b>Правило Марковникова:</b> водород идёт к тому атому C, у которого водорода <b>больше</b> (CH₂ → CH₃), а бром — к соседнему. «Богатый богатеет».', mv: { H: [284, 130], Br: [185, 72] }, hide: ['H'], lab: { C3: 'CH₃' }, mk: [['C2', 'Br']], hl: ['C3', 'Br'] },
+      { cap: 'Основной продукт — <b>2-бромпропан</b>. 1-бромпропан почти не образуется. Так же идёт присоединение HCl и H₂O (получается пропанол-2).', mark: PROD(['M', 'C2', 'C3', 'Br']) },
+    ] },
+  dehyd: { title: 'Дегидратация этанола — отщепление', eq: 'C₂H₅OH →{H₂SO₄, t > 140 °C} CH₂=CH₂ + H₂O', vb: [90, 50, 290, 190],
+    start: 'Этанол CH₃–CH₂–OH. Нагреваем с концентрированной серной кислотой.',
+    atoms: { Ca: ['C', 170, 130], Ha1: ['H', 170, 82], Ha2: ['H', 122, 130], Ha3: ['H', 170, 178], Cb: ['C', 232, 130], Hb1: ['H', 232, 82], Hb2: ['H', 232, 178], O: ['O', 294, 130], Ho: ['H', 340, 130] },
+    bonds: [['Ca', 'Ha1', 1], ['Ca', 'Ha2', 1], ['Ca', 'Ha3', 1], ['Ca', 'Cb', 1], ['Cb', 'Hb1', 1], ['Cb', 'Hb2', 1], ['Cb', 'O', 1], ['O', 'Ho', 1]],
+    steps: [
+      { cap: 'H₂SO₄ «отнимает» воду. От <b>соседних</b> атомов углерода уходят атом H и группа OH.', hl: ['Ha3', 'O', 'Ho'] },
+      { cap: 'Рвутся связи C–H и C–O.', brk: ['Ca-Ha3', 'Cb-O'], hl: ['Ha3', 'O', 'Ho'] },
+      { cap: 'H и OH соединяются в молекулу воды.', mv: { Ha3: [262, 212], O: [300, 212], Ho: [338, 212] }, mk: [['Ha3', 'O']] },
+      { cap: 'У каждого атома C освободилось по одной связи. Между ними возникает вторая (π) связь.', up: ['Ca-Cb'], mv: { Ha1: [135, 95], Ha2: [135, 165], Hb1: [267, 95], Hb2: [267, 165] }, hl: ['Ca', 'Cb'] },
+      { cap: 'Получились <b>этилен</b> и вода — это <b>отщепление</b> (дегидратация). При t < 140 °C из двух молекул спирта получается простой эфир C₂H₅–O–C₂H₅.', mark: PROD(['Ca', 'Cb', 'Ha1', 'Ha2', 'Hb1', 'Hb2'], ['Ha3', 'O', 'Ho']) },
+    ] },
+  ester: { title: 'Этерификация — получение сложного эфира', eq: 'CH₃COOH + C₂H₅OH ⇄{H₂SO₄} CH₃COOC₂H₅ + H₂O', vb: [50, 40, 425, 195],
+    start: 'Уксусная кислота и этиловый спирт. Катализатор — концентрированная H₂SO₄.',
+    atoms: { M: ['H₃C', 90, 130], C: ['C', 160, 130], O1: ['O', 160, 75], O2: ['O', 215, 130], H2: ['H', 255, 130], H3: ['H', 330, 130], O3: ['O', 370, 130], Et: ['C₂H₅', 430, 130] },
+    bonds: [['M', 'C', 1], ['C', 'O1', 2], ['C', 'O2', 1], ['O2', 'H2', 1], ['H3', 'O3', 1], ['O3', 'Et', 1]],
+    steps: [
+      { cap: '<b>Кислота отдаёт группу –OH целиком, а спирт — только атом H.</b> Это доказали опытами с «меченым» кислородом.', hl: ['O2', 'H2', 'H3'] },
+      { cap: 'Рвутся связь C–OH в кислоте и связь O–H в спирте.', brk: ['C-O2', 'H3-O3'], hl: ['O2', 'H2', 'H3'] },
+      { cap: 'OH и H образуют воду.', mv: { H3: [240, 205], O2: [280, 205], H2: [320, 205] }, mk: [['H3', 'O2']] },
+      { cap: 'Остаток кислоты CH₃CO– соединяется с остатком спирта –OC₂H₅.', mv: { O3: [215, 130], Et: [276, 130] }, mk: [['C', 'O3']], hl: ['C', 'O3'] },
+      { cap: 'Получился <b>этилацетат</b> (этиловый эфир уксусной кислоты) — сложный эфир с фруктовым запахом. Реакция обратима; обратная реакция — гидролиз.', mark: PROD(['M', 'C', 'O1', 'O3', 'Et'], ['H3', 'O2', 'H2']) },
+    ] },
+  benz: { title: 'Бромирование бензола — замещение в кольце', eq: 'C₆H₆ + Br₂ →{FeBr₃} C₆H₅Br + HBr', vb: [100, 35, 320, 190],
+    deco: '<circle cx="170" cy="125" r="25" class="mol-b"/>', start: 'Бензол и бром. Без катализатора реакции нет, бромную воду бензол не обесцвечивает.',
+    atoms: { r0: ['', 212, 125], r1: ['', 191, 161.4], r2: ['', 149, 161.4], r3: ['', 128, 125], r4: ['', 149, 88.6], r5: ['', 191, 88.6], H: ['H', 256, 125], Br1: ['Br', 322, 125], Br2: ['Br', 378, 125], Fe: ['FeBr₃', 350, 60] },
+    bonds: [['r0', 'r1', 1], ['r1', 'r2', 1], ['r2', 'r3', 1], ['r3', 'r4', 1], ['r4', 'r5', 1], ['r5', 'r0', 1], ['r0', 'H', 1], ['Br1', 'Br2', 1]],
+    steps: [
+      { cap: 'Катализатор FeBr₃ поляризует молекулу брома: один атом становится частично положительным (Br<sup>δ+</sup>). Он и атакует кольцо.', lab: { Br1: 'Brδ+', Br2: 'Brδ−' }, mv: { Br1: [306, 125], Br2: [362, 125] }, hl: ['Br1', 'Fe'] },
+      { cap: 'Br<sup>δ+</sup> занимает место атома H. Рвутся связи C–H и Br–Br.', brk: ['r0-H', 'Br1-Br2'], hl: ['H', 'Br1'] },
+      { cap: 'Бром соединился с кольцом, а H и второй атом брома образуют HBr. <b>Кольцо сохранилось</b> — это замещение, а не присоединение.', mv: { Br1: [256, 125], H: [316, 195], Br2: [364, 195] }, mk: [['r0', 'Br1'], ['H', 'Br2']], lab: { Br1: 'Br', Br2: 'Br' } },
+      { cap: 'Получились <b>бромбензол</b> и HBr. Так же идёт нитрование (HNO₃ + H₂SO₄ → C₆H₅NO₂) и алкилирование (CH₃Cl, AlCl₃ → толуол).', mark: PROD(['r0', 'r1', 'r2', 'r3', 'r4', 'r5', 'Br1'], ['H', 'Br2']) },
+    ] },
+  poly: { title: 'Полимеризация этилена', eq: 'nCH₂=CH₂ →{t°, p, кат.} (–CH₂–CH₂–)ₙ', vb: [-5, 50, 440, 110],
+    start: 'Много молекул этилена — мономера.', hidden: ['L', 'R'],
+    atoms: { a0: ['CH₂', 60, 105], b0: ['CH₂', 120, 105], a1: ['CH₂', 190, 105], b1: ['CH₂', 250, 105], a2: ['CH₂', 320, 105], b2: ['CH₂', 380, 105], L: ['…', 5, 105], R: ['…', 430, 105] },
+    bonds: [['a0', 'b0', 2], ['a1', 'b1', 2], ['a2', 'b2', 2]],
+    steps: [
+      { cap: 'При нагревании, давлении и с катализатором в каждой молекуле <b>рвётся π-связь</b>.', pi: ['a0-b0', 'a1-b1', 'a2-b2'], hl: ['a0', 'b0', 'a1', 'b1', 'a2', 'b2'] },
+      { cap: 'Освободившиеся связи соединяют молекулы друг с другом в длинную цепь.', mv: { a0: [50, 105], b0: [110, 105], a1: [170, 105], b1: [230, 105], a2: [290, 105], b2: [350, 105], L: [0, 105], R: [400, 105] }, show: ['L', 'R'], mk: [['b0', 'a1'], ['b1', 'a2'], ['L', 'a0'], ['b2', 'R']] },
+      { cap: 'Получился <b>полиэтилен</b> (–CH₂–CH₂–)ₙ. Звено –CH₂–CH₂– повторяется n раз (n — степень полимеризации). Двойных связей в полимере уже нет.', mark: { '#cdeed8': ['a0', 'b0'], '#dfe6f7': ['a1', 'b1'], '#fbe3ec': ['a2', 'b2'] } },
+    ] },
+};
+
+/* ================= REACTION SCENES (hydrocarbons) ================= */
+const P2 = (k, cx, cy, d, a0 = 0) => { const a = (a0 + 60 * k) * Math.PI / 180; return [+(cx + d * Math.cos(a)).toFixed(1), +(cy + d * Math.sin(a)).toFixed(1)]; };
+const ringAt = (p, cx, cy, R, lab = '', a0 = 0) => { const A = {}, B = []; for (let k = 0; k < 6; k++) A[p + k] = [lab, ...P2(k, cx, cy, R, a0)]; for (let k = 0; k < 6; k++) B.push([p + k, p + (k + 1) % 6, 1]); return { A, B }; };
+const ARC = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" class="mol-b"/>`;
+const RING6 = ['r0', 'r1', 'r2', 'r3', 'r4', 'r5'];
+const ids = A => Object.keys(A);
+
+function arSub(o) {
+  const { A, B } = ringAt('r', 170, 125, 42);
+  Object.assign(A, { H: ['H', 256, 125], X: [o.X0 || o.X, 306, 125], Y: [o.Y0 || o.Y, 366, 125] });
+  B.push(['r0', 'H', 1], ['X', 'Y', 1]);
+  if (o.cat) A.K = [o.cat, 340, 62];
+  return { vb: [100, 35, 320, 190], deco: ARC(170, 125, 25), start: o.start, atoms: A, bonds: B, steps: [
+    { cap: o.caps[0], mv: { X: [300, 125], Y: [362, 125] }, lab: o.XA ? { X: o.XA, Y: o.YA } : null, hl: o.cat ? ['X', 'K'] : ['X', 'Y'] },
+    { cap: o.caps[1], brk: ['r0-H', 'X-Y'], lab: o.XB ? { X: o.XB } : null, hl: ['H', 'X'] },
+    { cap: o.caps[2], mv: { X: [o.xf || 262, 125], H: [316, 195], Y: [366, 195] }, mk: [['r0', 'X'], ['H', 'Y']], lab: { X: o.X, Y: o.Y } },
+    { cap: o.caps[3], mark: PROD([...RING6, 'X'], ['H', 'Y']) }] };
+}
+function eneAdd(o) {
+  const A = { C1: ['C', 200, 130], C2: ['C', 262, 130], Ha: ['H', 165, 95], Hb: ['H', 165, 165], Hc: ['H', 297, 95], Hd: ['H', 297, 165], X: [o.X, 200, 35], Y: [o.Y, 262, 35] };
+  const B = [['C1', 'C2', 2], ['C1', 'Ha', 1], ['C1', 'Hb', 1], ['C2', 'Hc', 1], ['C2', 'Hd', 1]]; if (o.xy !== false) B.push(['X', 'Y', 1]);
+  return { vb: [110, 15, 250, 195], start: o.start, atoms: A, bonds: B, steps: [
+    { cap: o.caps[0], mv: { X: [200, 52], Y: [262, 52] }, hl: ['C1', 'C2'] },
+    { cap: o.caps[1], pi: ['C1-C2'], brk: o.xy !== false ? ['X-Y'] : [], hl: ['C1', 'C2', 'X', 'Y'] },
+    { cap: o.caps[2], mv: { X: [200, 78], Y: [262, 78], Ha: [150, 130], Hb: [200, 182], Hc: [312, 130], Hd: [262, 182] }, mk: [['C1', 'X'], ['C2', 'Y']], hl: ['X', 'Y'] },
+    { cap: o.caps[3], mark: PROD(ids(A)) }] };
+}
+function yneAdd(o) {
+  const A = { C1: ['C', 200, 130], C2: ['C', 262, 130], Ha: ['H', 150, 130], Hb: ['H', 312, 130], X: [o.X, 200, 35], Y: [o.Y, 262, 35] };
+  return { vb: [110, 15, 250, 190], start: o.start, atoms: A, bonds: [['C1', 'C2', 3], ['C1', 'Ha', 1], ['C2', 'Hb', 1], ['X', 'Y', 1]], steps: [
+    { cap: o.caps[0], mv: { X: [200, 52], Y: [262, 52] }, hl: ['C1', 'C2'] },
+    { cap: o.caps[1], pi: ['C1-C2'], brk: ['X-Y'], hl: ['C1', 'C2', 'X', 'Y'] },
+    { cap: o.caps[2], mv: { X: [165, 95], Ha: [165, 165], Y: [299, 93], Hb: [297, 165] }, mk: [['C1', 'X'], ['C2', 'Y']], hl: ['X', 'Y'] },
+    { cap: o.caps[3], mark: PROD(ids(A)) }] };
+}
+function ringAdd(o) {   // benzene + 3 X2 (H2 or Cl2)
+  const cx = 180, cy = 125, R = 62, { A, B } = ringAt('c', cx, cy, R, 'CH'), mv1 = {}, mvF = {}, brk = [], mk = [], hide = [], labF = {}, lab1 = {};
+  for (const k of [0, 2, 4]) {
+    const mid = (60 * k + 30) * Math.PI / 180, ux = Math.cos(mid), uy = Math.sin(mid), px = -uy, py = ux;
+    const at = (d, s) => [+(cx + d * ux + s * px).toFixed(1), +(cy + d * uy + s * py).toFixed(1)];
+    A['x' + k] = [o.X, ...at(122, -22)]; A['x' + (k + 1)] = [o.X, ...at(122, 22)]; B.push(['x' + k, 'x' + (k + 1), 1]); brk.push(`x${k}-x${k + 1}`);
+    mv1['x' + k] = at(104, -24); mv1['x' + (k + 1)] = at(104, 24);
+  }
+  for (let k = 0; k < 6; k++) {
+    if (o.X === 'H') { mvF['x' + k] = P2(k, cx, cy, R); hide.push('x' + k); labF['c' + k] = 'CH₂'; }
+    else { mvF['x' + k] = P2(k, cx, cy, R + 48); mk.push(['c' + k, 'x' + k]); labF['x' + k] = 'Cl'; lab1['x' + k] = 'Cl•'; }
+  }
+  const all = ids(A);
+  return { vb: [40, -8, 280, 266], deco: ARC(cx, cy, 30), start: o.start, atoms: A, bonds: B, steps: o.X === 'H' ? [
+    { cap: o.caps[0], mv: mv1, hl: all.filter(x => x[0] === 'x') },
+    { cap: o.caps[1], decoTo: 0, brk, hl: RING6.map(x => 'c' + x[1]) },
+    { cap: o.caps[2], mv: mvF, hide, lab: labF },
+    { cap: o.caps[3], mark: PROD(RING6.map(x => 'c' + x[1])) }] : [
+    { cap: o.caps[0], mv: mv1, brk, lab: lab1, hl: all.filter(x => x[0] === 'x') },
+    { cap: o.caps[1], decoTo: 0, mv: mvF, mk, lab: labF },
+    { cap: o.caps[2], mark: PROD(all) }] };
+}
+
+const SC = {
+  ch4: SCENES.ch4, markov: SCENES.markov, dehyd: SCENES.dehyd, poly: SCENES.poly, arBr: SCENES.benz, eneBr2: SCENES.c2h4br2,
+  nitro: { vb: [60, 40, 330, 180], start: 'Метан и азотная кислота HO–NO₂.',
+    atoms: { C: ['C', 140, 120], H1: ['H', 140, 72], H2: ['H', 92, 120], H3: ['H', 140, 168], H4: ['H', 188, 120], Oh: ['HO', 290, 120], N: ['NO₂', 352, 120] },
+    bonds: [['C', 'H1', 1], ['C', 'H2', 1], ['C', 'H3', 1], ['C', 'H4', 1], ['Oh', 'N', 1]],
+    steps: [
+      { cap: 'При нагревании рвутся связь C–H в метане и связь HO–NO₂ в кислоте.', brk: ['C-H4', 'Oh-N'], hl: ['H4', 'Oh', 'N'] },
+      { cap: 'Атом H и группа OH образуют воду.', mv: { H4: [240, 195], Oh: [284, 195] }, lab: { Oh: 'OH' }, mk: [['H4', 'Oh']] },
+      { cap: 'Группа NO₂ встаёт на место водорода (связь C–N).', mv: { N: [204, 120] }, mk: [['C', 'N']], hl: ['N'] },
+      { cap: 'Нитрометан CH₃NO₂ + H₂O. Механизм радикальный. У гомологов NO₂ встаёт в первую очередь к третичному, затем ко вторичному атому C.', mark: PROD(['C', 'H1', 'H2', 'H3', 'N'], ['H4', 'Oh']) }] },
+  burn: { vb: [55, 35, 340, 170], start: 'Метан и две молекулы кислорода.',
+    atoms: { C: ['C', 150, 120], H1: ['H', 150, 72], H2: ['H', 102, 120], H3: ['H', 150, 168], H4: ['H', 198, 120], Oa1: ['O', 280, 75], Oa2: ['O', 330, 75], Ob1: ['O', 280, 165], Ob2: ['O', 330, 165] },
+    bonds: [['C', 'H1', 1], ['C', 'H2', 1], ['C', 'H3', 1], ['C', 'H4', 1], ['Oa1', 'Oa2', 2], ['Ob1', 'Ob2', 2]],
+    steps: [
+      { cap: 'При поджигании рвутся все связи C–H и O=O.', brk: ['C-H1', 'C-H2', 'C-H3', 'C-H4', 'Oa1-Oa2', 'Ob1-Ob2'], hl: ['C', 'Oa1', 'Oa2', 'Ob1', 'Ob2'] },
+      { cap: 'Атомы перестраиваются: углерод соединяется с двумя атомами кислорода, а каждые два атома водорода — с одним атомом кислорода.', mv: { Oa1: [95, 120], Oa2: [205, 120], H1: [270, 70], Ob1: [310, 70], H2: [350, 70], H3: [270, 170], Ob2: [310, 170], H4: [350, 170] }, mk: [['C', 'Oa1', 2], ['C', 'Oa2', 2], ['H1', 'Ob1'], ['Ob1', 'H2'], ['H3', 'Ob2'], ['Ob2', 'H4']] },
+      { cap: 'CO₂ + 2H₂O + теплота. Из 1 моль CH₄ получается 1 моль CO₂ и 2 моль H₂O.', mark: PROD(['C', 'Oa1', 'Oa2'], ['H1', 'Ob1', 'H2', 'H3', 'Ob2', 'H4']) }] },
+  crack: { vb: [15, 40, 340, 110], start: 'Бутан CH₃–CH₂–CH₂–CH₃ (у крайнего CH₃ один атом H нарисован отдельно).',
+    atoms: { a: ['H₃C', 70, 120], b: ['CH₂', 140, 120], c: ['CH₂', 210, 120], d: ['CH₂', 280, 120], Hd: ['H', 280, 72] },
+    bonds: [['a', 'b', 1], ['b', 'c', 1], ['c', 'd', 1], ['d', 'Hd', 1]],
+    steps: [
+      { cap: 'При 450–700 °C рвётся связь C–C. Пара электронов делится поровну — получаются два радикала.', brk: ['b-c'], mv: { a: [45, 120], b: [115, 120], c: [245, 120], d: [315, 120], Hd: [315, 72] }, lab: { b: 'CH₂•', c: '•CH₂' }, hl: ['b', 'c'] },
+      { cap: 'Один радикал забирает у другого атом H. У первого осколка получается алкан, у второго — двойная связь.', brk: ['d-Hd'], mv: { Hd: [150, 115] }, hide: ['Hd'], lab: { b: 'CH₃', c: 'CH₂' }, up: ['c-d'], hl: ['b', 'c', 'd'] },
+      { cap: 'C₄H₁₀ → C₂H₆ + C₂H₄ (этан + этилен). Так из тяжёлых фракций нефти получают бензин.', mark: { '#cdeed8': ['a', 'b'], '#dfe6f7': ['c', 'd'] } }] },
+  dehydro: { vb: [95, 40, 230, 200], start: 'Этан CH₃–CH₃.',
+    atoms: { Ca: ['C', 180, 120], Cb: ['C', 242, 120], Ha1: ['H', 180, 72], Ha2: ['H', 132, 120], Ha3: ['H', 180, 168], Hb1: ['H', 242, 72], Hb2: ['H', 290, 120], Hb3: ['H', 242, 168] },
+    bonds: [['Ca', 'Cb', 1], ['Ca', 'Ha1', 1], ['Ca', 'Ha2', 1], ['Ca', 'Ha3', 1], ['Cb', 'Hb1', 1], ['Cb', 'Hb2', 1], ['Cb', 'Hb3', 1]],
+    steps: [
+      { cap: 'Катализатор (Ni, Pt) при нагревании отрывает по атому H от двух <b>соседних</b> атомов C.', brk: ['Ca-Ha3', 'Cb-Hb3'], hl: ['Ha3', 'Hb3'] },
+      { cap: 'Атомы H соединяются в молекулу H₂.', mv: { Ha3: [190, 215], Hb3: [232, 215] }, mk: [['Ha3', 'Hb3']] },
+      { cap: 'У атомов C освободилось по одной связи — между ними возникает π-связь.', up: ['Ca-Cb'], mv: { Ha1: [145, 90], Ha2: [145, 150], Hb1: [277, 90], Hb2: [277, 150] }, hl: ['Ca', 'Cb'] },
+      { cap: 'Этилен C₂H₄ + H₂. Это отщепление (дегидрирование).', mark: PROD(['Ca', 'Cb', 'Ha1', 'Ha2', 'Hb1', 'Hb2'], ['Ha3', 'Hb3']) }] },
+  isom: { vb: [30, 45, 300, 125], start: 'Бутан — неразветвлённая цепь.',
+    atoms: { a: ['H₃C', 70, 140], b: ['CH₂', 140, 140], c: ['CH₂', 210, 140], d: ['CH₃', 280, 140] },
+    bonds: [['a', 'b', 1], ['b', 'c', 1], ['c', 'd', 1]],
+    steps: [
+      { cap: 'AlCl₃ и нагревание: от конца цепи отрывается группа CH₃…', brk: ['c-d'], mv: { d: [300, 100] }, hl: ['d'] },
+      { cap: '…и присоединяется к соседнему атому C, а атом H переходит на её место. Цепь становится разветвлённой.', mv: { d: [140, 80] }, mk: [['b', 'd']], lab: { b: 'CH', c: 'CH₃' }, hl: ['b', 'c', 'd'] },
+      { cap: 'Бутан → 2-метилпропан (изобутан). Формула та же — C₄H₁₀. Разветвлённые алканы повышают октановое число бензина.', mark: PROD(['a', 'b', 'c', 'd']) }] },
+  wurtz: { vb: [40, 45, 300, 165], start: 'Две молекулы хлорметана и натрий.',
+    atoms: { M1: ['H₃C', 80, 80], Cl1: ['Cl', 140, 80], M2: ['H₃C', 80, 175], Cl2: ['Cl', 140, 175], Na1: ['Na', 250, 80], Na2: ['Na', 250, 175] },
+    bonds: [['M1', 'Cl1', 1], ['M2', 'Cl2', 1]],
+    steps: [
+      { cap: 'Натрий отнимает атомы хлора: рвутся связи C–Cl.', brk: ['M1-Cl1', 'M2-Cl2'], hl: ['Cl1', 'Cl2', 'Na1', 'Na2'] },
+      { cap: 'Хлор и натрий образуют NaCl.', mv: { Cl1: [300, 80], Cl2: [300, 175] }, mk: [['Na1', 'Cl1'], ['Na2', 'Cl2']] },
+      { cap: 'Два осколка CH₃ соединяются друг с другом — цепь удваивается.', mv: { M1: [100, 128], M2: [170, 128] }, lab: { M2: 'CH₃' }, mk: [['M1', 'M2']], hl: ['M1', 'M2'] },
+      { cap: 'C₂H₆ + 2NaCl. Из R–Cl получается R–R.', mark: PROD(['M1', 'M2'], ['Na1', 'Cl1', 'Na2', 'Cl2']) }] },
+  eneH2: eneAdd({ X: 'H', Y: 'H', start: 'Этилен и водород.', caps: ['Молекула H₂ подходит к двойной связи. Катализатор (Ni, Pt) ослабляет связь H–H.', 'Рвутся π-связь и связь H–H.', 'Атомы водорода присоединяются к атомам углерода.', 'Этан C₂H₆. Двойная связь стала одинарной — это гидрирование.'] }),
+  eneH2O: eneAdd({ X: 'H', Y: 'OH', start: 'Этилен и вода H–OH.', caps: ['Молекула воды подходит к двойной связи. Нужны кислота (H₃PO₄), нагревание и давление.', 'Рвутся π-связь и связь H–OH.', 'H присоединяется к одному атому C, OH — к другому.', 'Этанол CH₃–CH₂–OH — промышленный способ получения спирта.'] }),
+  wagner: eneAdd({ X: 'OH', Y: 'OH', xy: false, start: 'Этилен и водный раствор KMnO₄ (он даёт кислород, вода — водород).', caps: ['KMnO₄ в водном растворе атакует двойную связь.', 'Рвётся π-связь. Малиновая окраска исчезает, выпадает бурый осадок MnO₂.', 'К каждому атому C присоединяется группа OH.', 'Этиленгликоль HO–CH₂–CH₂–OH — двухатомный спирт.'] }),
+  hardox: { vb: [10, 25, 330, 130], start: 'Бутен-2 CH₃–CH=CH–CH₃.',
+    atoms: { a: ['H₃C', 70, 120], b: ['CH', 140, 120], c: ['CH', 210, 120], d: ['CH₃', 280, 120], O1: ['[O]', 140, 45], O2: ['[O]', 210, 45] },
+    bonds: [['a', 'b', 1], ['b', 'c', 2], ['c', 'd', 1]],
+    steps: [
+      { cap: 'KMnO₄ + H₂SO₄ при нагревании — сильный окислитель. Двойная связь рвётся полностью: и π, и σ.', brk: ['b-c'], mv: { a: [45, 120], b: [115, 120], c: [235, 120], d: [305, 120], O1: [115, 58], O2: [235, 58] }, hl: ['b', 'c'] },
+      { cap: 'Кислород присоединяется к атомам C на месте разрыва: =CH– превращается в –COOH.', mv: { O1: [115, 115], O2: [235, 115] }, hide: ['O1', 'O2'], lab: { b: 'COOH', c: 'HOOC' }, hl: ['b', 'c'] },
+      { cap: 'Две молекулы уксусной кислоты. По продуктам видно, где была двойная связь — между C2 и C3.', mark: { '#cdeed8': ['a', 'b'], '#dfe6f7': ['c', 'd'] } }] },
+  zaitsev: { vb: [30, 70, 360, 170], start: '2-бромбутан и спиртовой раствор KOH.',
+    atoms: { a: ['H₃C', 70, 110], b: ['CH', 140, 110], Br: ['Br', 140, 168], c: ['CH', 210, 110], Hc: ['H', 210, 168], d: ['CH₃', 280, 110], Oh: ['OH⁻', 300, 215], K: ['K⁺', 362, 215] },
+    bonds: [['a', 'b', 1], ['b', 'Br', 1], ['b', 'c', 1], ['c', 'Hc', 1], ['c', 'd', 1]],
+    steps: [
+      { cap: 'Отщепляются Br и H от <b>соседних</b> атомов C. <b>Правило Зайцева:</b> H уходит от того соседа, у которого водорода меньше (от CH₂, а не от CH₃).', hl: ['Br', 'Hc', 'Oh'] },
+      { cap: 'Рвутся связи C–Br и C–H.', brk: ['b-Br', 'c-Hc'], hl: ['Br', 'Hc'] },
+      { cap: 'H соединяется с OH⁻ → вода; Br⁻ с K⁺ → KBr.', mv: { Hc: [255, 215], Br: [362, 162] }, lab: { Oh: 'OH', K: 'K' }, mk: [['Hc', 'Oh'], ['K', 'Br']] },
+      { cap: 'Между C2 и C3 возникает двойная связь.', up: ['b-c'], hl: ['b', 'c'] },
+      { cap: 'Бутен-2 (основной продукт) + KBr + H₂O. Бутен-1 образуется в меньшем количестве.', mark: PROD(['a', 'b', 'c', 'd'], ['Hc', 'Oh', 'K', 'Br']) }] },
+  d14: { vb: [40, 28, 290, 140], start: 'Бутадиен-1,3: две двойные связи разделены одной одинарной (сопряжены).',
+    atoms: { c1: ['H₂C', 80, 140], c2: ['CH', 150, 140], c3: ['CH', 220, 140], c4: ['CH₂', 290, 140], Br1: ['Br', 155, 40], Br2: ['Br', 215, 40] },
+    bonds: [['c1', 'c2', 2], ['c2', 'c3', 1], ['c3', 'c4', 2], ['Br1', 'Br2', 1]],
+    steps: [
+      { cap: 'Br₂ подходит к системе сопряжённых двойных связей.', mv: { Br1: [155, 58], Br2: [215, 58] }, hl: ['c1', 'c2', 'c3', 'c4'] },
+      { cap: 'Рвутся <b>обе</b> π-связи и связь Br–Br. π-электроны сопряжённой системы общие для всех четырёх атомов C.', pi: ['c1-c2', 'c3-c4'], brk: ['Br1-Br2'], hl: ['c1', 'c2', 'c3', 'c4'] },
+      { cap: 'Атомы брома присоединяются к <b>концам</b> системы — к C1 и C4…', mv: { Br1: [80, 82], Br2: [290, 82] }, mk: [['c1', 'Br1'], ['c4', 'Br2']], hl: ['Br1', 'Br2'] },
+      { cap: '…а между C2 и C3 возникает новая π-связь. Двойная связь «переехала» в середину.', up: ['c2-c3'], hl: ['c2', 'c3'] },
+      { cap: '1,4-дибромбутен-2 CH₂Br–CH=CH–CH₂Br — основной продукт при нагревании.', mark: PROD(['c1', 'c2', 'c3', 'c4', 'Br1', 'Br2']) }] },
+  d12: { vb: [40, 28, 290, 140], start: 'Бутадиен-1,3 при низкой температуре.',
+    atoms: { c1: ['H₂C', 80, 140], c2: ['CH', 150, 140], c3: ['CH', 220, 140], c4: ['CH₂', 290, 140], Br1: ['Br', 90, 40], Br2: ['Br', 150, 40] },
+    bonds: [['c1', 'c2', 2], ['c2', 'c3', 1], ['c3', 'c4', 2], ['Br1', 'Br2', 1]],
+    steps: [
+      { cap: 'Br₂ подходит к одной из двойных связей.', mv: { Br1: [85, 58], Br2: [148, 58] }, hl: ['c1', 'c2'] },
+      { cap: 'Рвутся одна π-связь (C1=C2) и связь Br–Br.', pi: ['c1-c2'], brk: ['Br1-Br2'], hl: ['c1', 'c2'] },
+      { cap: 'Атомы брома присоединяются к C1 и C2. Вторая двойная связь (C3=C4) остаётся на месте.', mv: { Br1: [80, 82], Br2: [150, 82] }, mk: [['c1', 'Br1'], ['c2', 'Br2']], hl: ['Br1', 'Br2'] },
+      { cap: '3,4-дибромбутен-1 CH₂Br–CHBr–CH=CH₂ (1,2-присоединение). С избытком брома присоединяется и вторая молекула Br₂.', mark: PROD(['c1', 'c2', 'c3', 'c4', 'Br1', 'Br2']) }] },
+  dpoly: { vb: [-38, 92, 510, 56], start: 'Две молекулы бутадиена (на деле — тысячи).', hidden: ['L', 'R'],
+    atoms: { p0: ['CH₂', 30, 120], p1: ['CH', 85, 120], p2: ['CH', 140, 120], p3: ['CH₂', 195, 120], q0: ['CH₂', 262, 120], q1: ['CH', 317, 120], q2: ['CH', 372, 120], q3: ['CH₂', 427, 120], L: ['…', -28, 120], R: ['…', 462, 120] },
+    bonds: [['p0', 'p1', 2], ['p1', 'p2', 1], ['p2', 'p3', 2], ['q0', 'q1', 2], ['q1', 'q2', 1], ['q2', 'q3', 2]],
+    steps: [
+      { cap: 'В каждой молекуле рвутся обе π-связи.', pi: ['p0-p1', 'p2-p3', 'q0-q1', 'q2-q3'], hl: ['p0', 'p1', 'p2', 'p3', 'q0', 'q1', 'q2', 'q3'] },
+      { cap: 'Между C2 и C3 каждого звена возникает новая π-связь — как при 1,4-присоединении.', up: ['p1-p2', 'q1-q2'], hl: ['p1', 'p2', 'q1', 'q2'] },
+      { cap: 'Концы звеньев (C1 и C4) соединяются друг с другом — растёт цепь каучука.', mv: { p0: [20, 120], p1: [75, 120], p2: [130, 120], p3: [185, 120], q0: [240, 120], q1: [295, 120], q2: [350, 120], q3: [405, 120], L: [-30, 120], R: [455, 120] }, show: ['L', 'R'], mk: [['p3', 'q0'], ['L', 'p0'], ['q3', 'R']] },
+      { cap: '(–CH₂–CH=CH–CH₂–)ₙ — бутадиеновый каучук. В каждом звене осталась одна C=C: по ней идёт вулканизация.', mark: { '#cdeed8': ['p0', 'p1', 'p2', 'p3'], '#dfe6f7': ['q0', 'q1', 'q2', 'q3'] } }] },
+  yneH2: yneAdd({ X: 'H', Y: 'H', start: 'Ацетилен HC≡CH и водород.', caps: ['Молекула H₂ подходит к тройной связи (катализатор Pd).', 'Рвутся одна из двух π-связей и связь H–H.', 'Атомы водорода присоединяются — тройная связь стала двойной.', 'Этилен CH₂=CH₂. С Ni или Pt и избытком H₂ присоединяется вторая молекула — получается этан.'] }),
+  yneHCl: yneAdd({ X: 'H', Y: 'Cl', start: 'Ацетилен и хлороводород.', caps: ['HCl подходит к тройной связи (катализатор HgCl₂, нагревание).', 'Рвутся одна π-связь и связь H–Cl.', 'H присоединяется к одному атому C, Cl — к другому.', 'Винилхлорид (хлорэтен) CH₂=CHCl — мономер поливинилхлорида (ПВХ).'] }),
+  yneBr: { vb: [110, 15, 250, 235], start: 'Ацетилен и две молекулы брома.',
+    atoms: { C1: ['C', 200, 130], C2: ['C', 262, 130], Ha: ['H', 148, 130], Hb: ['H', 314, 130], Br1: ['Br', 200, 30], Br2: ['Br', 262, 30], Br3: ['Br', 200, 232], Br4: ['Br', 262, 232] },
+    bonds: [['C1', 'C2', 3], ['C1', 'Ha', 1], ['C2', 'Hb', 1], ['Br1', 'Br2', 1], ['Br3', 'Br4', 1]],
+    steps: [
+      { cap: '<b>1 стадия.</b> Рвутся одна π-связь и связь Br–Br первой молекулы.', pi: ['C1-C2'], brk: ['Br1-Br2'], mv: { Br1: [200, 50], Br2: [262, 50] }, hl: ['C1', 'C2', 'Br1', 'Br2'] },
+      { cap: 'Атомы брома присоединяются → 1,2-дибромэтен. Двойная связь ещё осталась!', mv: { Br1: [200, 80], Br2: [262, 80] }, mk: [['C1', 'Br1'], ['C2', 'Br2']] },
+      { cap: '<b>2 стадия.</b> Вторая молекула Br₂ присоединяется по оставшейся π-связи.', pi: ['C1-C2'], brk: ['Br3-Br4'], mv: { Br3: [200, 180], Br4: [262, 180] }, mk: [['C1', 'Br3'], ['C2', 'Br4']], hl: ['Br3', 'Br4'] },
+      { cap: '1,1,2,2-тетрабромэтан CHBr₂–CHBr₂. Ацетилен присоединяет 2 моль Br₂ — вдвое больше, чем этилен.', mark: PROD(['C1', 'C2', 'Ha', 'Hb', 'Br1', 'Br2', 'Br3', 'Br4']) }] },
+  kucherov: { vb: [110, 15, 255, 195], start: 'Ацетилен и вода H–O–H.',
+    atoms: { C1: ['C', 200, 130], C2: ['C', 262, 130], Ha: ['H', 150, 130], Hb: ['H', 312, 130], Hw: ['H', 200, 35], Ow: ['O', 248, 35], Ho: ['H', 294, 35] },
+    bonds: [['C1', 'C2', 3], ['C1', 'Ha', 1], ['C2', 'Hb', 1], ['Hw', 'Ow', 1], ['Ow', 'Ho', 1]],
+    steps: [
+      { cap: 'Соли ртути (Hg²⁺) в кислой среде. Рвутся одна π-связь и одна связь H–O в воде.', pi: ['C1-C2'], brk: ['Hw-Ow'], hl: ['C1', 'C2', 'Hw', 'Ow'] },
+      { cap: 'H присоединяется к одному атому C, OH — к другому. Получается виниловый спирт CH₂=CH–OH. Он <b>неустойчив</b>: OH не может стоять у атома C с двойной связью.', mv: { Hw: [165, 95], Ha: [165, 165], Ow: [298, 92], Ho: [338, 70], Hb: [297, 165] }, mk: [['C1', 'Hw'], ['C2', 'Ow']] },
+      { cap: 'Атом H группы OH переходит к соседнему атому C, а двойная связь переходит с C=C на C=O.', brk: ['Ow-Ho'], pi: ['C1-C2'], up: ['C2-Ow'], mv: { Ho: [152, 130], Hw: [200, 82], Ha: [200, 178] }, mk: [['C1', 'Ho']], hl: ['Ho', 'Ow'] },
+      { cap: 'Уксусный альдегид CH₃–CHO. Гомологи ацетилена дают кетоны: пропин → ацетон.', mark: PROD(['C1', 'C2', 'Ha', 'Hb', 'Hw', 'Ow', 'Ho']) }] },
+  acetylide: { vb: [110, 15, 250, 200], start: 'Ацетилен и аммиачный раствор оксида серебра.',
+    atoms: { C1: ['C', 200, 120], C2: ['C', 262, 120], Ha: ['H', 150, 120], Hb: ['H', 312, 120], Ag1: ['Ag', 150, 40], Ag2: ['Ag', 312, 40] },
+    bonds: [['C1', 'C2', 3], ['C1', 'Ha', 1], ['C2', 'Hb', 1]],
+    steps: [
+      { cap: 'Атомы H у тройной связи подвижны: sp-атом C сильно притягивает электроны связи C–H (слабые кислотные свойства).', hl: ['Ha', 'Hb'] },
+      { cap: 'Атомы H замещаются атомами серебра.', brk: ['C1-Ha', 'C2-Hb'], mv: { Ha: [150, 200], Hb: [312, 200], Ag1: [148, 120], Ag2: [314, 120] }, hide: ['Ha', 'Hb'], mk: [['C1', 'Ag1'], ['C2', 'Ag2']], hl: ['Ag1', 'Ag2'] },
+      { cap: 'Ацетиленид серебра AgC≡CAg — светло-серый осадок. Реакция идёт только при концевой C≡C–H: ацетилен, пропин, бутин-1. Бутин-2 не реагирует.', mark: PROD(['C1', 'C2', 'Ag1', 'Ag2']) }] },
+  arNO2: arSub({ X: 'NO₂', Y: 'OH', X0: 'NO₂', Y0: 'OH', XB: 'NO₂⁺', start: 'Бензол и азотная кислота (O₂N–OH) в смеси с концентрированной H₂SO₄.',
+    caps: ['Серная кислота помогает азотной кислоте отдать частицу NO₂⁺.', 'Образуется NO₂⁺ — она атакует π-облако кольца. Рвётся связь C–H.', 'NO₂ встаёт на место водорода; H и OH образуют воду. Кольцо сохранилось.', 'Нитробензол C₆H₅NO₂ — жёлтая маслянистая жидкость с запахом горького миндаля.'] }),
+  arAlk: arSub({ X: 'CH₃', Y: 'Cl', XA: 'CH₃δ+', YA: 'Clδ−', cat: 'AlCl₃', start: 'Бензол и хлорметан CH₃Cl.',
+    caps: ['AlCl₃ поляризует связь C–Cl: на CH₃ появляется частичный положительный заряд.', 'CH₃⁺ атакует кольцо. Рвутся связи C–H и C–Cl.', 'Метильная группа встаёт на место водорода, H и Cl образуют HCl.', 'Толуол C₆H₅–CH₃ (метилбензол). Так получают гомологи бензола.'] }),
+  arH2: ringAdd({ X: 'H', start: 'Бензол и три молекулы водорода.',
+    caps: ['Никель, нагревание, давление. Молекулы H₂ подходят к кольцу. Реакция идёт трудно: нужно разрушить устойчивую π-систему.', 'Единое π-облако разрушается, молекулы H₂ распадаются на атомы.', 'Каждый атом C получает по атому H: CH → CH₂.', 'Циклогексан C₆H₁₂. Обратный процесс (Pt, t°) — дегидрирование циклогексана в бензол.'] }),
+  arCl6: ringAdd({ X: 'Cl', start: 'Бензол и три молекулы хлора на ярком свету.',
+    caps: ['Свет разрывает молекулы Cl₂ на радикалы Cl•.', 'π-система разрушается, к каждому атому C присоединяется атом хлора.', 'Гексахлорциклогексан C₆H₆Cl₆ (гексахлоран). Это присоединение. С катализатором FeCl₃ было бы замещение → C₆H₅Cl.'] }),
+};
+/* trimerisation 3C2H2 → C6H6 */
+(() => {
+  const cx = 210, cy = 125, R = 62, A = {}, B = [], m1 = {}, mF = {};
+  const dirs = { 0: -60, 2: 60, 4: 180 };
+  for (const k of [0, 2, 4]) for (const j of [k, k + 1]) {
+    const [x, y] = P2(j, cx, cy, R, -90), a = dirs[k] * Math.PI / 180;
+    A['k' + j] = ['CH', +(x + 60 * Math.cos(a)).toFixed(1), +(y + 60 * Math.sin(a)).toFixed(1)];
+    m1['k' + j] = [+(x + 28 * Math.cos(a)).toFixed(1), +(y + 28 * Math.sin(a)).toFixed(1)]; mF['k' + j] = [x, y];
+  }
+  B.push(['k0', 'k1', 3], ['k2', 'k3', 3], ['k4', 'k5', 3]);
+  const all = ids(A);
+  SC.trimer = { vb: [75, 0, 270, 255], deco: ARC(cx, cy, 30), decoOp0: 0, start: 'Три молекулы ацетилена HC≡CH.', atoms: A, bonds: B, steps: [
+    { cap: 'Молекулы сближаются над активированным углём при 600 °C.', mv: m1, hl: all },
+    { cap: 'В каждой молекуле рвётся одна π-связь (тройная → двойная). Освободившиеся связи соединяют три молекулы в кольцо.', pi: ['k0-k1', 'k2-k3', 'k4-k5'], mv: mF, mk: [['k1', 'k2'], ['k3', 'k4'], ['k5', 'k0']] },
+    { cap: 'Получилась формула Кекуле. Но на самом деле π-электроны не сидят парами: они общие для всего кольца — рисуем кружок.', pi: ['k0-k1', 'k2-k3', 'k4-k5'], decoTo: 1 },
+    { cap: 'Бензол C₆H₆ (реакция Зелинского). Все шесть связей C–C одинаковые.', mark: PROD(all) }] };
+})();
+/* toluene: side chain on light */
+(() => {
+  const { A, B } = ringAt('r', 170, 125, 42);
+  Object.assign(A, { C: ['CH₂', 258, 125], Hx: ['H', 302, 125], Cl1: ['Cl', 330, 50], Cl2: ['Cl', 385, 50] });
+  B.push(['r0', 'C', 1], ['C', 'Hx', 1], ['Cl1', 'Cl2', 1]);
+  SC.tolLight = { vb: [100, 20, 320, 200], deco: ARC(170, 125, 25), start: 'Толуол C₆H₅–CH₃ (один атом H метильной группы нарисован отдельно) и хлор.', atoms: A, bonds: B, steps: [
+    { cap: 'Свет (hν): Cl₂ распадается на радикалы Cl•.', brk: ['Cl1-Cl2'], mv: { Cl1: [330, 62], Cl2: [400, 40] }, lab: { Cl1: 'Cl•', Cl2: 'Cl•' }, hl: ['Cl1', 'Cl2'] },
+    { cap: 'Cl• отрывает атом H от группы CH₃ (а не от кольца!) — образуется HCl.', brk: ['C-Hx'], mv: { Hx: [322, 195], Cl1: [370, 195] }, lab: { Cl1: 'Cl', C: 'CH₂•' }, mk: [['Hx', 'Cl1']], hl: ['C', 'Hx', 'Cl1'] },
+    { cap: 'Второй атом хлора присоединяется к освободившемуся атому C.', mv: { Cl2: [306, 125] }, lab: { Cl2: 'Cl', C: 'CH₂' }, mk: [['C', 'Cl2']], hl: ['C', 'Cl2'] },
+    { cap: 'Бензилхлорид C₆H₅–CH₂Cl. На свету реагирует боковая цепь — радикальное замещение, как у алканов.', mark: PROD([...RING6, 'C', 'Cl2'], ['Hx', 'Cl1']) }] };
+})();
+/* toluene: ring chlorination with FeCl3 */
+(() => {
+  const { A, B } = ringAt('r', 170, 125, 42);
+  Object.assign(A, { Me: ['H₃C', 82, 125], Hp: ['H', 256, 125], Ho1: ['H', ...P2(2, 170, 125, 88)], Ho2: ['H', ...P2(4, 170, 125, 88)], Cl1: ['Cl', 306, 125], Cl2: ['Cl', 366, 125], K: ['FeCl₃', 340, 62] });
+  B.push(['r3', 'Me', 1], ['r0', 'Hp', 1], ['r2', 'Ho1', 1], ['r4', 'Ho2', 1], ['Cl1', 'Cl2', 1]);
+  SC.tolFe = { vb: [40, 25, 350, 200], deco: ARC(170, 125, 25), start: 'Толуол и хлор с катализатором FeCl₃.', atoms: A, bonds: B, steps: [
+    { cap: 'CH₃ — ориентант I рода: направляет заместитель в <b>орто</b>- (2, 6) и <b>пара</b>- (4) положения. Эти атомы H подсвечены.', hl: ['Hp', 'Ho1', 'Ho2'] },
+    { cap: 'FeCl₃ поляризует Cl₂: Cl<sup>δ+</sup> атакует кольцо в пара-положении. Рвутся связи C–H и Cl–Cl.', lab: { Cl1: 'Clδ+', Cl2: 'Clδ−' }, brk: ['r0-Hp', 'Cl1-Cl2'], hl: ['Hp', 'Cl1', 'K'] },
+    { cap: 'Хлор встаёт на место H, H с хлором образуют HCl.', mv: { Cl1: [256, 125], Hp: [316, 195], Cl2: [366, 195] }, lab: { Cl1: 'Cl', Cl2: 'Cl' }, mk: [['r0', 'Cl1'], ['Hp', 'Cl2']] },
+    { cap: '4-хлортолуол (пара) + HCl; одновременно образуется 2-хлортолуол (орто). Сравните: на свету хлор идёт в CH₃.', mark: PROD([...RING6, 'Me', 'Cl1', 'Ho1', 'Ho2'], ['Hp', 'Cl2']) }] };
+})();
+/* TNT */
+(() => {
+  const cx = 180, cy = 125, { A, B } = ringAt('r', cx, cy, 42), mv = {}, brk = [], mk = [], hide = [];
+  A.Me = ['H₃C', ...P2(3, cx, cy, 90)]; B.push(['r3', 'Me', 1]);
+  for (const k of [0, 2, 4]) {
+    A['h' + k] = ['H', ...P2(k, cx, cy, 86)]; A['n' + k] = ['NO₂', ...P2(k, cx, cy, 138)]; B.push(['r' + k, 'h' + k, 1]);
+    brk.push(`r${k}-h${k}`); mv['n' + k] = P2(k, cx, cy, 94); mv['h' + k] = P2(k, cx, cy, 150); hide.push('h' + k); mk.push(['r' + k, 'n' + k]);
+  }
+  SC.tnt = { vb: [40, -5, 310, 262], deco: ARC(cx, cy, 25), start: 'Толуол и избыток нитрующей смеси (HNO₃ + H₂SO₄ конц.).', atoms: A, bonds: B, steps: [
+    { cap: 'Группа CH₃ направляет замещение в положения 2, 4, 6 (орто и пара) и облегчает его.', hl: ['h0', 'h2', 'h4'] },
+    { cap: 'Три группы NO₂ замещают три атома H (атомы H уходят в воду с группами OH кислоты).', brk, mv, hide, mk, hl: ['n0', 'n2', 'n4'] },
+    { cap: '2,4,6-тринитротолуол (тротил, тол) + 3H₂O. Толуол нитруется легче бензола: CH₃ «активирует» кольцо.', mark: PROD([...RING6, 'Me', 'n0', 'n2', 'n4']) }] };
+})();
+/* toluene oxidation */
+(() => {
+  const { A, B } = ringAt('r', 170, 125, 42);
+  Object.assign(A, { C: ['CH₃', 262, 125], O1: ['[O]', 335, 60], O2: ['[O]', 345, 190], O3: ['[O]', 370, 125] });
+  B.push(['r0', 'C', 1]);
+  SC.tolOx = { vb: [100, 35, 300, 180], deco: ARC(170, 125, 25), start: 'Толуол и раствор KMnO₄ при нагревании.', atoms: A, bonds: B, steps: [
+    { cap: 'Кольцо устойчиво к окислению, а вот связи C–H в группе CH₃ рядом с кольцом ослаблены. Окисляется боковая цепь.', hl: ['C'] },
+    { cap: 'Атомы кислорода «встраиваются» в метильную группу — она превращается в –COOH.', mv: { C: [282, 125], O1: [282, 125], O2: [282, 125], O3: [282, 125] }, hide: ['O1', 'O2', 'O3'], lab: { C: 'COOH' }, hl: ['C'] },
+    { cap: 'Бензойная кислота C₆H₅COOH. Любая боковая цепь (этил, пропил) окисляется до одной группы –COOH. Бензол KMnO₄ не обесцвечивает.', mark: PROD([...RING6, 'C']) }] };
+})();
+
+/* ================= π-SYSTEM OF BENZENE (pseudo-3D) ================= */
+class PiScene {
+  constructor(host) {
+    this.host = host; host.classList.add('scene');
+    this.steps = [
+      { v: { lobes: 0, over: 0, torus: 0, flat: 0 }, cap: '<b>σ-скелет.</b> Шесть атомов C в sp²-гибридизации и шесть атомов H лежат в одной плоскости. Все углы 120°, связи C–C и C–H — σ-связи.' },
+      { v: { lobes: 1, over: 0, torus: 0, flat: 0 }, cap: '<b>p-орбитали.</b> У каждого атома C осталась одна негибридизованная p-орбиталь с одним электроном. Она стоит перпендикулярно плоскости кольца — «гантелька» сверху и снизу.' },
+      { v: { lobes: 1, over: 1, torus: 0, flat: 0 }, cap: '<b>Боковое перекрывание.</b> Каждая p-орбиталь перекрывается сразу с <b>двумя</b> соседями — слева и справа, а не только парами, как на формуле Кекуле.' },
+      { v: { lobes: .15, over: 0, torus: 1, flat: 0 }, cap: '<b>Единое π-облако.</b> Получаются два кольца электронной плотности — над и под плоскостью. Шесть π-электронов принадлежат всему кольцу сразу (делокализованы). Это и есть <b>ароматическая система</b>.' },
+      { v: { lobes: 0, over: 0, torus: 0, flat: 1 }, cap: '<b>Что из этого следует.</b> Все связи C–C одинаковые (0,140 нм — между одинарной 0,154 и двойной 0,134). Поэтому бензол рисуют с кружком. Формулы Кекуле — лишь два способа нарисовать одно и то же. π-облако очень устойчиво, поэтому бензол <b>замещает</b> атомы H, а не присоединяет.' },
+    ];
+    host.innerHTML = `<div class="sc-title">π-электронное облако бензола</div><div class="stage pi-stage"></div><div class="sc-cap"></div>
+      <div class="sc-ctrl"><button class="btn sc-prev">⏮ Назад</button><button class="btn pri sc-next">Дальше ⏭</button><button class="btn sc-reset">⟲ Сначала</button><span class="sc-dots"></span></div>`;
+    this.stage = host.querySelector('.stage'); this.capEl = host.querySelector('.sc-cap');
+    host.querySelector('.sc-next').onclick = () => this.go(this.k + 1);
+    host.querySelector('.sc-prev').onclick = () => this.go(this.k - 1);
+    host.querySelector('.sc-reset').onclick = () => this.go(0);
+    this.cur = { lobes: 0, over: 0, torus: 0, flat: 0 }; this.go(0);
+    this.visible = true;
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => { this.visible = es[0].isIntersecting; if (this.visible) this.loop(); }).observe(host);
+    this.loop();
+  }
+  go(k) { this.k = Math.max(0, Math.min(this.steps.length - 1, k)); this.capEl.innerHTML = this.steps[this.k].cap; this.host.querySelector('.sc-dots').innerHTML = this.steps.map((_, i) => `<i class="${i <= this.k ? 'on' : ''}"></i>`).join(''); }
+  loop() { if (this.raf) return; const f = t => { this.raf = 0; const T = this.steps[this.k].v; for (const key in T) this.cur[key] += (T[key] - this.cur[key]) * .08; this.draw(t / 1000); if (this.visible) this.raf = requestAnimationFrame(f); }; this.raf = requestAnimationFrame(f); }
+  draw(t) {
+    const c = this.cur, cx = 260, cy = 158, R = 128, sq = .36, L = 36, s3 = 1 - c.flat;
+    const pts = [...Array(6)].map((_, k) => { const a = (60 * k) * Math.PI / 180; return [cx + R * Math.cos(a), cy + R * sq * Math.sin(a), Math.sin(a)]; });
+    const hp = [...Array(6)].map((_, k) => { const a = (60 * k) * Math.PI / 180; return [cx + (R + 46) * Math.cos(a), cy + (R + 46) * sq * Math.sin(a)]; });
+    let s = `<svg viewBox="0 0 520 316" width="520" height="316" style="max-width:100%;height:auto"><g opacity="${s3.toFixed(3)}">`;
+    const torus = (dy, col) => `<ellipse cx="${cx}" cy="${cy + dy}" rx="${R}" ry="${R * sq}" fill="none" stroke="${col}" stroke-width="26" opacity="${(.42 * c.torus).toFixed(3)}"/>`;
+    const lobe = (x, y, dy, col, op) => `<ellipse cx="${x}" cy="${y + dy}" rx="13" ry="30" fill="${col}" opacity="${op.toFixed(3)}" stroke="${col}" stroke-opacity=".6"/>`;
+    const over = (a, b, dy, col, k) => { const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2 + dy, w = Math.hypot(b[0] - a[0], b[1] - a[1]) / 2; const ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI; return `<ellipse cx="${mx}" cy="${my}" rx="${w * .75}" ry="12" transform="rotate(${ang.toFixed(1)} ${mx} ${my})" fill="${col}" opacity="${(c.over * (.35 + .25 * Math.sin(t * 4 + k))).toFixed(3)}"/>`; };
+    s += torus(L, '#7f9fd6');
+    pts.forEach((p, k) => { if (c.lobes > .01) s += lobe(p[0], p[1], 30, '#9fb7e6', .55 * c.lobes); });
+    if (c.over > .01) pts.forEach((p, k) => { s += over(p, pts[(k + 1) % 6], 30, '#7f9fd6', k); });
+    pts.forEach((p, k) => { const q = pts[(k + 1) % 6]; s += `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="#6d7ea3" stroke-width="3"/>`; s += `<line x1="${p[0]}" y1="${p[1]}" x2="${hp[k][0]}" y2="${hp[k][1]}" stroke="#9aa6c2" stroke-width="2"/>`; });
+    hp.forEach(h => s += `<circle cx="${h[0]}" cy="${h[1]}" r="9" fill="#fff" stroke="#c9d0e0"/><text x="${h[0]}" y="${h[1]}" dy=".35em" text-anchor="middle" class="mol-l" style="font-size:12px;fill:#66728f">H</text>`);
+    pts.forEach(p => s += `<circle cx="${p[0]}" cy="${p[1]}" r="12" fill="#e9eef7" stroke="#8fa0c4"/><text x="${p[0]}" y="${p[1]}" dy=".35em" text-anchor="middle" class="mol-l" style="font-size:13px">C</text>`);
+    pts.forEach((p, k) => { if (c.lobes > .01) s += lobe(p[0], p[1], -30, '#f2a7c3', .6 * c.lobes); });
+    if (c.over > .01) pts.forEach((p, k) => { s += over(p, pts[(k + 1) % 6], -30, '#e58aae', k); });
+    s += torus(-L, '#e58aae');
+    if (c.torus > .05) for (let i = 0; i < 3; i++) for (const [dy, dir, col] of [[-L, 1, '#b0507a'], [L, -1, '#4f6fb0']]) {
+      const a = t * .9 * dir + i * 2 * Math.PI / 3; s += `<circle cx="${cx + R * Math.cos(a)}" cy="${cy + dy + R * sq * Math.sin(a)}" r="5" fill="${col}" opacity="${c.torus.toFixed(3)}"/>`;
+    }
+    const lb = (x, y, txt, op) => op > .02 ? `<text x="${x}" y="${y}" text-anchor="middle" font-weight="900" font-size="13" fill="#8d74c9" opacity="${op.toFixed(3)}">${txt}</text>` : '';
+    s += lb(cx, 24, 'p-орбитали ⟂ плоскости кольца', c.lobes * (1 - c.torus));
+    s += lb(cx, 24, 'π-облако над плоскостью', c.torus) + lb(cx, 306, 'π-облако под плоскостью', c.torus);
+    s += lb(cx, 306, 'σ-связи — в плоскости, углы 120°', (1 - c.lobes) * (1 - c.torus));
+    s += '</g>';
+    if (c.flat > .01) {
+      const hex = (x0, mode) => { const P = [...Array(6)].map((_, k) => { const a = (-90 + 60 * k) * Math.PI / 180; return [x0 + 46 * Math.cos(a), 140 + 46 * Math.sin(a)]; }); let h = `<polygon points="${P.map(p => p.join(',')).join(' ')}" fill="none" stroke="#6d7ea3" stroke-width="2.6"/>`;
+        if (mode === 'c') h += `<circle cx="${x0}" cy="140" r="27" fill="none" stroke="#6d7ea3" stroke-width="2.6"/>`;
+        else [0, 2, 4].map(k => k + (mode === 'b' ? 1 : 0)).forEach(k => { const p = P[k], q = P[(k + 1) % 6], mx = x0 + (p[0] + q[0] - 2 * x0) * .38, my = 140 + (p[1] + q[1] - 280) * .38; const dx = (q[0] - p[0]) * .3, dy = (q[1] - p[1]) * .3; h += `<line x1="${mx - dx}" y1="${my - dy}" x2="${mx + dx}" y2="${my + dy}" stroke="#6d7ea3" stroke-width="2.6"/>`; });
+        return h; };
+      s += `<g opacity="${c.flat.toFixed(3)}">${hex(110, 'a')}<text x="185" y="146" font-size="26" font-weight="900" fill="#8d74c9" text-anchor="middle">↔</text>${hex(260, 'b')}<text x="335" y="148" font-size="26" font-weight="900" fill="#8d74c9" text-anchor="middle">=</text>${hex(410, 'c')}
+        <text x="185" y="222" text-anchor="middle" font-weight="900" font-size="13" fill="#8089a3">две формулы Кекуле</text><text x="410" y="222" text-anchor="middle" font-weight="900" font-size="13" fill="#8089a3">на самом деле</text>
+        <text x="260" y="262" text-anchor="middle" font-weight="900" font-size="14" fill="#4f5d85">все 6 связей C–C по 0,140 нм</text></g>`;
+    }
+    this.stage.innerHTML = s + '</svg>';
+  }
+}
+/* orientation (ortho/meta/para) figure */
+function orientSVG() {
+  const cx = 150, cy = 120, R = 46, P = k => P2(k, cx, cy, R, -90), O = (k, d) => P2(k, cx, cy, d, -90);
+  let s = `<svg viewBox="0 0 300 250" width="300" height="250" style="max-width:100%;height:auto">`;
+  const pts = [...Array(6)].map((_, k) => P(k));
+  s += `<polygon points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="#6d7ea3" stroke-width="2.6"/><circle cx="${cx}" cy="${cy}" r="27" fill="none" stroke="#6d7ea3" stroke-width="2.6"/>`;
+  const [xx, xy] = O(0, 86); s += `<line x1="${pts[0][0]}" y1="${pts[0][1]}" x2="${xx}" y2="${xy + 12}" stroke="#6d7ea3" stroke-width="2.6"/><text x="${xx}" y="${xy}" dy=".35em" text-anchor="middle" class="mol-l">X</text>`;
+  const lab = [[1, 'орто', '2', '#e08a1e'], [5, 'орто', '6', '#e08a1e'], [2, 'мета', '3', '#5b7fc7'], [4, 'мета', '5', '#5b7fc7'], [3, 'пара', '4', '#c0507a']];
+  for (const [k, t, n, col] of lab) { const [x, y] = O(k, 82); s += `<circle cx="${pts[k][0]}" cy="${pts[k][1]}" r="7" fill="${col}"/><text x="${x}" y="${y - 7}" text-anchor="middle" font-weight="900" font-size="15" fill="${col}">${t}</text><text x="${x}" y="${y + 11}" text-anchor="middle" font-weight="800" font-size="12" fill="#8089a3">C${n}</text>`; }
+  return s + `<text x="${pts[0][0] + 9}" y="${pts[0][1] - 8}" font-weight="800" font-size="12" fill="#8089a3">C1</text></svg>`;
+}
+
+/* ================= REACTION DATABASE ================= */
+const R_ = (n, t, eq, c, x, s, m) => ({ n, t, eq, c, x, s, m });
+const CLS_RX = [
+  { id: 'alk', name: 'Алканы', f: 'CₙH₂ₙ₊₂', pic: { c: 3 },
+    intro: 'Только σ-связи C–C и C–H (sp³, 109°28′, 0,154 нм). Связи прочные и почти неполярные. Разрывать «лишнюю» π-связь нечего, поэтому алканы <b>не присоединяют</b>. Для них характерны <b>радикальное замещение</b> (на свету или при нагревании), горение и разложение при сильном нагревании. С бромной водой и KMnO₄ не реагируют.',
+    props: [
+      R_('Галогенирование (хлорирование)', 'замещение', 'CH₄ + Cl₂ →{hν} CH₃Cl + HCl', ['свет (hν) или нагревание'], 'Замещение идёт ступенчато: CH₃Cl → CH₂Cl₂ → CHCl₃ → CCl₄. У гомологов легче всего замещается H у третичного, затем у вторичного атома C: пропан + Br₂ → в основном 2-бромпропан.', 'ch4', 'радикальный (цепной)'),
+      R_('Нитрование (реакция Коновалова)', 'замещение', 'CH₄ + HNO₃ →{t°} CH₃NO₂ + H₂O', ['HNO₃ разбавленная (≈10 %)', '≈140 °C'], 'Группа –NO₂ замещает атом H. Концентрированная HNO₃ алканы окисляет.', 'nitro', 'радикальный'),
+      R_('Горение', 'окисление', 'CH₄ + 2O₂ → CO₂ + 2H₂O', ['поджигание'], 'Общее уравнение: CₙH₂ₙ₊₂ + (3n+1)/2 O₂ → nCO₂ + (n+1)H₂O — воды больше, чем CO₂. При недостатке кислорода образуются CO или сажа C. Смесь метана с воздухом взрывоопасна.', 'burn'),
+      R_('Каталитическое окисление', 'окисление', '2CH₄ + O₂ →{кат., t°, p} 2CH₃OH', ['катализатор', 't°, p'], 'Также: CH₄ + O₂ → HCHO + H₂O (формальдегид); 2C₄H₁₀ + 5O₂ → 4CH₃COOH + 2H₂O (уксусная кислота). KMnO₄ и бромная вода на алканы не действуют.'),
+      R_('Крекинг', 'разложение', 'C₄H₁₀ →{t°} C₂H₆ + C₂H₄', ['450–700 °C', 'или катализатор (каталитический крекинг)'], 'Длинная молекула рвётся на алкан и алкен покороче: C₁₆H₃₄ → C₈H₁₈ + C₈H₁₆. Так из мазута получают бензин.', 'crack', 'радикальный'),
+      R_('Пиролиз метана', 'разложение', '2CH₄ →{1500 °C} C₂H₂ + 3H₂', ['1500 °C, быстрое охлаждение'], 'При 1000 °C метан разлагается до простых веществ: CH₄ → C + 2H₂ (сажа). Пиролиз метана — промышленный способ получения ацетилена.'),
+      R_('Дегидрирование', 'отщепление', 'C₂H₆ →{Ni, t°} C₂H₄ + H₂', ['Ni, Pt или Cr₂O₃', 'нагревание'], 'Бутан → бутен или бутадиен-1,3: C₄H₁₀ → C₄H₆ + 2H₂. Гексан и гептан замыкаются в кольцо (дегидроциклизация): C₆H₁₄ → C₆H₆ + 4H₂.', 'dehydro'),
+      R_('Изомеризация', 'изомеризация', 'CH₃–CH₂–CH₂–CH₃ →{AlCl₃, t°} CH₃–CH(CH₃)–CH₃', ['AlCl₃', 'нагревание'], 'Неразветвлённая цепь превращается в разветвлённую; формула не меняется.', 'isom'),
+      R_('Конверсия метана водяным паром', 'окисление', 'CH₄ + H₂O →{Ni, t°} CO + 3H₂', ['Ni', '≈800 °C'], 'Получается синтез-газ (CO + H₂) — сырьё для производства метанола и водорода.'),
+    ],
+    prep: [
+      R_('Реакция Вюрца', 'получение/замещение', '2CH₃Cl + 2Na → C₂H₆ + 2NaCl', ['металлический Na', 'нагревание'], 'Цепь удваивается: из R–Hal получается R–R. Из смеси двух разных галогеналканов — смесь трёх алканов.', 'wurtz'),
+      R_('Декарбоксилирование солей', 'получение', 'CH₃COONa + NaOH →{t°} CH₄↑ + Na₂CO₃', ['сплавление с твёрдой щёлочью'], 'Лабораторный способ получения метана. Цепь укорачивается на 1 атом C: C₂H₅COONa → C₂H₆.'),
+      R_('Гидролиз карбида алюминия', 'получение', 'Al₄C₃ + 12H₂O → 3CH₄↑ + 4Al(OH)₃', ['вода'], 'Сравните: карбид кальция CaC₂ с водой даёт ацетилен.'),
+      R_('Гидрирование непредельных', 'получение/присоединение', 'C₂H₄ + H₂ →{Ni, t°} C₂H₆', ['Ni, Pt', 'нагревание'], 'Алкены присоединяют 1 моль H₂, алкины и диены — 2 моль.'),
+      R_('Синтез из простых веществ', 'получение', 'C + 2H₂ →{Ni, t°} CH₄', ['Ni', 'нагревание']),
+    ] },
+  { id: 'ene', name: 'Алкены', f: 'CₙH₂ₙ', pic: { c: 3, b: { 1: 2 } },
+    intro: 'Двойная связь C=C = σ + π (sp², 120°, 0,134 нм). π-связь слабее σ и «торчит» над и под плоскостью — её легко атаковать. Главные реакции — <b>присоединение</b> (обычно ионный механизм), <b>окисление</b> и <b>полимеризация</b>. Качественные реакции: обесцвечивание бромной воды и раствора KMnO₄.',
+    props: [
+      R_('Гидрирование', 'присоединение', 'CH₂=CH₂ + H₂ →{Ni, t°} CH₃–CH₃', ['Ni, Pt или Pd', 'нагревание'], 'Двойная связь становится одинарной: алкен → алкан. 1 моль алкена присоединяет 1 моль H₂.', 'eneH2'),
+      R_('Галогенирование', 'присоединение', 'CH₂=CH₂ + Br₂ → CH₂Br–CH₂Br', ['обычные условия', 'бромная вода или раствор Br₂ в CCl₄'], 'Качественная реакция: бурая бромная вода обесцвечивается. Атомы галогена встают к соседним атомам C (1,2-дибромэтан).', 'eneBr2', 'ионный'),
+      R_('Гидрогалогенирование', 'присоединение', 'CH₂=CH–CH₃ + HBr → CH₃–CHBr–CH₃', ['обычные условия'], '<b>Правило Марковникова:</b> H идёт к атому C, у которого водорода больше. Для этилена: C₂H₄ + HCl → C₂H₅Cl.', 'markov', 'ионный'),
+      R_('Гидратация', 'присоединение', 'CH₂=CH₂ + H₂O →{H₃PO₄, t°, p} CH₃–CH₂OH', ['кислота (H₃PO₄ или H₂SO₄)', 'нагревание, давление'], 'Промышленный способ получения этанола. Пропен по правилу Марковникова даёт пропанол-2.', 'eneH2O', 'ионный'),
+      R_('Мягкое окисление (реакция Вагнера)', 'окисление', '3CH₂=CH₂ + 2KMnO₄ + 4H₂O → 3HO–CH₂–CH₂–OH + 2MnO₂↓ + 2KOH', ['водный раствор KMnO₄', 'на холоду'], 'Качественная реакция: малиновая окраска исчезает, выпадает бурый MnO₂. По месту π-связи встают две группы OH — двухатомный спирт.', 'wagner'),
+      R_('Жёсткое окисление', 'окисление', 'CH₃–CH=CH–CH₃ + 4[O] →{KMnO₄, H₂SO₄, t°} 2CH₃COOH', ['KMnO₄ + H₂SO₄', 'нагревание'], 'Двойная связь рвётся полностью. Фрагмент =CH–R превращается в R–COOH, фрагмент =CR₂ — в кетон, концевой =CH₂ — в CO₂. По продуктам определяют, где была двойная связь.', 'hardox'),
+      R_('Горение', 'окисление', 'C₂H₄ + 3O₂ → 2CO₂ + 2H₂O', ['поджигание'], 'Общее: CₙH₂ₙ + 1,5n O₂ → nCO₂ + nH₂O — CO₂ и H₂O образуется поровну (по моль). Пламя светящееся.'),
+      R_('Полимеризация', 'полимеризация', 'nCH₂=CH₂ →{t°, p, кат.} (–CH₂–CH₂–)ₙ', ['нагревание', 'давление', 'катализатор'], 'Пропен → полипропилен (–CH₂–CH(CH₃)–)ₙ; винилхлорид → ПВХ; стирол → полистирол.', 'poly', 'радикальный'),
+    ],
+    prep: [
+      R_('Дегидратация спиртов', 'получение/отщепление', 'C₂H₅OH →{H₂SO₄ (конц.), t > 140 °C} CH₂=CH₂ + H₂O', ['H₂SO₄ (конц.)', 'выше 140 °C'], 'Лабораторный способ. При температуре ниже 140 °C получается простой эфир. Для спиртов посложнее — правило Зайцева.', 'dehyd'),
+      R_('Дегидрогалогенирование', 'получение/отщепление', 'CH₃–CHBr–CH₂–CH₃ + KOH →{спирт, t°} CH₃–CH=CH–CH₃ + KBr + H₂O', ['спиртовой раствор KOH', 'нагревание'], '<b>Правило Зайцева:</b> H отщепляется от того соседнего атома C, у которого водорода меньше. Водный раствор KOH дал бы спирт!', 'zaitsev'),
+      R_('Дегидрирование алканов', 'получение/отщепление', 'C₂H₆ →{Ni, t°} C₂H₄ + H₂', ['Ni, Pt, Cr₂O₃', 'нагревание'], 'Промышленный способ.'),
+      R_('Крекинг', 'получение/разложение', 'C₈H₁₈ →{t°} C₄H₁₀ + C₄H₈', ['450–700 °C']),
+      R_('Дегалогенирование', 'получение/отщепление', 'CH₂Br–CH₂Br + Zn →{t°} CH₂=CH₂ + ZnBr₂', ['цинк', 'нагревание'], 'Атомы галогена должны стоять у соседних атомов C.'),
+      R_('Неполное гидрирование алкинов', 'получение/присоединение', 'HC≡CH + H₂ →{Pd} CH₂=CH₂', ['Pd (с добавками)'], ''),
+    ] },
+  { id: 'diene', name: 'Алкадиены', f: 'CₙH₂ₙ₋₂', pic: { c: 4, b: { 1: 2, 3: 2 } },
+    intro: 'Две двойные связи. Самые важные — <b>сопряжённые</b> (C=C–C=C, как в бутадиене-1,3 и изопрене): π-электроны общие для всех четырёх атомов C. Отсюда особенность — <b>1,2- и 1,4-присоединение</b>. Все реакции алкенов идут дважды (присоединяют 2 моль). Полимеризация даёт <b>каучуки</b>.',
+    props: [
+      R_('1,4-присоединение', 'присоединение', 'CH₂=CH–CH=CH₂ + Br₂ → CH₂Br–CH=CH–CH₂Br', ['нагревание (≈40 °C) — преимущественно 1,4'], 'Атомы присоединяются к концам сопряжённой системы, а двойная связь переходит в середину. Так же идут присоединение H₂, HBr.', 'd14', 'ионный'),
+      R_('1,2-присоединение', 'присоединение', 'CH₂=CH–CH=CH₂ + Br₂ → CH₂Br–CHBr–CH=CH₂', ['низкая температура (≈ −80 °C)'], 'Реагирует одна двойная связь, вторая остаётся.', 'd12', 'ионный'),
+      R_('Полное присоединение', 'присоединение', 'CH₂=CH–CH=CH₂ + 2Br₂ → CH₂Br–CHBr–CHBr–CH₂Br', ['избыток брома'], 'Гидрирование: C₄H₆ + 2H₂ →(Ni, t°) C₄H₁₀. Диены, как и алкины, присоединяют 2 моль реагента.'),
+      R_('Полимеризация', 'полимеризация', 'nCH₂=CH–CH=CH₂ →{кат.} (–CH₂–CH=CH–CH₂–)ₙ', ['катализатор (Na, металлоорганические)'], 'Изопрен → натуральный (изопреновый) каучук (–CH₂–C(CH₃)=CH–CH₂–)ₙ; хлоропрен → хлоропреновый каучук. В звене остаётся одна двойная связь.', 'dpoly'),
+      R_('Вулканизация каучука', 'полимеризация', 'каучук + S →{t°} резина', ['сера', 'нагревание'], 'Атомы серы образуют мостики –S–S– между цепями по месту двойных связей. Резина прочная и упругая. При большом количестве серы (≈30 %) получается твёрдый эбонит.'),
+      R_('Окисление и горение', 'окисление', '2C₄H₆ + 11O₂ → 8CO₂ + 6H₂O', ['поджигание'], 'Диены обесцвечивают раствор KMnO₄ и бромную воду.'),
+    ],
+    prep: [
+      R_('Метод Лебедева', 'получение/отщепление', '2C₂H₅OH →{Al₂O₃, ZnO, 425 °C} CH₂=CH–CH=CH₂ + 2H₂O + H₂', ['Al₂O₃ + ZnO', '425 °C'], 'Первый промышленный синтез каучука (1932 г.).'),
+      R_('Дегидрирование бутана', 'получение/отщепление', 'C₄H₁₀ →{Cr₂O₃, t°} CH₂=CH–CH=CH₂ + 2H₂', ['Cr₂O₃', 'нагревание']),
+      R_('Изопрен из изопентана', 'получение/отщепление', 'CH₃–CH(CH₃)–CH₂–CH₃ →{кат., t°} CH₂=C(CH₃)–CH=CH₂ + 2H₂', ['катализатор', 'нагревание']),
+    ] },
+  { id: 'yne', name: 'Алкины', f: 'CₙH₂ₙ₋₂', pic: { c: 3, b: { 1: 3 } },
+    intro: 'Тройная связь C≡C = σ + 2π (sp, 180°, 0,120 нм). Две π-связи → присоединение идёт <b>в две стадии</b> (алкин → алкен → алкан), всего 2 моль реагента. sp-атом C сильно притягивает электроны, поэтому атом H при тройной связи подвижен — <b>слабые кислотные свойства</b> (ацетилениды).',
+    props: [
+      R_('Гидрирование', 'присоединение', 'HC≡CH + H₂ →{Pd} CH₂=CH₂', ['Pd — остановка на алкене', 'Ni, Pt — сразу до алкана'], 'Ступенчато: C₂H₂ + H₂ → C₂H₄;  C₂H₄ + H₂ → C₂H₆. Всего 2 моль H₂ на 1 моль ацетилена.', 'yneH2'),
+      R_('Галогенирование', 'присоединение', 'HC≡CH + 2Br₂ → CHBr₂–CHBr₂', ['бромная вода'], 'Две стадии: сначала 1,2-дибромэтен, потом 1,1,2,2-тетрабромэтан. Качественная реакция на кратную связь.', 'yneBr', 'ионный'),
+      R_('Гидрогалогенирование', 'присоединение', 'HC≡CH + HCl →{HgCl₂, t°} CH₂=CHCl', ['HgCl₂', 'нагревание'], 'Винилхлорид → поливинилхлорид (ПВХ). Вторая молекула HCl присоединяется по Марковникову: CH₂=CHCl + HCl → CH₃–CHCl₂.', 'yneHCl', 'ионный'),
+      R_('Гидратация (реакция Кучерова)', 'присоединение', 'HC≡CH + H₂O →{Hg²⁺, H⁺} CH₃–CHO', ['соли ртути Hg²⁺', 'кислая среда'], 'Через неустойчивый виниловый спирт. Из ацетилена — уксусный альдегид, из гомологов — кетоны: пропин → ацетон.', 'kucherov'),
+      R_('Тримеризация (реакция Зелинского)', 'полимеризация', '3HC≡CH →{C акт., 600 °C} C₆H₆', ['активированный уголь', '600 °C'], 'Из пропина таким же путём получается 1,3,5-триметилбензол.', 'trimer'),
+      R_('Димеризация', 'полимеризация', '2HC≡CH →{CuCl, NH₄Cl} CH₂=CH–C≡CH', ['CuCl, NH₄Cl'], 'Винилацетилен — сырьё для хлоропрена и хлоропренового каучука.'),
+      R_('Образование ацетиленидов', 'замещение', 'HC≡CH + 2[Ag(NH₃)₂]OH → AgC≡CAg↓ + 4NH₃ + 2H₂O', ['аммиачный раствор Ag₂O'], 'Качественная реакция на <b>концевую</b> тройную связь ≡C–H. С натрием: 2HC≡CH + 2Na → 2HC≡CNa + H₂↑.', 'acetylide'),
+      R_('Окисление KMnO₄', 'окисление', 'C₂H₂ + 2KMnO₄ + 3H₂SO₄ → 2CO₂ + 2MnSO₄ + K₂SO₄ + 4H₂O', ['KMnO₄ (подкисленный)'], 'Алкины обесцвечивают раствор KMnO₄ — тройная связь рвётся. Гомологи окисляются до карбоновых кислот.'),
+      R_('Горение', 'окисление', '2C₂H₂ + 5O₂ → 4CO₂ + 2H₂O', ['поджигание'], 'В кислороде пламя ≈3000 °C — сварка и резка металлов. На воздухе ацетилен горит коптящим пламенем (ω(C) = 92,3 %).'),
+    ],
+    prep: [
+      R_('Из карбида кальция', 'получение', 'CaC₂ + 2H₂O → HC≡CH↑ + Ca(OH)₂', ['вода'], 'Лабораторный способ. Сам карбид получают так: CaO + 3C →(t°) CaC₂ + CO.'),
+      R_('Пиролиз метана', 'получение/разложение', '2CH₄ →{1500 °C} HC≡CH + 3H₂', ['1500 °C'], 'Промышленный способ.'),
+      R_('Дегидрогалогенирование дигалогеналканов', 'получение/отщепление', 'CH₂Br–CH₂Br + 2KOH →{спирт, t°} HC≡CH + 2KBr + 2H₂O', ['спиртовой раствор KOH (избыток)', 'нагревание'], 'Отщепляются 2 молекулы HBr.'),
+    ] },
+  { id: 'arene', name: 'Арены', f: 'CₙH₂ₙ₋₆', pic: { r: 6, ar: true },
+    intro: 'Бензольное кольцо: шесть атомов C в sp², плоский шестиугольник, единая π-система из 6 электронов (см. анимацию ниже). Она очень устойчива, поэтому бензол предпочитает <b>замещение</b> (кольцо сохраняется). Присоединение возможно только в жёстких условиях. Бензол <b>не</b> обесцвечивает бромную воду и KMnO₄. В гомологах (толуол) кольцо и боковая цепь <b>влияют друг на друга</b>.',
+    props: [
+      R_('Галогенирование', 'замещение', 'C₆H₆ + Br₂ →{FeBr₃} C₆H₅Br + HBr', ['катализатор FeBr₃ (или Fe)', 'без света'], 'С хлором так же (FeCl₃): C₆H₅Cl. Бромная вода с бензолом не реагирует — нужен чистый бром и катализатор.', 'arBr', 'ионный'),
+      R_('Нитрование', 'замещение', 'C₆H₆ + HNO₃ →{H₂SO₄ (конц.)} C₆H₅NO₂ + H₂O', ['нитрующая смесь HNO₃ + H₂SO₄ (конц.)', '50–60 °C'], 'Нитробензол — сырьё для анилина (реакция Зинина: C₆H₅NO₂ + 3H₂ → C₆H₅NH₂ + 2H₂O).', 'arNO2', 'ионный'),
+      R_('Алкилирование', 'замещение', 'C₆H₆ + CH₃Cl →{AlCl₃} C₆H₅–CH₃ + HCl', ['AlCl₃'], 'С алкенами в кислой среде: C₆H₆ + CH₂=CH₂ →(H⁺) C₆H₅–C₂H₅ (этилбензол); с пропеном — кумол (изопропилбензол).', 'arAlk', 'ионный'),
+      R_('Гидрирование', 'присоединение', 'C₆H₆ + 3H₂ →{Ni, t°, p} C₆H₁₂', ['Ni или Pt', 'нагревание, давление'], 'Присоединяется сразу 3 моль H₂ — промежуточные продукты не выделяются.', 'arH2'),
+      R_('Хлорирование на свету', 'присоединение', 'C₆H₆ + 3Cl₂ →{hν} C₆H₆Cl₆', ['яркий свет (УФ)'], '<b>Сравните:</b> Cl₂ + FeCl₃ → замещение (C₆H₅Cl); Cl₂ на свету → присоединение (гексахлоран).', 'arCl6', 'радикальный'),
+      R_('Горение', 'окисление', '2C₆H₆ + 15O₂ → 12CO₂ + 6H₂O', ['поджигание'], 'Коптящее пламя (ω(C) = 92,3 %, как у ацетилена). KMnO₄ бензол не окисляет.'),
+    ],
+    homo: [
+      R_('Толуол + Cl₂ на свету', 'замещение', 'C₆H₅–CH₃ + Cl₂ →{hν} C₆H₅–CH₂Cl + HCl', ['свет (hν)', 'или нагревание'], 'На свету реагирует <b>боковая цепь</b> — радикальное замещение, как у алканов. Получается бензилхлорид.', 'tolLight', 'радикальный'),
+      R_('Толуол + Cl₂ с FeCl₃', 'замещение', 'C₆H₅–CH₃ + Cl₂ →{FeCl₃} Cl–C₆H₄–CH₃ + HCl', ['FeCl₃', 'без света'], 'С катализатором реагирует <b>кольцо</b>: CH₃ направляет хлор в орто- и пара-положения → 2-хлортолуол и 4-хлортолуол.', 'tolFe', 'ионный'),
+      R_('Нитрование толуола', 'замещение', 'C₆H₅–CH₃ + 3HNO₃ →{H₂SO₄ (конц.)} C₆H₂(NO₂)₃CH₃ + 3H₂O', ['нитрующая смесь', 'нагревание'], 'Толуол нитруется легче бензола. Продукт — 2,4,6-тринитротолуол (тротил, тол), взрывчатое вещество.', 'tnt', 'ионный'),
+      R_('Окисление толуола', 'окисление', '5C₆H₅CH₃ + 6KMnO₄ + 9H₂SO₄ → 5C₆H₅COOH + 6MnSO₄ + 3K₂SO₄ + 14H₂O', ['KMnO₄', 'нагревание'], 'Толуол обесцвечивает KMnO₄ (бензол — нет): кольцо делает метильную группу уязвимой. Любая боковая цепь окисляется до одной группы –COOH → бензойная кислота.', 'tolOx'),
+      R_('Гидрирование толуола', 'присоединение', 'C₆H₅–CH₃ + 3H₂ →{Ni, t°, p} C₆H₁₁–CH₃', ['Ni', 'нагревание, давление'], 'Получается метилциклогексан.'),
+      R_('Стирол — алкен в боковой цепи', 'присоединение', 'C₆H₅–CH=CH₂ + Br₂ → C₆H₅–CHBr–CH₂Br', ['бромная вода'], 'Стирол (винилбензол) по боковой цепи ведёт себя как алкен: обесцвечивает бромную воду и KMnO₄, полимеризуется в полистирол (–CH₂–CH(C₆H₅)–)ₙ.'),
+    ],
+    prep: [
+      R_('Тримеризация ацетилена', 'получение/полимеризация', '3HC≡CH →{C акт., 600 °C} C₆H₆', ['активированный уголь', '600 °C'], 'Реакция Зелинского.', 'trimer'),
+      R_('Дегидрирование циклогексана', 'получение/отщепление', 'C₆H₁₂ →{Pt, t°} C₆H₆ + 3H₂', ['Pt или Pd', 'нагревание']),
+      R_('Дегидроциклизация алканов', 'получение/отщепление', 'C₆H₁₄ →{Pt, t°} C₆H₆ + 4H₂', ['Pt', 'нагревание'], 'Из гептана получается толуол: C₇H₁₆ → C₆H₅CH₃ + 4H₂.'),
+      R_('Декарбоксилирование бензоата', 'получение', 'C₆H₅COONa + NaOH →{t°} C₆H₆ + Na₂CO₃', ['сплавление']),
+      R_('Алкилирование бензола', 'получение/замещение', 'C₆H₆ + C₂H₅Cl →{AlCl₃} C₆H₅–C₂H₅ + HCl', ['AlCl₃'], 'Способ получения гомологов бензола.'),
+    ] },
+];
+const TYPES = [['все', 'Все'], ['замещение', 'Замещение'], ['присоединение', 'Присоединение'], ['отщепление', 'Отщепление'], ['окисление', 'Окисление'], ['полимеризация', 'Полимеризация'], ['разложение', 'Разложение'], ['изомеризация', 'Изомеризация'], ['получение', 'Получение']];
+
+/* ================= PAGE ================= */
+const TCOL = { 'замещение': '#5b7fc7', 'присоединение': '#3f9a65', 'отщепление': '#c08a2a', 'окисление': '#c0507a', 'полимеризация': '#8d74c9', 'разложение': '#a0683a', 'изомеризация': '#4f8f9a', 'получение': '#6d7ea3' };
+const SUM_COLS = ['Алканы', 'Алкены', 'Диены', 'Алкины', 'Бензол', 'Толуол'];
+const SUM = [
+  ['Бромная вода', ['– нет', '+ обесцвечивает', '+ обесцвечивает', '+ обесцвечивает', '– нет', '– нет']],
+  ['KMnO₄ (раствор)', ['– нет', '+ обесцвечивает → диол', '+ обесцвечивает', '+ обесцвечивает', '– нет', '+ при t° → бензойная кислота']],
+  ['H₂ (Ni, t°)', ['– нет', '+ 1 моль', '+ 2 моль', '+ 2 моль (Pd — 1 моль)', '+ 3 моль, жёсткие условия', '+ 3 моль']],
+  ['HCl, HBr', ['– нет', '+ по Марковникову', '+ 1,2- и 1,4-', '+ в 2 стадии (HgCl₂)', '– нет', '– нет']],
+  ['H₂O', ['– нет', '+ H⁺, t°, p → спирт', '+', '+ Hg²⁺ → альдегид / кетон', '– нет', '– нет']],
+  ['Cl₂ на свету (hν)', ['+ замещение', '+ присоединение', '+ присоединение', '+ присоединение', '+ присоединение → C₆H₆Cl₆', '+ замещение в CH₃']],
+  ['Cl₂ / Br₂ + FeCl₃', ['—', '—', '—', '—', '+ замещение в кольце', '+ замещение: орто, пара']],
+  ['HNO₃', ['+ разб., t° (Коновалов)', '—', '—', '—', '+ с H₂SO₄ конц. → C₆H₅NO₂', '+ → тротил (ТНТ)']],
+  ['[Ag(NH₃)₂]OH', ['– нет', '– нет', '– нет', '+ только при ≡C–H', '– нет', '– нет']],
+  ['Полимеризация', ['– нет', '+ полиэтилен и др.', '+ каучуки', '+ ди- и тримеризация', '– нет', '– нет (стирол — да)']],
+  ['Горение', ['+ пламя бледное', '+ светящееся', '+ коптящее', '+ коптящее', '+ сильно коптящее', '+ коптящее']],
+];
+const card = (r, cls, i, grp) => {
+  const id = `${cls}-${grp}-${i}`;
+  return `<div class="rc" data-type="${r.t.replace('/', ' ')}" id="${id}" data-q="${(r.n + ' ' + r.eq + ' ' + r.c.join(' ') + ' ' + (r.x || '') + ' ' + r.t.replace('/', ' ') + ' ' + (r.m || '')).toLowerCase().replace(/<[^>]+>/g, '')}">
+    <div class="rc-h"><span class="rc-n">${r.n}</span>${r.t.split('/').map(t => `<span class="tag" style="--c:${TCOL[t]}">${t}</span>`).join('')}${r.m ? `<span class="tag mech">механизм: ${r.m}</span>` : ''}</div>
+    <div class="eq">${eqHTML(r.eq)}</div>
+    <div class="conds">${r.c.map(c => `<span class="cond">${c}</span>`).join('')}</div>
+    ${r.x ? `<p class="rc-x">${r.x}</p>` : ''}
+    ${r.s ? `<button class="btn anim-b" data-s="${r.s}">🎬 Показать разрыв связей</button><div class="anim-h"></div>` : ''}
+  </div>`;
+};
+function buildPage() {
+  const root = $('#content'); let html = '';
+  for (const C of CLS_RX) {
+    html += `<section id="${C.id}" class="cls"><h2>${C.name} <small>${C.f}</small></h2>
+      <div class="cls-intro"><div class="cls-pic">${C.id === 'arene' ? molSVG({ r: 6, ar: true }, .85) + molSVG({ r: 6, ar: true, s: [[1, 'Me']] }, .85) : molSVG(C.pic, .8)}</div><div class="rule">${C.intro}</div></div>`;
+    if (C.id === 'arene') html += `<div class="cls-intro"><div id="pi"></div>
+      <h3>Почему толуол активнее бензола и куда идёт заместитель</h3>
+      <div class="grid2"><div class="box" style="text-align:center">${orientSVG()}</div><div class="box">
+        <p><b>Ориентанты I рода</b> (–CH₃ и другие алкилы, –OH, –NH₂, –Cl, –Br) отдают электроны кольцу, облегчают замещение и направляют его в <b style="color:#e08a1e">орто</b>- и <b style="color:#c0507a">пара</b>-положения.</p>
+        <p><b>Ориентанты II рода</b> (–NO₂, –COOH, –CHO) оттягивают электроны, затрудняют замещение и направляют его в <b style="color:#5b7fc7">мета</b>-положение: нитробензол + HNO₃ → 1,3-динитробензол.</p>
+        <p class="note">Обратное влияние: кольцо делает CH₃ уязвимой для окисления — толуол обесцвечивает KMnO₄, а бензол нет.</p></div></div></div>`;
+    html += `<h3 class="grp">Химические свойства</h3><div class="cards">${C.props.map((r, i) => card(r, C.id, i, 'p')).join('')}</div>`;
+    if (C.homo) html += `<h3 class="grp">Гомологи бензола: толуол</h3><div class="cards">${C.homo.map((r, i) => card(r, C.id, i, 'h')).join('')}</div>`;
+    html += `<h3 class="grp">Получение</h3><div class="cards">${C.prep.map((r, i) => card(r, C.id, i, 'g')).join('')}</div><a class="top" href="#top">↑ наверх</a></section>`;
+  }
+  html += `<section id="sum"><h2>Сводная таблица <small>реагент × класс</small></h2>
+    <p class="note"><b style="color:#3f9a65">+</b> реагирует · <b style="color:#c0507a">–</b> не реагирует · — для ЕНТ не встречается</p>
+    <div class="tw"><table class="tb sum"><tr><th>Реагент</th>${SUM_COLS.map(c => `<th>${c}</th>`).join('')}</tr>
+    ${SUM.map(([r, cells]) => `<tr><td><b>${r}</b></td>${cells.map(c => `<td class="${c[0] === '+' ? 'y' : c[0] === '–' ? 'n' : 'z'}">${c[0] === '+' || c[0] === '–' ? `<i>${c[0]}</i>${c.slice(1)}` : c}</td>`).join('')}</tr>`).join('')}</table></div>
+    <div class="rule gold"><b>Как отличить за 3 шага:</b> 1) бромная вода не обесцвечивается → алкан или бензол; 2) обесцвечивается → кратная связь; осадок с [Ag(NH₃)₂]OH → концевой алкин; 3) KMnO₄ при нагревании обесцвечивается, а бромная вода — нет → толуол.</div>
+    <a class="top" href="#top">↑ наверх</a></section>`;
+  root.innerHTML = html;
+  $$('[data-mol]').forEach(e => e.innerHTML = molSVG(JSON.parse(e.dataset.mol), +(e.dataset.sc || 1)));
+  new PiScene($('#pi'));
+  root.addEventListener('click', e => {
+    const b = e.target.closest('.anim-b'); if (!b) return;
+    const h = b.nextElementSibling;
+    if (h.firstChild) { h.innerHTML = ''; b.textContent = '🎬 Показать разрыв связей'; return; }
+    const d = document.createElement('div'); h.appendChild(d);
+    const sc = new Scene(d, { ...SC[b.dataset.s], title: null, eq: null }); b.textContent = '✕ Скрыть анимацию';
+    sc.playAll();
+  });
+}
+function filters() {
+  $('#flt').innerHTML = TYPES.map(([k, n]) => `<button class="chip${k === 'все' ? ' on' : ''}" data-t="${k}" ${TCOL[k] ? `style="--c:${TCOL[k]}"` : ''}>${n}</button>`).join('');
+  let T = 'все';
+  const apply = () => {
+    const q = $('#q').value.trim().toLowerCase().replace(/ё/g, 'е'), active = T !== 'все' || q;
+    let n = 0;
+    $$('.rc').forEach(c => { const ok = (T === 'все' || c.dataset.type.split(' ').includes(T)) && (!q || c.dataset.q.replace(/ё/g, 'е').includes(q)); c.hidden = !ok; if (ok) n++; });
+    $$('.cards').forEach(g => { const v = [...g.children].some(c => !c.hidden); g.hidden = !v; g.previousElementSibling.hidden = !v; });
+    $$('section.cls').forEach(s => s.hidden = active && !s.querySelector('.rc:not([hidden])'));
+    $$('.cls-intro').forEach(e => e.hidden = !!active);
+    $('#sum').hidden = !!active;
+    $('#cnt').textContent = active ? (n ? `Найдено реакций: ${n}` : 'Ничего не найдено — попробуйте другое слово') : '';
+  };
+  $('#flt').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; T = b.dataset.t; $$('#flt .chip').forEach(x => x.classList.toggle('on', x === b)); apply(); };
+  $('#q').oninput = apply;
+  $('#qx').onclick = () => { $('#q').value = ''; apply(); };
+}
+function spy() {
+  const links = $$('#toc a'), secs = links.map(a => $(a.getAttribute('href')));
+  const f = () => { let k = 0; secs.forEach((s, i) => { if (s && !s.hidden && s.getBoundingClientRect().top < 120) k = i; }); links.forEach((a, i) => a.classList.toggle('on', i === k)); };
+  addEventListener('scroll', f, { passive: true }); f();
+}
+buildPage(); filters(); spy();
+window.Rx = { SC, CLS_RX, PiScene, Scene };
+
+/* ============================================================
+   DRAWING BOARD (graphics tablet / mouse / finger)
+   — on top of the page (scrolls with content) or on a blank sheet
+   ============================================================ */
+(function () {
+  const css = `
+  #bdBtn{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9001;width:54px;height:54px;border:none;border-radius:50% 46% 52% 48%;
+    background:linear-gradient(150deg,#f9d9e5,#dbe6fb);box-shadow:0 4px 16px #8a7aa055,inset 0 0 0 2px #fff;font-size:24px;cursor:pointer}
+  #bdBtn.on{background:linear-gradient(150deg,#5d6d95,#8d74c9);color:#fff}
+  #bdCv{position:fixed;inset:0;z-index:8999;touch-action:none;display:none;cursor:crosshair}
+  #bdSheet{position:fixed;inset:0;z-index:8998;display:none;background-color:#fffdf8;
+    background-image:linear-gradient(#e9e2d3 1px,transparent 1px),linear-gradient(90deg,#e9e2d3 1px,transparent 1px);background-size:28px 28px}
+  #bdBar{position:fixed;left:50%;transform:translateX(-50%);width:max-content;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9000;display:none;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center;
+    max-width:calc(100vw - 90px);padding:6px 8px;border-radius:18px;background:#fffdf8f2;box-shadow:0 6px 24px #6a5a8a44,inset 0 0 0 1.5px #e7dcc6;font-family:inherit}
+  #bdBar button{border:none;background:none;min-width:34px;height:34px;border-radius:10px;font-size:16px;font-weight:900;color:#4a5675;cursor:pointer;padding:0 6px}
+  #bdBar button.on{background:#e3e9f8;box-shadow:inset 0 0 0 2px #a8bce3}
+  #bdBar .sw{width:24px;min-width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 2px #fff,0 0 0 1.5px #d9cfbb}
+  #bdBar .sw.on{box-shadow:inset 0 0 0 2px #fff,0 0 0 3px #5d6d95}
+  #bdBar .sep{width:1px;height:24px;background:#e7dcc6;margin:0 2px}
+  #bdBar .wd i{display:inline-block;border-radius:50%;background:#4a5675}
+  #bdBar .pg{font-size:12.5px;font-weight:900;color:#8089a3;min-width:34px;text-align:center}
+  body.bd-sheet{overflow:hidden}`;
+  const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+  const el = (tag, attrs = {}, html = '') => { const e = document.createElement(tag); Object.assign(e, attrs); if (html) e.innerHTML = html; document.body.appendChild(e); return e; };
+  const sheetEl = el('div', { id: 'bdSheet' }), cv = el('canvas', { id: 'bdCv' }), bar = el('div', { id: 'bdBar' }), btn = el('button', { id: 'bdBtn', title: 'Рисовать (графический планшет, мышь, палец)' }, '✏️');
+  const COLORS = ['#2f3a5c', '#d0453a', '#2f6fd0', '#2f9e5f', '#e08a1e', '#8d4fc9'], WIDTHS = [2, 4, 8];
+  const S = { open: false, mode: 'page', tool: 'pen', color: COLORS[0], w: 4, page: [], sheets: [[]], si: 0, hist: [], finger: false };
+  bar.innerHTML = `
+    <button data-t="pen" title="Перо (P)">✏️</button><button data-t="hl" title="Маркер (H)">🖍</button><button data-t="erase" title="Ластик (E)">🧽</button><button data-t="pointer" title="Нажимать на кнопки страницы, рисунок остаётся">👆</button>
+    <span class="sep"></span>${COLORS.map(c => `<button class="sw" data-c="${c}" style="background:${c}" title="цвет"></button>`).join('')}
+    <span class="sep"></span>${WIDTHS.map(w => `<button class="wd" data-w="${w}" title="толщина"><i style="width:${w + 3}px;height:${w + 3}px"></i></button>`).join('')}
+    <span class="sep"></span><button data-a="undo" title="Отменить (Ctrl+Z)">↶</button><button data-a="clear" title="Стереть всё на этом листе">🗑</button>
+    <span class="sep"></span><button data-a="mode" title="Чистый лист / поверх страницы">⬜</button>
+    <span class="sheetnav" style="display:none"><button data-a="prev">◀</button><span class="pg"></span><button data-a="next">▶</button><button data-a="new" title="Новый лист">＋</button></span>
+    <button data-a="finger" title="Рисовать пальцем (для планшета/телефона)">☝️</button><button data-a="close" title="Закрыть">✕</button>`;
+  const ctx = cv.getContext('2d');
+  let dpr = 1;
+  const strokes = () => S.mode === 'page' ? S.page : S.sheets[S.si];
+  const off = () => S.mode === 'page' ? [window.scrollX, window.scrollY] : [0, 0];
+  function resize() { dpr = window.devicePixelRatio || 1; cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px'; draw(); }
+  function drawStroke(s) {
+    const p = s.pts; if (!p.length) return;
+    ctx.strokeStyle = s.color; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if (s.tool === 'hl') {
+      ctx.globalAlpha = .32; ctx.lineWidth = s.w * 4; ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]);
+      for (let i = 1; i < p.length - 1; i++) ctx.quadraticCurveTo(p[i][0], p[i][1], (p[i][0] + p[i + 1][0]) / 2, (p[i][1] + p[i + 1][1]) / 2);
+      if (p.length > 1) ctx.lineTo(p[p.length - 1][0], p[p.length - 1][1]); else ctx.lineTo(p[0][0] + .1, p[0][1]);
+      ctx.stroke(); ctx.globalAlpha = 1; return;
+    }
+    if (p.length === 1) { ctx.fillStyle = s.color; ctx.beginPath(); ctx.arc(p[0][0], p[0][1], s.w * (0.35 + p[0][2] * .9) / 2, 0, 7); ctx.fill(); return; }
+    for (let i = 1; i < p.length; i++) {
+      const a = p[i - 1], b = p[i], m0 = i > 1 ? [(p[i - 2][0] + a[0]) / 2, (p[i - 2][1] + a[1]) / 2] : a, m1 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      ctx.lineWidth = s.w * (0.35 + ((a[2] + b[2]) / 2) * .9);
+      ctx.beginPath(); ctx.moveTo(m0[0], m0[1]); ctx.quadraticCurveTo(a[0], a[1], m1[0], m1[1]); if (i === p.length - 1) ctx.lineTo(b[0], b[1]); ctx.stroke();
+    }
+  }
+  function draw() {
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+    if (!S.open) return;
+    const [ox, oy] = off(); ctx.setTransform(dpr, 0, 0, dpr, -ox * dpr, -oy * dpr);
+    strokes().forEach(drawStroke);
+  }
+  let raf = 0; const redraw = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); }); };
+  addEventListener('resize', resize); addEventListener('scroll', () => { if (S.open && S.mode === 'page') redraw(); }, { passive: true });
+  /* ---- input ---- */
+  let cur = null, pid = null;
+  const pt = e => { const [ox, oy] = off(); return [e.clientX + ox, e.clientY + oy, e.pointerType === 'pen' ? (e.pressure || .5) : .5]; };
+  function eraseAt(x, y) {
+    const list = strokes(), r = 12, gone = [];
+    for (let i = list.length - 1; i >= 0; i--) if (list[i].pts.some(q => (q[0] - x) ** 2 + (q[1] - y) ** 2 < (r + list[i].w) ** 2)) gone.push(...list.splice(i, 1));
+    if (gone.length) { S.hist.push({ t: 'erase', list, items: gone }); redraw(); }
+  }
+  cv.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'touch' && !S.finger) return;
+    if (e.button > 0 && e.pointerType === 'mouse') return;
+    e.preventDefault(); cv.setPointerCapture(e.pointerId); pid = e.pointerId;
+    const p = pt(e);
+    if (S.tool === 'erase' || e.button === 5 || (e.buttons & 32)) { cur = { erase: true }; eraseAt(p[0], p[1]); return; }
+    cur = { tool: S.tool, color: S.color, w: S.w, pts: [p] }; strokes().push(cur); redraw();
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!cur || e.pointerId !== pid) return;
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    for (const ev of evs.length ? evs : [e]) { const p = pt(ev); if (cur.erase) eraseAt(p[0], p[1]); else { const l = cur.pts[cur.pts.length - 1]; if ((l[0] - p[0]) ** 2 + (l[1] - p[1]) ** 2 > 1.5) cur.pts.push(p); } }
+    redraw();
+  });
+  const end = e => { if (!cur || e.pointerId !== pid) return; if (!cur.erase) S.hist.push({ t: 'add', list: strokes(), item: cur }); cur = null; pid = null; redraw(); };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  /* ---- toolbar ---- */
+  function sync() {
+    bar.querySelectorAll('[data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === S.tool));
+    bar.querySelectorAll('[data-c]').forEach(b => b.classList.toggle('on', b.dataset.c === S.color));
+    bar.querySelectorAll('[data-w]').forEach(b => b.classList.toggle('on', +b.dataset.w === S.w));
+    bar.querySelector('[data-a="mode"]').textContent = S.mode === 'page' ? '⬜' : '📄';
+    bar.querySelector('[data-a="mode"]').title = S.mode === 'page' ? 'Открыть чистый лист' : 'Вернуться к странице';
+    bar.querySelector('[data-a="finger"]').classList.toggle('on', S.finger);
+    bar.querySelector('.sheetnav').style.display = S.mode === 'sheet' ? 'inline-flex' : 'none';
+    bar.querySelector('.pg').textContent = `${S.si + 1}/${S.sheets.length}`;
+    cv.style.display = S.open ? 'block' : 'none';
+    cv.style.pointerEvents = S.tool === 'pointer' && S.mode === 'page' ? 'none' : 'auto';
+    cv.style.cursor = S.tool === 'erase' ? 'cell' : 'crosshair';
+    bar.style.display = S.open ? 'flex' : 'none';
+    sheetEl.style.display = S.open && S.mode === 'sheet' ? 'block' : 'none';
+    document.body.classList.toggle('bd-sheet', S.open && S.mode === 'sheet');
+    btn.classList.toggle('on', S.open); btn.textContent = S.open ? '✕' : '✏️';
+    btn.style.display = S.open ? 'none' : '';
+    draw();
+  }
+  function undo() { const h = S.hist.pop(); if (!h) return; if (h.t === 'add') { const i = h.list.indexOf(h.item); if (i >= 0) h.list.splice(i, 1); } else if (h.t === 'erase') h.list.push(...h.items); else if (h.t === 'clear') h.list.push(...h.items); redraw(); }
+  bar.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.t) { S.tool = b.dataset.t; if (S.tool === 'pointer' && S.mode === 'sheet') S.tool = 'pen'; }
+    if (b.dataset.c) { S.color = b.dataset.c; if (S.tool === 'erase' || S.tool === 'pointer') S.tool = 'pen'; }
+    if (b.dataset.w) S.w = +b.dataset.w;
+    const a = b.dataset.a;
+    if (a === 'undo') undo();
+    if (a === 'clear') { const l = strokes(); if (l.length) { S.hist.push({ t: 'clear', list: l, items: l.splice(0) }); } }
+    if (a === 'mode') { S.mode = S.mode === 'page' ? 'sheet' : 'page'; if (S.tool === 'pointer') S.tool = 'pen'; }
+    if (a === 'prev') S.si = Math.max(0, S.si - 1);
+    if (a === 'next') S.si = Math.min(S.sheets.length - 1, S.si + 1);
+    if (a === 'new') { S.sheets.push([]); S.si = S.sheets.length - 1; }
+    if (a === 'finger') S.finger = !S.finger;
+    if (a === 'close') S.open = false;
+    sync();
+  });
+  btn.onclick = () => { S.open = true; if (S.tool === 'pointer') S.tool = 'pen'; resize(); sync(); };
+  addEventListener('keydown', e => {
+    if (!S.open || /input|textarea|select/i.test(document.activeElement.tagName)) return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
+    else if (e.key === 'Escape') { S.open = false; sync(); }
+    else if (!e.ctrlKey && !e.metaKey) { const k = { p: 'pen', з: 'pen', h: 'hl', р: 'hl', e: 'erase', у: 'erase' }[e.key.toLowerCase()]; if (k) { S.tool = k; sync(); } }
+  });
+  resize(); sync();
+  window.Board = { S, open: () => btn.onclick(), sync };
+})();
+
+})();
+</script>
+</body>
+</html>
