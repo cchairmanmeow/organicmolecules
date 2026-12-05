@@ -2266,5 +2266,143 @@ window.MolLab = {
 })();
 
 </script>
+<script>
+/* ============================================================
+   DRAWING BOARD (graphics tablet / mouse / finger)
+   — on top of the page (scrolls with content) or on a blank sheet
+   ============================================================ */
+(function () {
+  const css = `
+  #bdBtn{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9001;width:54px;height:54px;border:none;border-radius:50% 46% 52% 48%;
+    background:linear-gradient(150deg,#f9d9e5,#dbe6fb);box-shadow:0 4px 16px #8a7aa055,inset 0 0 0 2px #fff;font-size:24px;cursor:pointer}
+  #bdBtn.on{background:linear-gradient(150deg,#5d6d95,#8d74c9);color:#fff}
+  #bdCv{position:fixed;inset:0;z-index:8999;touch-action:none;display:none;cursor:crosshair}
+  #bdSheet{position:fixed;inset:0;z-index:8998;display:none;background-color:#fffdf8;
+    background-image:linear-gradient(#e9e2d3 1px,transparent 1px),linear-gradient(90deg,#e9e2d3 1px,transparent 1px);background-size:28px 28px}
+  #bdBar{position:fixed;left:50%;transform:translateX(-50%);width:max-content;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9000;display:none;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center;
+    max-width:calc(100vw - 90px);padding:6px 8px;border-radius:18px;background:#fffdf8f2;box-shadow:0 6px 24px #6a5a8a44,inset 0 0 0 1.5px #e7dcc6;font-family:inherit}
+  #bdBar button{border:none;background:none;min-width:34px;height:34px;border-radius:10px;font-size:16px;font-weight:900;color:#4a5675;cursor:pointer;padding:0 6px}
+  #bdBar button.on{background:#e3e9f8;box-shadow:inset 0 0 0 2px #a8bce3}
+  #bdBar .sw{width:24px;min-width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 2px #fff,0 0 0 1.5px #d9cfbb}
+  #bdBar .sw.on{box-shadow:inset 0 0 0 2px #fff,0 0 0 3px #5d6d95}
+  #bdBar .sep{width:1px;height:24px;background:#e7dcc6;margin:0 2px}
+  #bdBar .wd i{display:inline-block;border-radius:50%;background:#4a5675}
+  #bdBar .pg{font-size:12.5px;font-weight:900;color:#8089a3;min-width:34px;text-align:center}
+  body.bd-sheet{overflow:hidden}`;
+  const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+  const el = (tag, attrs = {}, html = '') => { const e = document.createElement(tag); Object.assign(e, attrs); if (html) e.innerHTML = html; document.body.appendChild(e); return e; };
+  const sheetEl = el('div', { id: 'bdSheet' }), cv = el('canvas', { id: 'bdCv' }), bar = el('div', { id: 'bdBar' }), btn = el('button', { id: 'bdBtn', title: 'Рисовать (графический планшет, мышь, палец)' }, '✏️');
+  const COLORS = ['#2f3a5c', '#d0453a', '#2f6fd0', '#2f9e5f', '#e08a1e', '#8d4fc9'], WIDTHS = [2, 4, 8];
+  const S = { open: false, mode: 'page', tool: 'pen', color: COLORS[0], w: 4, page: [], sheets: [[]], si: 0, hist: [], finger: false };
+  bar.innerHTML = `
+    <button data-t="pen" title="Перо (P)">✏️</button><button data-t="hl" title="Маркер (H)">🖍</button><button data-t="erase" title="Ластик (E)">🧽</button><button data-t="pointer" title="Нажимать на кнопки страницы, рисунок остаётся">👆</button>
+    <span class="sep"></span>${COLORS.map(c => `<button class="sw" data-c="${c}" style="background:${c}" title="цвет"></button>`).join('')}
+    <span class="sep"></span>${WIDTHS.map(w => `<button class="wd" data-w="${w}" title="толщина"><i style="width:${w + 3}px;height:${w + 3}px"></i></button>`).join('')}
+    <span class="sep"></span><button data-a="undo" title="Отменить (Ctrl+Z)">↶</button><button data-a="clear" title="Стереть всё на этом листе">🗑</button>
+    <span class="sep"></span><button data-a="mode" title="Чистый лист / поверх страницы">⬜</button>
+    <span class="sheetnav" style="display:none"><button data-a="prev">◀</button><span class="pg"></span><button data-a="next">▶</button><button data-a="new" title="Новый лист">＋</button></span>
+    <button data-a="finger" title="Рисовать пальцем (для планшета/телефона)">☝️</button><button data-a="close" title="Закрыть">✕</button>`;
+  const ctx = cv.getContext('2d');
+  let dpr = 1;
+  const strokes = () => S.mode === 'page' ? S.page : S.sheets[S.si];
+  const off = () => S.mode === 'page' ? [window.scrollX, window.scrollY] : [0, 0];
+  function resize() { dpr = window.devicePixelRatio || 1; cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px'; draw(); }
+  function drawStroke(s) {
+    const p = s.pts; if (!p.length) return;
+    ctx.strokeStyle = s.color; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if (s.tool === 'hl') {
+      ctx.globalAlpha = .32; ctx.lineWidth = s.w * 4; ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]);
+      for (let i = 1; i < p.length - 1; i++) ctx.quadraticCurveTo(p[i][0], p[i][1], (p[i][0] + p[i + 1][0]) / 2, (p[i][1] + p[i + 1][1]) / 2);
+      if (p.length > 1) ctx.lineTo(p[p.length - 1][0], p[p.length - 1][1]); else ctx.lineTo(p[0][0] + .1, p[0][1]);
+      ctx.stroke(); ctx.globalAlpha = 1; return;
+    }
+    if (p.length === 1) { ctx.fillStyle = s.color; ctx.beginPath(); ctx.arc(p[0][0], p[0][1], s.w * (0.35 + p[0][2] * .9) / 2, 0, 7); ctx.fill(); return; }
+    for (let i = 1; i < p.length; i++) {
+      const a = p[i - 1], b = p[i], m0 = i > 1 ? [(p[i - 2][0] + a[0]) / 2, (p[i - 2][1] + a[1]) / 2] : a, m1 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      ctx.lineWidth = s.w * (0.35 + ((a[2] + b[2]) / 2) * .9);
+      ctx.beginPath(); ctx.moveTo(m0[0], m0[1]); ctx.quadraticCurveTo(a[0], a[1], m1[0], m1[1]); if (i === p.length - 1) ctx.lineTo(b[0], b[1]); ctx.stroke();
+    }
+  }
+  function draw() {
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+    if (!S.open) return;
+    const [ox, oy] = off(); ctx.setTransform(dpr, 0, 0, dpr, -ox * dpr, -oy * dpr);
+    strokes().forEach(drawStroke);
+  }
+  let raf = 0; const redraw = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); }); };
+  addEventListener('resize', resize); addEventListener('scroll', () => { if (S.open && S.mode === 'page') redraw(); }, { passive: true });
+  /* ---- input ---- */
+  let cur = null, pid = null;
+  const pt = e => { const [ox, oy] = off(); return [e.clientX + ox, e.clientY + oy, e.pointerType === 'pen' ? (e.pressure || .5) : .5]; };
+  function eraseAt(x, y) {
+    const list = strokes(), r = 12, gone = [];
+    for (let i = list.length - 1; i >= 0; i--) if (list[i].pts.some(q => (q[0] - x) ** 2 + (q[1] - y) ** 2 < (r + list[i].w) ** 2)) gone.push(...list.splice(i, 1));
+    if (gone.length) { S.hist.push({ t: 'erase', list, items: gone }); redraw(); }
+  }
+  cv.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'touch' && !S.finger) return;
+    if (e.button > 0 && e.pointerType === 'mouse') return;
+    e.preventDefault(); cv.setPointerCapture(e.pointerId); pid = e.pointerId;
+    const p = pt(e);
+    if (S.tool === 'erase' || e.button === 5 || (e.buttons & 32)) { cur = { erase: true }; eraseAt(p[0], p[1]); return; }
+    cur = { tool: S.tool, color: S.color, w: S.w, pts: [p] }; strokes().push(cur); redraw();
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!cur || e.pointerId !== pid) return;
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    for (const ev of evs.length ? evs : [e]) { const p = pt(ev); if (cur.erase) eraseAt(p[0], p[1]); else { const l = cur.pts[cur.pts.length - 1]; if ((l[0] - p[0]) ** 2 + (l[1] - p[1]) ** 2 > 1.5) cur.pts.push(p); } }
+    redraw();
+  });
+  const end = e => { if (!cur || e.pointerId !== pid) return; if (!cur.erase) S.hist.push({ t: 'add', list: strokes(), item: cur }); cur = null; pid = null; redraw(); };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  /* ---- toolbar ---- */
+  function sync() {
+    bar.querySelectorAll('[data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === S.tool));
+    bar.querySelectorAll('[data-c]').forEach(b => b.classList.toggle('on', b.dataset.c === S.color));
+    bar.querySelectorAll('[data-w]').forEach(b => b.classList.toggle('on', +b.dataset.w === S.w));
+    bar.querySelector('[data-a="mode"]').textContent = S.mode === 'page' ? '⬜' : '📄';
+    bar.querySelector('[data-a="mode"]').title = S.mode === 'page' ? 'Открыть чистый лист' : 'Вернуться к странице';
+    bar.querySelector('[data-a="finger"]').classList.toggle('on', S.finger);
+    bar.querySelector('.sheetnav').style.display = S.mode === 'sheet' ? 'inline-flex' : 'none';
+    bar.querySelector('.pg').textContent = `${S.si + 1}/${S.sheets.length}`;
+    cv.style.display = S.open ? 'block' : 'none';
+    cv.style.pointerEvents = S.tool === 'pointer' && S.mode === 'page' ? 'none' : 'auto';
+    cv.style.cursor = S.tool === 'erase' ? 'cell' : 'crosshair';
+    bar.style.display = S.open ? 'flex' : 'none';
+    sheetEl.style.display = S.open && S.mode === 'sheet' ? 'block' : 'none';
+    document.body.classList.toggle('bd-sheet', S.open && S.mode === 'sheet');
+    btn.classList.toggle('on', S.open); btn.textContent = S.open ? '✕' : '✏️';
+    btn.style.display = S.open ? 'none' : '';
+    draw();
+  }
+  function undo() { const h = S.hist.pop(); if (!h) return; if (h.t === 'add') { const i = h.list.indexOf(h.item); if (i >= 0) h.list.splice(i, 1); } else if (h.t === 'erase') h.list.push(...h.items); else if (h.t === 'clear') h.list.push(...h.items); redraw(); }
+  bar.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.t) { S.tool = b.dataset.t; if (S.tool === 'pointer' && S.mode === 'sheet') S.tool = 'pen'; }
+    if (b.dataset.c) { S.color = b.dataset.c; if (S.tool === 'erase' || S.tool === 'pointer') S.tool = 'pen'; }
+    if (b.dataset.w) S.w = +b.dataset.w;
+    const a = b.dataset.a;
+    if (a === 'undo') undo();
+    if (a === 'clear') { const l = strokes(); if (l.length) { S.hist.push({ t: 'clear', list: l, items: l.splice(0) }); } }
+    if (a === 'mode') { S.mode = S.mode === 'page' ? 'sheet' : 'page'; if (S.tool === 'pointer') S.tool = 'pen'; }
+    if (a === 'prev') S.si = Math.max(0, S.si - 1);
+    if (a === 'next') S.si = Math.min(S.sheets.length - 1, S.si + 1);
+    if (a === 'new') { S.sheets.push([]); S.si = S.sheets.length - 1; }
+    if (a === 'finger') S.finger = !S.finger;
+    if (a === 'close') S.open = false;
+    sync();
+  });
+  btn.onclick = () => { S.open = true; if (S.tool === 'pointer') S.tool = 'pen'; resize(); sync(); };
+  addEventListener('keydown', e => {
+    if (!S.open || /input|textarea|select/i.test(document.activeElement.tagName)) return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
+    else if (e.key === 'Escape') { S.open = false; sync(); }
+    else if (!e.ctrlKey && !e.metaKey) { const k = { p: 'pen', з: 'pen', h: 'hl', р: 'hl', e: 'erase', у: 'erase' }[e.key.toLowerCase()]; if (k) { S.tool = k; sync(); } }
+  });
+  resize(); sync();
+  window.Board = { S, open: () => btn.onclick(), sync };
+})();
+
+</script>
 </body>
 </html>
